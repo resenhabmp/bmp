@@ -1,13 +1,12 @@
 /* ============================================================
-   RESENHA BMP — Shell, deck de páginas e navegação CoverFlow
-   Páginas reais permanecem em um palco 3D persistente.
-   Só a tela ativa fica visível em repouso; durante a troca,
-   a atual sai e a próxima entra em lados opostos.
+   RESENHA BMP — Shell, roteador (hash) e navegação
+   Layout do app real: header laranja + 4 abas (Meu time,
+   Parciais, Jogos, Mais itens) + subpáginas com seta voltar.
    ============================================================ */
 (function () {
   'use strict';
-
   var appEl = document.getElementById('app');
+  var cleanup = null;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   var TABS = [
@@ -17,21 +16,15 @@
     { route: 'jogos', label: 'Jogos', icon: 'pitch' },
     { route: 'ligas', label: 'Ligas', icon: 'trophy' }
   ];
-  var ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
-  var ROUTE_LABELS = {
-    inicio: 'Início', parciais: 'Parciais', escalacao: 'Meu time',
-    jogos: 'Jogos', ligas: 'Ligas', resenha: 'Resenha', config: 'Configurações'
-  };
-
-  var shellEl = null;
-  var stageEl = null;
-  var slides = {};
-  var mounted = {};
-  var activeRoute = null;
-  var transitionTarget = null;
-  var transitionToken = 0;
-  var transitionAnimations = [];
-  var gesture = null;
+  var SUBROUTES = ['inicio', 'resenha', 'ligas', 'config'];
+  var SUBTITLES = { inicio: 'Início', resenha: 'Resenha', ligas: 'Ligas', config: 'Configurações' };
+  // Sequência circular do CoverFlow. Cada rota é renderizada sozinha: nunca há telas empilhadas ao fundo.
+  var CAROUSEL_ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
+  var transitionDirection = 0;
+  var transitionTimer = null;
+  var transitionSnapshot = null;
+  var transitionSnapshotDirection = 0;
+  var transitionSnapshotHeight = 0;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -45,36 +38,48 @@
     return name;
   }
 
-  function routeIndex(route) {
-    return ROUTES.indexOf(route);
-  }
-
   function routeDirection(from, to) {
-    var a = routeIndex(from), b = routeIndex(to);
+    var a = CAROUSEL_ROUTES.indexOf(from), b = CAROUSEL_ROUTES.indexOf(to);
     if (a < 0 || b < 0 || a === b) return 1;
-    var forward = (b - a + ROUTES.length) % ROUTES.length;
-    var backward = (a - b + ROUTES.length) % ROUTES.length;
+    var forward = (b - a + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
+    var backward = (a - b + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
     return forward <= backward ? 1 : -1;
   }
 
-  function adjacentRoute(route, direction) {
-    var i = routeIndex(route);
-    if (i < 0) return ROUTES[0];
-    return ROUTES[(i + direction + ROUTES.length) % ROUTES.length];
-  }
+  RB.go = function (name) {
+    RB.ui.closeSheet();
+    if (location.hash === '#/' + name) { RB.rerender(); return; }
+    var from = currentRoute();
+    var dir = routeDirection(from, name);
+    if (transitionTimer) window.clearTimeout(transitionTimer);
+    transitionTimer = null;
 
-  function syncHash(route, replace) {
-    var target = '#/' + route;
-    if (location.hash === target) return;
-    if (replace) {
-      try { history.replaceState(null, '', target); }
-      catch (e) { location.hash = target; }
-    } else {
-      location.hash = target;
+    var oldWindow = document.getElementById('page-window');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    transitionSnapshot = null;
+    transitionSnapshotDirection = 0;
+    transitionSnapshotHeight = 0;
+
+    // Guarda a janela ativa para animá-la em paralelo com a próxima.
+    // O clone é temporário, não fica no DOM depois da transição.
+    if (oldWindow && from !== 'login' && name !== 'login' && !reduceMotion) {
+      transitionSnapshot = oldWindow.cloneNode(true);
+      transitionSnapshotDirection = dir;
+      transitionSnapshotHeight = oldWindow.offsetHeight;
     }
+    location.hash = '#/' + name;
+  };
+  RB.rerender = function () { render(true); };
+
+  function jumpTop() {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prev;
   }
 
-  function topbarHtml() {
+  function topbarHtml(route) {
     var C = RB.DATA.COMPETITION;
     return '<header class="topbar">' +
       '<div class="topbar-row">' +
@@ -92,408 +97,164 @@
     '</header>';
   }
 
-  function createShell(route) {
+  function render(keepScroll) {
+    if (typeof cleanup === 'function') {
+      try { cleanup(); } catch (e) { /* noop */ }
+    }
+    cleanup = null;
+
+    var route = currentRoute();
+    var st = RB.store.state;
+
+    if (route === 'login') {
+      document.body.classList.add('is-login');
+      appEl.innerHTML = '';
+      var loginEl = document.createElement('div');
+      loginEl.className = 'login';
+      appEl.appendChild(loginEl);
+      RB.views.login(loginEl, { go: RB.go });
+      if (!keepScroll) jumpTop();
+      return;
+    }
+
     document.body.classList.remove('is-login');
-    slides = {};
-    mounted = {};
     appEl.innerHTML =
-      '<div class="shell" id="app-shell">' +
-        topbarHtml() +
-        '<main class="stage" id="stage" aria-label="Páginas do fantasy">' +
-          '<div class="coverflow-deck" id="coverflow-deck">' +
-            ROUTES.map(function (name) {
-              return '<section class="page-slide' + (name === route ? ' active' : '') + '" id="slide-' + name +
-                '" data-route="' + name + '" aria-label="' + ROUTE_LABELS[name] + '" aria-hidden="' +
-                (name === route ? 'false' : 'true') + '">' +
-                '<main class="view view-' + name + '" id="view-' + name + '"></main>' +
-              '</section>';
-            }).join('') +
-          '</div>' +
-        '</main>' +
+      '<div class="shell">' +
+        topbarHtml(route) +
+        '<section class="page-window" id="page-window" aria-live="polite"><main class="view" id="view"></main></section>' +
         '<nav class="bottom-nav" aria-label="Navegação">' +
           TABS.map(function (t) {
             var active = t.route === route;
-            return '<button class="nav-item' + (active ? ' active' : '') + '" data-tab="' + t.route + '"' +
-              (active ? ' aria-current="page"' : '') + '>' +
+            return '<button class="nav-item' + (active ? ' active' : '') + '" data-tab="' + t.route + '">' +
               RB.ui.icon(t.icon) + '<span>' + t.label + '</span></button>';
           }).join('') +
         '</nav>' +
       '</div>';
 
-    shellEl = document.getElementById('app-shell');
-    stageEl = document.getElementById('stage');
-    ROUTES.forEach(function (name) {
-      slides[name] = document.getElementById('slide-' + name);
-    });
-    bindShellEvents();
-    attachStageEvents();
-  }
+    var viewEl = document.getElementById('view');
+    viewEl.classList.add('view-' + route);
+    cleanup = RB.views[route](viewEl, { go: RB.go, rerender: RB.rerender }) || null;
 
-  function destroyLogin() {
-    if (shellEl) {
-      shellEl = null;
-      stageEl = null;
-      slides = {};
-      mounted = {};
-    }
-  }
+    // CoverFlow real: a tela anterior sai enquanto a nova entra pelo lado oposto.
+    var pageWindow = document.getElementById('page-window');
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (transitionSnapshot && pageWindow && pageWindow.animate && !reduceMotion) {
+      var dir = transitionSnapshotDirection;
+      var shell = appEl.querySelector('.shell');
+      var ghost = transitionSnapshot;
+      transitionSnapshot = null;
+      ghost.classList.add('coverflow-ghost');
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
+      ghost.querySelectorAll('button,input,textarea,select,a').forEach(function (control) {
+        control.disabled = true;
+        control.tabIndex = -1;
+      });
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.position = 'absolute';
+      ghost.style.left = pageWindow.offsetLeft + 'px';
+      ghost.style.top = pageWindow.offsetTop + 'px';
+      ghost.style.width = pageWindow.offsetWidth + 'px';
+      ghost.style.height = transitionSnapshotHeight + 'px';
+      ghost.style.margin = '0';
+      ghost.style.zIndex = '3';
+      ghost.style.pointerEvents = 'none';
+      ghost.style.flex = 'none';
+      shell.appendChild(ghost);
+      pageWindow.style.zIndex = '2';
 
-  function mountRoute(route, force) {
-    if (!slides[route] || !RB.views[route]) return;
-    if (mounted[route] && !force) return;
-    var viewEl = slides[route].querySelector('.view');
-    viewEl.innerHTML = '';
-    viewEl.className = 'view view-' + route;
-    RB.views[route](viewEl, { go: RB.go, rerender: RB.rerender });
-    mounted[route] = true;
-  }
+      var exitAnimation = ghost.animate([
+        { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' },
+        { opacity: .12, transform: 'perspective(1350px) translate3d(' + (-dir * 60) + '%,0,-300px) rotateY(' + (dir * 64) + 'deg) scale(.78)', filter: 'brightness(.76)' }
+      ], { duration: 520, easing: 'cubic-bezier(.55,.02,.82,.36)', fill: 'forwards' });
 
-  function setDeckIdle(route) {
-    ROUTES.forEach(function (name) {
-      var slide = slides[name];
-      if (!slide) return;
-      var active = name === route;
-      slide.classList.toggle('active', active);
-      slide.setAttribute('aria-hidden', active ? 'false' : 'true');
-      slide.style.visibility = active ? 'visible' : 'hidden';
-      slide.style.opacity = active ? '1' : '0';
-      slide.style.pointerEvents = active ? 'auto' : 'none';
-      slide.style.transform = 'none';
-      slide.style.zIndex = active ? '3' : '';
-      slide.style.filter = '';
-    });
-    activeRoute = route;
-    transitionTarget = null;
-    updateNav(route);
-  }
+      pageWindow.animate([
+        { opacity: .28, transform: 'perspective(1350px) translate3d(' + (dir * 60) + '%,0,-300px) rotateY(' + (-dir * 64) + 'deg) scale(.78)', filter: 'brightness(.78)' },
+        { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' }
+      ], { duration: 560, easing: 'cubic-bezier(.16,.86,.22,1)', fill: 'both' });
 
-  function updateNav(route) {
-    if (!shellEl) return;
-    shellEl.querySelectorAll('[data-tab]').forEach(function (button) {
-      var active = button.getAttribute('data-tab') === route;
-      button.classList.toggle('active', active);
-      if (active) button.setAttribute('aria-current', 'page');
-      else button.removeAttribute('aria-current');
-    });
-  }
-
-  function cancelTransition() {
-    transitionToken++;
-    transitionAnimations.forEach(function (animation) {
-      try { animation.cancel(); } catch (e) { /* noop */ }
-    });
-    transitionAnimations = [];
-    if (transitionTarget && slides[transitionTarget]) setDeckIdle(transitionTarget);
-    else if (activeRoute && slides[activeRoute]) setDeckIdle(activeRoute);
-  }
-
-  function transformAt(direction, progress, incoming) {
-    var p = Math.max(0, Math.min(1, progress));
-    var distance = incoming ? (1 - p) : p;
-    var x = (incoming ? direction : -direction) * distance * 86;
-    var y = distance * 6;
-    var z = -distance * 190;
-    var angle = (incoming ? -direction : direction) * distance * 36;
-    var scale = 1 - distance * .16;
-    return 'translate3d(' + x + '%, ' + y + 'px, ' + z + 'px) rotateY(' + angle + 'deg) scale(' + scale + ')';
-  }
-
-  function applyDragVisual(from, to, direction, progress) {
-    var outgoing = slides[from], incoming = slides[to];
-    if (!outgoing || !incoming) return;
-    outgoing.style.visibility = 'visible';
-    incoming.style.visibility = 'visible';
-    outgoing.style.pointerEvents = 'none';
-    incoming.style.pointerEvents = 'none';
-    outgoing.style.zIndex = '3';
-    incoming.style.zIndex = '4';
-    outgoing.style.transform = transformAt(direction, progress, false);
-    incoming.style.transform = transformAt(direction, progress, true);
-    outgoing.style.opacity = String(1 - progress * .58);
-    incoming.style.opacity = String(1 - (1 - progress) * .42);
-    outgoing.style.filter = 'brightness(' + (1 - progress * .17) + ')';
-    incoming.style.filter = 'brightness(' + (1 - (1 - progress) * .12) + ')';
-    outgoing.classList.remove('active');
-    incoming.classList.remove('active');
-    outgoing.setAttribute('aria-hidden', 'true');
-    incoming.setAttribute('aria-hidden', 'false');
-  }
-
-  function waitAnimation(animation) {
-    if (!animation || !animation.finished) return Promise.resolve();
-    return animation.finished.then(function () {}, function () {});
-  }
-
-  function animatePair(from, to, direction, progress) {
-    var token = ++transitionToken;
-    var outgoing = slides[from], incoming = slides[to];
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    transitionTarget = to;
-    transitionAnimations = [];
-
-    if (!outgoing || !incoming || reduce || !outgoing.animate || !incoming.animate) {
-      setDeckIdle(to);
-      return Promise.resolve();
-    }
-
-    if (progress <= 0) {
-      outgoing.style.visibility = 'visible';
-      outgoing.style.transform = 'translate3d(0,0,0) rotateY(0deg) scale(1)';
-      outgoing.style.opacity = '1';
-      outgoing.style.filter = 'brightness(1)';
-      outgoing.style.zIndex = '3';
-      incoming.style.visibility = 'visible';
-      incoming.style.transform = transformAt(direction, 0, true);
-      incoming.style.opacity = '.58';
-      incoming.style.filter = 'brightness(.88)';
-      incoming.style.zIndex = '4';
-      outgoing.setAttribute('aria-hidden', 'true');
-      incoming.setAttribute('aria-hidden', 'false');
-    }
-
-    var oldTransform = outgoing.style.transform || getComputedStyle(outgoing).transform;
-    var newTransform = incoming.style.transform || transformAt(direction, progress, true);
-    var oldOpacity = outgoing.style.opacity || '1';
-    var newOpacity = incoming.style.opacity || String(1 - (1 - progress) * .42);
-    var oldFilter = outgoing.style.filter || 'brightness(1)';
-    var newFilter = incoming.style.filter || 'brightness(.88)';
-    var duration = Math.max(170, Math.round(620 * (1 - progress)));
-
-    var oldAnimation = outgoing.animate([
-      { transform: oldTransform, opacity: oldOpacity, filter: oldFilter },
-      { transform: transformAt(direction, 1, false), opacity: '.08', filter: 'brightness(.74)' }
-    ], { duration: duration, easing: 'cubic-bezier(.55,.02,.82,.36)', fill: 'forwards' });
-
-    var newAnimation = incoming.animate([
-      { transform: newTransform, opacity: newOpacity, filter: newFilter },
-      { transform: 'translate3d(0,0,0) rotateY(0deg) scale(1)', opacity: '1', filter: 'brightness(1)' }
-    ], { duration: Math.round(duration * 1.08), easing: 'cubic-bezier(.16,.86,.22,1)', fill: 'forwards' });
-
-    transitionAnimations = [oldAnimation, newAnimation];
-    return Promise.all([waitAnimation(oldAnimation), waitAnimation(newAnimation)]).then(function () {
-      if (token !== transitionToken) return;
-      transitionAnimations = [];
-      setDeckIdle(to);
-    });
-  }
-
-  function restoreAfterDrag(from, to, direction, progress) {
-    var outgoing = slides[from], incoming = slides[to];
-    if (!outgoing || !incoming) { setDeckIdle(from); return Promise.resolve(); }
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !outgoing.animate || !incoming.animate) {
-      setDeckIdle(from);
-      return Promise.resolve();
-    }
-    var token = ++transitionToken;
-    var oldAnimation = outgoing.animate([
-      { transform: outgoing.style.transform, opacity: outgoing.style.opacity },
-      { transform: 'translate3d(0,0,0) rotateY(0deg) scale(1)', opacity: '1' }
-    ], { duration: 230 + Math.round(180 * progress), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-    var newAnimation = incoming.animate([
-      { transform: incoming.style.transform, opacity: incoming.style.opacity },
-      { transform: transformAt(direction, 0, true), opacity: '.58' }
-    ], { duration: 230 + Math.round(180 * progress), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
-    transitionAnimations = [oldAnimation, newAnimation];
-    return Promise.all([waitAnimation(oldAnimation), waitAnimation(newAnimation)]).then(function () {
-      if (token !== transitionToken) return;
-      transitionAnimations = [];
-      if (activeRoute === from) setDeckIdle(from);
-    });
-  }
-
-  function navigateTo(route, direction, fromHistory, progress) {
-    if (route === 'login' || !RB.views[route]) {
-      renderLogin();
-      return;
-    }
-
-    if (!shellEl) {
-      createShell(route);
-      mountRoute(route, true);
-      setDeckIdle(route);
-      return;
-    }
-
-    if (transitionTarget || transitionAnimations.length) cancelTransition();
-    if (route === activeRoute) {
-      mountRoute(route, true);
-      setDeckIdle(route);
-      return;
-    }
-
-    var from = activeRoute;
-    if (!from || from === 'login' || !slides[from]) {
-      mountRoute(route, true);
-      setDeckIdle(route);
-      return;
-    }
-
-    mountRoute(route, true);
-    var dir = direction || routeDirection(from, route);
-    animatePair(from, route, dir, progress || 0);
-  }
-
-  function syncAndNavigate(route) {
-    syncHash(route, false);
-    navigateTo(route, null, false, 0);
-  }
-
-  function bindShellEvents() {
-    if (!appEl || appEl.dataset.shellEvents === '1') return;
-    appEl.dataset.shellEvents = '1';
-
-    appEl.addEventListener('click', function (event) {
-      var tab = event.target.closest && event.target.closest('[data-tab]');
-      if (tab) {
-        event.preventDefault();
-        RB.go(tab.getAttribute('data-tab'));
-        return;
-      }
-      var go = event.target.closest && event.target.closest('[data-go]');
-      if (go) {
-        event.preventDefault();
-        RB.go(go.getAttribute('data-go'));
-        return;
-      }
-      var budget = event.target.closest && event.target.closest('[data-act="budget"]');
-      if (budget) openBudgetInfo();
-    });
-
-    document.addEventListener('keydown', onDeckKeydown);
-  }
-
-  function attachStageEvents() {
-    if (!stageEl) return;
-    stageEl.addEventListener('pointerdown', onPointerDown);
-    stageEl.addEventListener('pointermove', onPointerMove);
-    stageEl.addEventListener('pointerup', onPointerUp);
-    stageEl.addEventListener('pointercancel', onPointerCancel);
-  }
-
-  function canStartGesture(target) {
-    if (!target || !target.closest) return true;
-    return !target.closest(
-      'button,a,input,textarea,select,label,[contenteditable="true"],' +
-      '[data-no-swipe],.sheet,.scrim,.market-list,.hscroll,.chip-row,' +
-      '.scroll-x,.table-wrap,.pitch .slot,.lineup-bar,.mf-panel'
-    );
-  }
-
-  function onPointerDown(event) {
-    if (gesture || transitionTarget || transitionAnimations.length || !activeRoute || !stageEl || !event.isPrimary || event.button > 0) return;
-    if (!canStartGesture(event.target)) return;
-    gesture = {
-      from: activeRoute, to: null, direction: 0, progress: 0,
-      startX: event.clientX, startY: event.clientY,
-      lastX: event.clientX, lastTime: Date.now(), velocity: 0,
-      pointerId: event.pointerId, dragging: false
-    };
-  }
-
-  function onPointerMove(event) {
-    var g = gesture;
-    if (!g || event.pointerId !== g.pointerId) return;
-    var dx = event.clientX - g.startX;
-    var dy = event.clientY - g.startY;
-
-    if (!g.dragging) {
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      g.dragging = true;
-      g.direction = dx < 0 ? 1 : -1;
-      g.to = adjacentRoute(g.from, g.direction);
-      mountRoute(g.to, true);
-      stageEl.classList.add('dragging');
-      if (stageEl.setPointerCapture) {
-        try { stageEl.setPointerCapture(event.pointerId); } catch (e) { /* noop */ }
-      }
-    } else if ((dx < 0 ? 1 : -1) !== g.direction && Math.abs(dx) > 18) {
-      var previousTarget = g.to;
-      g.direction = dx < 0 ? 1 : -1;
-      g.to = adjacentRoute(g.from, g.direction);
-      if (previousTarget && slides[previousTarget]) {
-        slides[previousTarget].style.visibility = 'hidden';
-        slides[previousTarget].style.opacity = '0';
-        slides[previousTarget].style.transform = 'none';
-        slides[previousTarget].style.zIndex = '';
-      }
-      mountRoute(g.to, true);
-    }
-
-    var width = Math.max(1, stageEl.clientWidth);
-    g.progress = Math.min(1, Math.abs(dx) / width);
-    var now = Date.now();
-    g.velocity = (event.clientX - g.lastX) / Math.max(1, now - g.lastTime);
-    g.lastX = event.clientX;
-    g.lastTime = now;
-    applyDragVisual(g.from, g.to, g.direction, g.progress);
-    if (event.cancelable) event.preventDefault();
-  }
-
-  function finishPointer(event, cancelled) {
-    var g = gesture;
-    if (!g || event.pointerId !== g.pointerId) return;
-    gesture = null;
-    if (stageEl) stageEl.classList.remove('dragging');
-    if (!g.dragging || !g.to) return;
-
-    var committed = !cancelled && (g.progress >= .18 ||
-      (Math.abs(g.velocity) > .42 && g.progress >= .055));
-    if (committed) {
-      transitionTarget = g.to;
-      syncHash(g.to, false);
-      animatePair(g.from, g.to, g.direction, g.progress);
+      exitAnimation.onfinish = function () {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      };
+      exitAnimation.oncancel = function () {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      };
     } else {
-      restoreAfterDrag(g.from, g.to, g.direction, g.progress);
+      transitionSnapshot = null;
     }
+    transitionDirection = 0;
+    // Deslize no cartão navega em loop. Os controles clicáveis continuam dedicados às suas ações.
+    var gestureRoot = pageWindow || viewEl;
+    var swipeStart = null;
+    gestureRoot.addEventListener('touchstart', function (event) {
+      var target = event.target;
+      if (target && target.closest && target.closest('button,input,textarea,select,a,[contenteditable="true"],[data-no-swipe],.sheet,.scrim,.market-list,.hscroll,.chip-row,.scroll-x,.table-wrap')) {
+        swipeStart = null; return;
+      }
+      var touch = event.touches && event.touches[0];
+      swipeStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    }, { passive: true });
+    gestureRoot.addEventListener('touchend', function (event) {
+      if (!swipeStart) return;
+      var touch = event.changedTouches && event.changedTouches[0];
+      if (!touch) { swipeStart = null; return; }
+      var dx = touch.clientX - swipeStart.x, dy = touch.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+      var index = CAROUSEL_ROUTES.indexOf(currentRoute());
+      if (index < 0) return;
+      var next = (index + (dx < 0 ? 1 : -1) + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
+      RB.go(CAROUSEL_ROUTES[next]);
+    }, { passive: true });
+
+    // Arraste com mouse no computador, com um cartão por gesto.
+    var drag = null;
+    gestureRoot.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'touch' || event.button !== 0) return;
+      if (event.target.closest && event.target.closest('button,input,textarea,select,a,[contenteditable="true"],.sheet')) return;
+      drag = { x: event.clientX, y: event.clientY, active: false, pointerId: event.pointerId };
+    });
+    gestureRoot.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        drag.active = true;
+        gestureRoot.classList.add('dragging');
+        if (gestureRoot.setPointerCapture) {
+          try { gestureRoot.setPointerCapture(event.pointerId); } catch (e) { /* captura pode falhar em alguns navegadores */ }
+        }
+        if (event.cancelable) event.preventDefault();
+      }
+    });
+    function finishDrag(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      var dx = event.clientX - drag.x, moved = drag.active;
+      drag = null;
+      gestureRoot.classList.remove('dragging');
+      if (!moved || Math.abs(dx) < 58) return;
+      var index = CAROUSEL_ROUTES.indexOf(currentRoute());
+      if (index < 0) return;
+      RB.go(CAROUSEL_ROUTES[(index + (dx < 0 ? 1 : -1) + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length]);
+    }
+    gestureRoot.addEventListener('pointerup', finishDrag);
+    gestureRoot.addEventListener('pointercancel', finishDrag);
+
+    appEl.querySelectorAll('[data-go]').forEach(function (el) {
+      el.addEventListener('click', function () { RB.go(el.getAttribute('data-go')); });
+    });
+    appEl.querySelectorAll('[data-tab]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var t = el.getAttribute('data-tab');
+        RB.go(t);
+      });
+    });
+    appEl.querySelectorAll('[data-act="budget"]').forEach(function (el) {
+      el.addEventListener('click', openBudgetInfo);
+    });
+
+    if (!keepScroll) jumpTop();
   }
-
-  function onPointerUp(event) { finishPointer(event, false); }
-  function onPointerCancel(event) { finishPointer(event, true); }
-
-  function onDeckKeydown(event) {
-    if (!activeRoute || activeRoute === 'login') return;
-    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
-    if (event.key === 'ArrowRight') RB.go(adjacentRoute(activeRoute, 1));
-    if (event.key === 'ArrowLeft') RB.go(adjacentRoute(activeRoute, -1));
-  }
-
-  function renderLogin() {
-    destroyLogin();
-    activeRoute = 'login';
-    transitionTarget = null;
-    document.body.classList.add('is-login');
-    appEl.innerHTML = '';
-    var loginEl = document.createElement('div');
-    loginEl.className = 'login';
-    appEl.appendChild(loginEl);
-    RB.views.login(loginEl, { go: RB.go });
-  }
-
-  RB.go = function (name) {
-    if (name === 'mais') name = 'inicio';
-    if (name === activeRoute) {
-      RB.rerender();
-      return;
-    }
-    if (name === 'login' || !RB.store.state.session.logged) {
-      syncHash('login', false);
-      renderLogin();
-      return;
-    }
-    if (!RB.views[name]) return;
-    syncAndNavigate(name);
-  };
-
-  RB.rerender = function () {
-    if (activeRoute === 'login' || !activeRoute) {
-      renderLogin();
-      return;
-    }
-    if (transitionTarget || transitionAnimations.length) cancelTransition();
-    mountRoute(activeRoute, true);
-    setDeckIdle(activeRoute);
-  };
 
   function openBudgetInfo() {
     var ui = RB.ui;
@@ -508,45 +269,60 @@
       ['Capitão', R.multiplicadorCapitao + 'x pontos'],
       ['Vice-capitão', String(R.multiplicadorVice).replace('.', ',') + 'x se o capitão não entrar']
     ];
-    var html = '<div class="info-rows">' + rows.map(function (row) {
-      return '<div class="info-row"><span>' + ui.esc(row[0]) + '</span><strong>' + ui.esc(row[1]) + '</strong></div>';
+    var html = '<div class="info-rows">' + rows.map(function (r) {
+      return '<div class="info-row"><span>' + ui.esc(r[0]) + '</span><strong>' + ui.esc(r[1]) + '</strong></div>';
     }).join('') + '</div>' +
       '<div class="note">' + ui.icon('info') + '<span>Os reservas não entram no orçamento, mas cada um não pode custar mais que o titular mais barato da mesma posição. O técnico não conta no limite por clube.</span></div>';
     ui.openSheet({ title: 'Orçamento', sub: 'Regras da escalação · Rodada ' + RB.DATA.COMPETITION.rodada, html: html });
   }
 
-  function destroyLogin() {
-    if (shellEl) {
-      shellEl = null;
-      stageEl = null;
-      slides = {};
-      mounted = {};
-    }
+  function openMoreSheet() {
+    var items = [
+      { id: 'inicio', icon: 'home', title: 'Início', sub: 'Resumo do seu time' },
+      { id: 'resenha', icon: 'chat', title: 'Resenha', sub: 'Posts, reações e comentários' },
+      { id: 'ligas', icon: 'trophy', title: 'Ligas', sub: 'Rankings e convites' },
+      { id: 'config', icon: 'sliders', title: 'Configurações', sub: 'Perfil e preferências' },
+      { id: 'logout', icon: 'logout', title: 'Sair', red: true }
+    ];
+    var html = '<div class="menu">' + items.map(function (it) {
+      return '<button class="menu-item" data-more="' + it.id + '">' +
+        '<span class="menu-ico' + (it.red ? ' red' : '') + '">' + (it.red ? RB.ui.icon(it.icon) : RB.ui.illo(it.icon)) + '</span>' +
+        '<span class="menu-main"><strong>' + it.title + '</strong>' + (it.sub ? '<small>' + it.sub + '</small>' : '') + '</span>' +
+        RB.ui.icon('chevR', 'chev') +
+      '</button>';
+    }).join('') + '</div>';
+
+    RB.ui.openSheet({
+      title: 'Mais itens',
+      html: html,
+      onMount: function (root) {
+        root.querySelectorAll('[data-more]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var v = btn.getAttribute('data-more');
+            RB.ui.closeSheet();
+            if (v === 'logout') {
+              RB.store.logout();
+              RB.go('login');
+            } else {
+              RB.go(v);
+            }
+          });
+        });
+      }
+    });
   }
 
-  window.addEventListener('hashchange', function () {
-    var route = currentRoute();
-    if (route === transitionTarget) return;
-    if (route === activeRoute) return;
-    if (route === 'login') {
-      renderLogin();
-      return;
-    }
-    navigateTo(route, null, true, 0);
-  });
+  window.addEventListener('hashchange', function () { render(false); });
 
-  var initial = currentRoute();
+  // rota inicial
+  var initial = RB.store.state.session.logged ? 'escalacao' : 'login';
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
-    syncHash(initial, true);
+    try { history.replaceState(null, '', '#/' + initial); }
+    catch (e) { location.hash = '#/' + initial; }
   }
-  if (initial === 'login') {
-    renderLogin();
-  } else {
-    createShell(initial);
-    mountRoute(initial, true);
-    setDeckIdle(initial);
-  }
+  render(false);
 
+  // Service Worker (PWA)
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () { /* offline sem SW */ });
