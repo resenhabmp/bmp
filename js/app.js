@@ -1,12 +1,13 @@
 /* ============================================================
-   RESENHA BMP — Shell, roteador (hash) e navegação
-   Layout do app real: header laranja + 4 abas (Meu time,
-   Parciais, Jogos, Mais itens) + subpáginas com seta voltar.
+   RESENHA BMP — Shell e CoverFlow baseado no terrao.html
+   Sete páginas reais no mesmo trilho. A página ativa ocupa o
+   centro; anterior e próxima ficam nas laterais em perspectiva.
+   A navegação avança um cartão por vez e fecha em loop.
    ============================================================ */
 (function () {
   'use strict';
+
   var appEl = document.getElementById('app');
-  var cleanup = null;
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   var TABS = [
@@ -16,15 +17,29 @@
     { route: 'jogos', label: 'Jogos', icon: 'pitch' },
     { route: 'ligas', label: 'Ligas', icon: 'trophy' }
   ];
-  var SUBROUTES = ['inicio', 'resenha', 'ligas', 'config'];
-  var SUBTITLES = { inicio: 'Início', resenha: 'Resenha', ligas: 'Ligas', config: 'Configurações' };
-  // Sequência circular do CoverFlow. Cada rota é renderizada sozinha: nunca há telas empilhadas ao fundo.
-  var CAROUSEL_ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
-  var transitionDirection = 0;
-  var transitionTimer = null;
-  var transitionSnapshot = null;
-  var transitionSnapshotDirection = 0;
-  var transitionSnapshotHeight = 0;
+
+  // As duas páginas extras continuam acessíveis pelo cabeçalho.
+  var ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
+  var ROUTE_INFO = {
+    inicio: { title: 'Início', sub: 'Resumo da sua rodada', icon: 'home' },
+    parciais: { title: 'Parciais', sub: 'Pontuação ao vivo dos atletas', icon: 'ball' },
+    escalacao: { title: 'Meu time', sub: 'Monte sua escalação para a rodada', icon: 'shirt' },
+    jogos: { title: 'Jogos', sub: 'Partidas da rodada', icon: 'pitch' },
+    ligas: { title: 'Ligas', sub: 'Rankings com a galera', icon: 'trophy' },
+    resenha: { title: 'Resenha', sub: 'Posts, reações e comentários', icon: 'chat' },
+    config: { title: 'Configurações', sub: 'Perfil e preferências', icon: 'sliders' }
+  };
+
+  var shellEl = null;
+  var stageEl = null;
+  var screens = {};
+  var activeRoute = null;
+  var navigationTimer = null;
+  var navigationToken = 0;
+  var desiredRoute = null;
+  var scrollPositions = {};
+  var pointerStart = null;
+  var keyboardBound = false;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -32,54 +47,43 @@
 
   function currentRoute() {
     var name = parseRoute();
-    var logged = RB.store.state.session.logged;
-    if (!logged) return 'login';
+    if (!RB.store.state.session.logged) return 'login';
     if (!name || name === 'login' || name === 'mais' || !RB.views[name]) return 'escalacao';
     return name;
   }
 
+  function routeIndex(route) {
+    return ROUTES.indexOf(route);
+  }
+
+  function wrapIndex(index) {
+    return (index + ROUTES.length) % ROUTES.length;
+  }
+
   function routeDirection(from, to) {
-    var a = CAROUSEL_ROUTES.indexOf(from), b = CAROUSEL_ROUTES.indexOf(to);
+    var a = routeIndex(from), b = routeIndex(to);
     if (a < 0 || b < 0 || a === b) return 1;
-    var forward = (b - a + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
-    var backward = (a - b + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
+    var forward = wrapIndex(b - a);
+    var backward = wrapIndex(a - b);
     return forward <= backward ? 1 : -1;
   }
 
-  RB.go = function (name) {
-    RB.ui.closeSheet();
-    if (location.hash === '#/' + name) { RB.rerender(); return; }
-    var from = currentRoute();
-    var dir = routeDirection(from, name);
-    if (transitionTimer) window.clearTimeout(transitionTimer);
-    transitionTimer = null;
-
-    var oldWindow = document.getElementById('page-window');
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    transitionSnapshot = null;
-    transitionSnapshotDirection = 0;
-    transitionSnapshotHeight = 0;
-
-    // Guarda a janela ativa para animá-la em paralelo com a próxima.
-    // O clone é temporário, não fica no DOM depois da transição.
-    if (oldWindow && from !== 'login' && name !== 'login' && !reduceMotion) {
-      transitionSnapshot = oldWindow.cloneNode(true);
-      transitionSnapshotDirection = dir;
-      transitionSnapshotHeight = oldWindow.offsetHeight;
-    }
-    location.hash = '#/' + name;
-  };
-  RB.rerender = function () { render(true); };
-
-  function jumpTop() {
-    var root = document.documentElement;
-    var prev = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
-    root.style.scrollBehavior = prev;
+  function adjacentRoute(route, direction) {
+    return ROUTES[wrapIndex(routeIndex(route) + direction)];
   }
 
-  function topbarHtml(route) {
+  function syncHash(route, replace) {
+    var target = '#/' + route;
+    if (location.hash === target) return;
+    if (replace) {
+      try { history.replaceState(null, '', target); }
+      catch (e) { location.hash = target; }
+    } else {
+      location.hash = target;
+    }
+  }
+
+  function topbarHtml() {
     var C = RB.DATA.COMPETITION;
     return '<header class="topbar">' +
       '<div class="topbar-row">' +
@@ -97,164 +101,356 @@
     '</header>';
   }
 
-  function render(keepScroll) {
-    if (typeof cleanup === 'function') {
-      try { cleanup(); } catch (e) { /* noop */ }
-    }
-    cleanup = null;
+  function screenMarkup(route) {
+    return '<section class="screen' + (route === activeRoute ? ' active' : ' screen-away') +
+      '" data-screen="' + route + '" id="screen-' + route + '" aria-label="' + ROUTE_INFO[route].title + '">' +
+      '<main class="view view-' + route + '" id="view-' + route + '"></main>' +
+    '</section>';
+  }
 
-    var route = currentRoute();
-    var st = RB.store.state;
-
-    if (route === 'login') {
-      document.body.classList.add('is-login');
-      appEl.innerHTML = '';
-      var loginEl = document.createElement('div');
-      loginEl.className = 'login';
-      appEl.appendChild(loginEl);
-      RB.views.login(loginEl, { go: RB.go });
-      if (!keepScroll) jumpTop();
-      return;
-    }
-
+  function createShell(initialRoute) {
     document.body.classList.remove('is-login');
+    screens = {};
+    scrollPositions = {};
+
     appEl.innerHTML =
-      '<div class="shell">' +
-        topbarHtml(route) +
-        '<section class="page-window" id="page-window" aria-live="polite"><main class="view" id="view"></main></section>' +
+      '<div class="shell" id="app-shell">' +
+        topbarHtml() +
+        '<main class="stage no-transition" id="stage" aria-label="Navegação CoverFlow">' +
+          ROUTES.map(screenMarkup).join('') +
+        '</main>' +
         '<nav class="bottom-nav" aria-label="Navegação">' +
-          TABS.map(function (t) {
-            var active = t.route === route;
-            return '<button class="nav-item' + (active ? ' active' : '') + '" data-tab="' + t.route + '">' +
-              RB.ui.icon(t.icon) + '<span>' + t.label + '</span></button>';
+          TABS.map(function (tab) {
+            var selected = tab.route === initialRoute;
+            return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '"' +
+              (selected ? ' aria-current="page"' : '') + '>' +
+              RB.ui.icon(tab.icon) + '<span>' + tab.label + '</span></button>';
           }).join('') +
         '</nav>' +
       '</div>';
 
-    var viewEl = document.getElementById('view');
-    viewEl.classList.add('view-' + route);
-    cleanup = RB.views[route](viewEl, { go: RB.go, rerender: RB.rerender }) || null;
-
-    // CoverFlow real: a tela anterior sai enquanto a nova entra pelo lado oposto.
-    var pageWindow = document.getElementById('page-window');
-    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (transitionSnapshot && pageWindow && pageWindow.animate && !reduceMotion) {
-      var dir = transitionSnapshotDirection;
-      var shell = appEl.querySelector('.shell');
-      var ghost = transitionSnapshot;
-      transitionSnapshot = null;
-      ghost.classList.add('coverflow-ghost');
-      ghost.removeAttribute('id');
-      ghost.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
-      ghost.querySelectorAll('button,input,textarea,select,a').forEach(function (control) {
-        control.disabled = true;
-        control.tabIndex = -1;
-      });
-      ghost.inert = true;
-      ghost.setAttribute('aria-hidden', 'true');
-      ghost.style.position = 'absolute';
-      ghost.style.left = pageWindow.offsetLeft + 'px';
-      ghost.style.top = pageWindow.offsetTop + 'px';
-      ghost.style.width = pageWindow.offsetWidth + 'px';
-      ghost.style.height = transitionSnapshotHeight + 'px';
-      ghost.style.margin = '0';
-      ghost.style.zIndex = '3';
-      ghost.style.pointerEvents = 'none';
-      ghost.style.flex = 'none';
-      shell.appendChild(ghost);
-      pageWindow.style.zIndex = '2';
-
-      var exitAnimation = ghost.animate([
-        { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' },
-        { opacity: .12, transform: 'perspective(1350px) translate3d(' + (-dir * 60) + '%,0,-300px) rotateY(' + (dir * 64) + 'deg) scale(.78)', filter: 'brightness(.76)' }
-      ], { duration: 520, easing: 'cubic-bezier(.55,.02,.82,.36)', fill: 'forwards' });
-
-      pageWindow.animate([
-        { opacity: .28, transform: 'perspective(1350px) translate3d(' + (dir * 60) + '%,0,-300px) rotateY(' + (-dir * 64) + 'deg) scale(.78)', filter: 'brightness(.78)' },
-        { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' }
-      ], { duration: 560, easing: 'cubic-bezier(.16,.86,.22,1)', fill: 'both' });
-
-      exitAnimation.onfinish = function () {
-        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-      };
-      exitAnimation.oncancel = function () {
-        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-      };
-    } else {
-      transitionSnapshot = null;
-    }
-    transitionDirection = 0;
-    // Deslize no cartão navega em loop. Os controles clicáveis continuam dedicados às suas ações.
-    var gestureRoot = pageWindow || viewEl;
-    var swipeStart = null;
-    gestureRoot.addEventListener('touchstart', function (event) {
-      var target = event.target;
-      if (target && target.closest && target.closest('button,input,textarea,select,a,[contenteditable="true"],[data-no-swipe],.sheet,.scrim,.market-list,.hscroll,.chip-row,.scroll-x,.table-wrap')) {
-        swipeStart = null; return;
-      }
-      var touch = event.touches && event.touches[0];
-      swipeStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
-    }, { passive: true });
-    gestureRoot.addEventListener('touchend', function (event) {
-      if (!swipeStart) return;
-      var touch = event.changedTouches && event.changedTouches[0];
-      if (!touch) { swipeStart = null; return; }
-      var dx = touch.clientX - swipeStart.x, dy = touch.clientY - swipeStart.y;
-      swipeStart = null;
-      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-      var index = CAROUSEL_ROUTES.indexOf(currentRoute());
-      if (index < 0) return;
-      var next = (index + (dx < 0 ? 1 : -1) + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
-      RB.go(CAROUSEL_ROUTES[next]);
-    }, { passive: true });
-
-    // Arraste com mouse no computador, com um cartão por gesto.
-    var drag = null;
-    gestureRoot.addEventListener('pointerdown', function (event) {
-      if (event.pointerType === 'touch' || event.button !== 0) return;
-      if (event.target.closest && event.target.closest('button,input,textarea,select,a,[contenteditable="true"],.sheet')) return;
-      drag = { x: event.clientX, y: event.clientY, active: false, pointerId: event.pointerId };
+    shellEl = document.getElementById('app-shell');
+    stageEl = document.getElementById('stage');
+    ROUTES.forEach(function (route) {
+      screens[route] = document.getElementById('screen-' + route);
     });
-    gestureRoot.addEventListener('pointermove', function (event) {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        drag.active = true;
-        gestureRoot.classList.add('dragging');
-        if (gestureRoot.setPointerCapture) {
-          try { gestureRoot.setPointerCapture(event.pointerId); } catch (e) { /* captura pode falhar em alguns navegadores */ }
-        }
-        if (event.cancelable) event.preventDefault();
-      }
-    });
-    function finishDrag(event) {
-      if (!drag || event.pointerId !== drag.pointerId) return;
-      var dx = event.clientX - drag.x, moved = drag.active;
-      drag = null;
-      gestureRoot.classList.remove('dragging');
-      if (!moved || Math.abs(dx) < 58) return;
-      var index = CAROUSEL_ROUTES.indexOf(currentRoute());
-      if (index < 0) return;
-      RB.go(CAROUSEL_ROUTES[(index + (dx < 0 ? 1 : -1) + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length]);
-    }
-    gestureRoot.addEventListener('pointerup', finishDrag);
-    gestureRoot.addEventListener('pointercancel', finishDrag);
-
-    appEl.querySelectorAll('[data-go]').forEach(function (el) {
-      el.addEventListener('click', function () { RB.go(el.getAttribute('data-go')); });
-    });
-    appEl.querySelectorAll('[data-tab]').forEach(function (el) {
-      el.addEventListener('click', function () {
-        var t = el.getAttribute('data-tab');
-        RB.go(t);
-      });
-    });
-    appEl.querySelectorAll('[data-act="budget"]').forEach(function (el) {
-      el.addEventListener('click', openBudgetInfo);
-    });
-
-    if (!keepScroll) jumpTop();
+    bindShellEvents();
+    bindCoverFlow();
+    setScreenPositions(initialRoute, true);
   }
+
+  function destroyShell() {
+    if (navigationTimer) window.clearTimeout(navigationTimer);
+    navigationTimer = null;
+    navigationToken++;
+    shellEl = null;
+    stageEl = null;
+    screens = {};
+    activeRoute = null;
+    desiredRoute = null;
+  }
+
+  function renderLogin() {
+    if (activeRoute === 'login' && appEl.querySelector('.login')) return;
+    destroyShell();
+    activeRoute = 'login';
+    document.body.classList.add('is-login');
+    appEl.innerHTML = '';
+    var loginEl = document.createElement('div');
+    loginEl.className = 'login';
+    appEl.appendChild(loginEl);
+    RB.views.login(loginEl, { go: RB.go });
+  }
+
+  function addScreenHeading(route, viewEl) {
+    if (route === 'parciais') return; // O módulo já possui título e subtítulo próprios.
+    var info = ROUTE_INFO[route];
+    var sub = info.sub;
+    if (route === 'inicio') sub = 'Sua rodada em um só lugar';
+    if (route === 'escalacao') sub = RB.store.state.session.timeNome || info.sub;
+    viewEl.insertAdjacentHTML('afterbegin',
+      '<div class="scr-head">' +
+        '<span class="scr-ico">' + RB.ui.icon(info.icon) + '</span>' +
+        '<span class="scr-title"><h1>' + RB.ui.esc(info.title) + '</h1><small>' + RB.ui.esc(sub) + '</small></span>' +
+      '</div>'
+    );
+  }
+
+  function mountRoute(route) {
+    var screen = screens[route];
+    if (!screen || !RB.views[route]) return;
+    var viewEl = screen.querySelector('.view');
+    if (!viewEl) return;
+
+    var oldScroll = screen.scrollTop;
+    viewEl.innerHTML = '';
+    RB.views[route](viewEl, { go: RB.go, rerender: RB.rerender });
+    addScreenHeading(route, viewEl);
+    screen.scrollTop = Math.min(oldScroll, Math.max(0, screen.scrollHeight - screen.clientHeight));
+  }
+
+  function setScreenPositions(route, immediate) {
+    if (!stageEl) return;
+    var index = routeIndex(route);
+    if (index < 0) return;
+
+    if (immediate) stageEl.classList.add('no-transition');
+    ROUTES.forEach(function (name, i) {
+      var screen = screens[name];
+      if (!screen) return;
+
+      var delta = wrapIndex(i - index);
+      screen.classList.remove('active', 'side-l', 'side-r', 'screen-away');
+      screen.setAttribute('aria-hidden', 'true');
+
+      if (delta === 0) {
+        screen.classList.add('active');
+        screen.style.zIndex = '5';
+        screen.setAttribute('aria-hidden', 'false');
+      } else if (delta === 1) {
+        screen.classList.add('side-r');
+        screen.style.zIndex = '2';
+        screen.setAttribute('aria-hidden', 'false');
+      } else if (delta === ROUTES.length - 1) {
+        screen.classList.add('side-l');
+        screen.style.zIndex = '2';
+        screen.setAttribute('aria-hidden', 'false');
+      } else {
+        screen.classList.add('screen-away');
+        screen.style.zIndex = '1';
+      }
+    });
+
+    activeRoute = route;
+    updateNavigation(route);
+
+    if (immediate) {
+      // Força o navegador a registrar a posição inicial antes de liberar as transições.
+      void stageEl.offsetWidth;
+      requestAnimationFrame(function () {
+        if (stageEl) stageEl.classList.remove('no-transition');
+      });
+    }
+  }
+
+  function updateNavigation(route) {
+    if (!shellEl) return;
+    shellEl.querySelectorAll('[data-tab]').forEach(function (button) {
+      var selected = button.getAttribute('data-tab') === route;
+      button.classList.toggle('active', selected);
+      if (selected) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+
+  function startNavigation(target) {
+    if (!target || !RB.views[target]) return;
+    if (target === 'login') {
+      renderLogin();
+      return;
+    }
+    if (!shellEl) {
+      activeRoute = target;
+      createShell(target);
+      mountRoute(target);
+      setScreenPositions(target, true);
+      desiredRoute = null;
+      return;
+    }
+
+    if (navigationTimer) window.clearTimeout(navigationTimer);
+    navigationTimer = null;
+    var token = ++navigationToken;
+
+    // Se uma navegação anterior ainda estava a meio, alinha o trilho
+    // no cartão que já foi escolhido antes de iniciar a próxima.
+    if (desiredRoute) setScreenPositions(activeRoute, true);
+
+    if (target === activeRoute) {
+      mountRoute(target);
+      setScreenPositions(target, true);
+      desiredRoute = null;
+      return;
+    }
+
+    desiredRoute = target;
+    var from = activeRoute;
+    var direction = routeDirection(from, target);
+    var fromScreen = screens[from];
+    var targetScreen = screens[target];
+    if (!fromScreen || !targetScreen) return;
+
+    if (screens[from]) scrollPositions[from] = screens[from].scrollTop;
+    mountRoute(target);
+
+    // Primeiro posiciona o cartão de destino na lateral escolhida,
+    // sem transição. Depois libera o CSS para o movimento 3D real.
+    stageEl.classList.add('no-transition');
+    ROUTES.forEach(function (name) {
+      var screen = screens[name];
+      if (!screen) return;
+      screen.classList.remove('active', 'side-l', 'side-r', 'screen-away');
+      screen.classList.add('screen-away');
+      screen.style.zIndex = '1';
+      screen.setAttribute('aria-hidden', 'true');
+    });
+
+    fromScreen.classList.remove('screen-away', 'side-l', 'side-r');
+    fromScreen.classList.add('active');
+    fromScreen.style.zIndex = '5';
+    fromScreen.setAttribute('aria-hidden', 'false');
+
+    targetScreen.classList.remove('screen-away', 'active', 'side-l', 'side-r');
+    targetScreen.classList.add(direction > 0 ? 'side-r' : 'side-l');
+    targetScreen.style.zIndex = '2';
+    targetScreen.setAttribute('aria-hidden', 'false');
+
+    void stageEl.offsetWidth;
+    stageEl.classList.remove('no-transition');
+
+    requestAnimationFrame(function () {
+      if (token !== navigationToken) return;
+      fromScreen.classList.remove('active');
+      fromScreen.classList.add(direction > 0 ? 'side-l' : 'side-r');
+      fromScreen.style.zIndex = '2';
+      fromScreen.setAttribute('aria-hidden', 'false');
+
+      targetScreen.classList.remove('side-l', 'side-r', 'screen-away');
+      targetScreen.classList.add('active');
+      targetScreen.style.zIndex = '5';
+      targetScreen.setAttribute('aria-hidden', 'false');
+
+      activeRoute = target;
+      updateNavigation(target);
+    });
+
+    // Após a animação, deixa apenas a página ativa e as duas vizinhas
+    // visíveis, como no exemplo HTML. Nenhuma tela fica empilhada atrás.
+    navigationTimer = window.setTimeout(function () {
+      if (token !== navigationToken) return;
+      setScreenPositions(target, false);
+      navigationTimer = null;
+      desiredRoute = null;
+    }, 650);
+  }
+  function bindShellEvents() {
+    if (!shellEl || shellEl.dataset.eventsBound === '1') return;
+    shellEl.dataset.eventsBound = '1';
+
+    shellEl.addEventListener('click', function (event) {
+      var tab = event.target.closest && event.target.closest('[data-tab]');
+      if (tab) {
+        event.preventDefault();
+        RB.go(tab.getAttribute('data-tab'));
+        return;
+      }
+
+      var go = event.target.closest && event.target.closest('[data-go]');
+      if (go) {
+        event.preventDefault();
+        RB.go(go.getAttribute('data-go'));
+        return;
+      }
+
+      var budget = event.target.closest && event.target.closest('[data-act="budget"]');
+      if (budget) openBudgetInfo();
+    });
+  }
+
+  function canSwipeFrom(target) {
+    if (!target || !target.closest) return true;
+    return !target.closest(
+      'button,a,input,textarea,select,label,[contenteditable="true"],' +
+      '[data-no-swipe],.sheet,.scrim,.market-list,.hscroll,.chip-row,' +
+      '.scroll-x,.table-wrap,.pitch .slot,.lineup-bar,.mf-panel'
+    );
+  }
+
+  function bindCoverFlow() {
+    if (!stageEl) return;
+
+    // Clique na parte visível do cartão lateral abre aquela página.
+    stageEl.addEventListener('click', function (event) {
+      var screen = event.target.closest && event.target.closest('.screen.side-l,.screen.side-r');
+      if (!screen) return;
+      var route = screen.getAttribute('data-screen');
+      if (route) {
+        event.preventDefault();
+        event.stopPropagation();
+        RB.go(route);
+      }
+    }, true);
+
+    stageEl.addEventListener('pointerdown', function (event) {
+      if (!event.isPrimary || event.button > 0 || !activeRoute || !canSwipeFrom(event.target)) return;
+      pointerStart = {
+        x: event.clientX,
+        y: event.clientY,
+        pointerId: event.pointerId,
+        pointerType: event.pointerType
+      };
+      if (stageEl.setPointerCapture) {
+        try { stageEl.setPointerCapture(event.pointerId); } catch (e) { /* navegador pode recusar captura */ }
+      }
+    });
+
+    stageEl.addEventListener('pointerup', function (event) {
+      if (!pointerStart || pointerStart.pointerId !== event.pointerId) return;
+      var start = pointerStart;
+      pointerStart = null;
+      var dx = event.clientX - start.x;
+      var dy = event.clientY - start.y;
+      if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        RB.go(adjacentRoute(activeRoute, dx < 0 ? 1 : -1));
+      }
+    });
+
+    stageEl.addEventListener('pointercancel', function () { pointerStart = null; });
+
+    if (!keyboardBound) {
+      keyboardBound = true;
+      document.addEventListener('keydown', function (event) {
+        if (!activeRoute || activeRoute === 'login') return;
+        if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
+        var sheetRoot = document.getElementById('sheet-root');
+        if (sheetRoot && sheetRoot.classList.contains('open')) return;
+        if (event.key === 'ArrowRight') RB.go(adjacentRoute(activeRoute, 1));
+        if (event.key === 'ArrowLeft') RB.go(adjacentRoute(activeRoute, -1));
+      });
+    }
+  }
+
+  RB.go = function (name) {
+    RB.ui.closeSheet();
+    if (name === 'mais') name = 'inicio';
+
+    if (name === 'login' || !RB.store.state.session.logged) {
+      syncHash('login', false);
+      renderLogin();
+      return;
+    }
+
+    if (!RB.views[name]) return;
+    if (name === activeRoute && location.hash === '#/' + name) {
+      RB.rerender();
+      return;
+    }
+    syncHash(name, false);
+    startNavigation(name);
+  };
+
+  RB.rerender = function () {
+    if (!activeRoute || activeRoute === 'login') {
+      renderLogin();
+      return;
+    }
+    if (navigationTimer) window.clearTimeout(navigationTimer);
+    navigationTimer = null;
+    navigationToken++;
+    desiredRoute = null;
+    mountRoute(activeRoute);
+    setScreenPositions(activeRoute, true);
+  };
 
   function openBudgetInfo() {
     var ui = RB.ui;
@@ -269,8 +465,8 @@
       ['Capitão', R.multiplicadorCapitao + 'x pontos'],
       ['Vice-capitão', String(R.multiplicadorVice).replace('.', ',') + 'x se o capitão não entrar']
     ];
-    var html = '<div class="info-rows">' + rows.map(function (r) {
-      return '<div class="info-row"><span>' + ui.esc(r[0]) + '</span><strong>' + ui.esc(r[1]) + '</strong></div>';
+    var html = '<div class="info-rows">' + rows.map(function (row) {
+      return '<div class="info-row"><span>' + ui.esc(row[0]) + '</span><strong>' + ui.esc(row[1]) + '</strong></div>';
     }).join('') + '</div>' +
       '<div class="note">' + ui.icon('info') + '<span>Os reservas não entram no orçamento, mas cada um não pode custar mais que o titular mais barato da mesma posição. O técnico não conta no limite por clube.</span></div>';
     ui.openSheet({ title: 'Orçamento', sub: 'Regras da escalação · Rodada ' + RB.DATA.COMPETITION.rodada, html: html });
@@ -284,10 +480,11 @@
       { id: 'config', icon: 'sliders', title: 'Configurações', sub: 'Perfil e preferências' },
       { id: 'logout', icon: 'logout', title: 'Sair', red: true }
     ];
-    var html = '<div class="menu">' + items.map(function (it) {
-      return '<button class="menu-item" data-more="' + it.id + '">' +
-        '<span class="menu-ico' + (it.red ? ' red' : '') + '">' + (it.red ? RB.ui.icon(it.icon) : RB.ui.illo(it.icon)) + '</span>' +
-        '<span class="menu-main"><strong>' + it.title + '</strong>' + (it.sub ? '<small>' + it.sub + '</small>' : '') + '</span>' +
+    var html = '<div class="menu">' + items.map(function (item) {
+      return '<button class="menu-item" data-more="' + item.id + '">' +
+        '<span class="menu-ico' + (item.red ? ' red' : '') + '">' +
+          (item.red ? RB.ui.icon(item.icon) : RB.ui.illo(item.icon)) + '</span>' +
+        '<span class="menu-main"><strong>' + item.title + '</strong><small>' + (item.sub || '') + '</small></span>' +
         RB.ui.icon('chevR', 'chev') +
       '</button>';
     }).join('') + '</div>';
@@ -296,15 +493,15 @@
       title: 'Mais itens',
       html: html,
       onMount: function (root) {
-        root.querySelectorAll('[data-more]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var v = btn.getAttribute('data-more');
+        root.querySelectorAll('[data-more]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            var value = button.getAttribute('data-more');
             RB.ui.closeSheet();
-            if (v === 'logout') {
+            if (value === 'logout') {
               RB.store.logout();
               RB.go('login');
             } else {
-              RB.go(v);
+              RB.go(value);
             }
           });
         });
@@ -312,17 +509,40 @@
     });
   }
 
-  window.addEventListener('hashchange', function () { render(false); });
+  window.addEventListener('hashchange', function () {
+    var route = currentRoute();
+    if (route === 'login') {
+      renderLogin();
+      return;
+    }
+    if (route === desiredRoute) return;
+    if (route === activeRoute) {
+      if (desiredRoute) {
+        if (navigationTimer) window.clearTimeout(navigationTimer);
+        navigationTimer = null;
+        navigationToken++;
+        desiredRoute = null;
+        setScreenPositions(activeRoute, true);
+      }
+      return;
+    }
+    startNavigation(route);
+  });
 
-  // rota inicial
-  var initial = RB.store.state.session.logged ? 'escalacao' : 'login';
+  var initial = currentRoute();
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
-    try { history.replaceState(null, '', '#/' + initial); }
-    catch (e) { location.hash = '#/' + initial; }
+    syncHash(initial, true);
   }
-  render(false);
 
-  // Service Worker (PWA)
+  if (initial === 'login') {
+    renderLogin();
+  } else {
+    activeRoute = initial;
+    createShell(initial);
+    mountRoute(initial);
+    setScreenPositions(initial, true);
+  }
+
   if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').catch(function () { /* offline sem SW */ });
