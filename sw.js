@@ -1,8 +1,11 @@
 /* Resenha BMP — Service Worker (offline app shell) */
-const CACHE = 'resenha-bmp-v28';
+const CACHE = 'resenha-bmp-v29';
 const ASSETS = [
   './',
   './index.html',
+  './criar-clube.html',
+  './css/criar-clube.css',
+  './js/criar-clube.js',
   './manifest.webmanifest',
   './css/app.css',
   './assets/bola-menu.webp',

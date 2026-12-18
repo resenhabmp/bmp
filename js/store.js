@@ -15,7 +15,8 @@ RB.store = (function () {
 
   function defaults() {
     return {
-      session: { logged: false, nome: 'Resenha', timeNome: 'Resenha BMP FC' },
+      session: { logged: false, nome: 'Técnico', timeNome: 'Resenha BMP FC' },
+      club: null,
       lineup: emptyLineup(),
       lineupSavedAt: null,
       resenhas: RB.DATA.seedResenhas(),
@@ -86,7 +87,7 @@ RB.store = (function () {
     } catch (e) { state = null; }
     if (!state || typeof state !== 'object') state = defaults();
     var d = defaults();
-    ['session', 'lineup', 'resenhas', 'ligas', 'config'].forEach(function (k) {
+    ['session', 'lineup', 'resenhas', 'ligas', 'config', 'club'].forEach(function (k) {
       if (state[k] == null) state[k] = d[k];
     });
     if (!state.session || typeof state.session !== 'object') state.session = d.session;
@@ -130,6 +131,13 @@ RB.store = (function () {
       save();
     },
     logout: function () { state.session.logged = false; save(); },
+    updateClub: function (club) {
+      state.club = clone(club);
+      state.session.logged = true;
+      state.session.nome = club.coachName || 'Técnico';
+      state.session.timeNome = club.name || 'Meu Clube';
+      save();
+    },
 
     /* ---------- Escalação ---------- */
     setSlot: function (slotId, playerId) {
