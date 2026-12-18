@@ -5,6 +5,7 @@ const ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
+  './assets/bola-menu.webp',
   './js/rules.js',
   './js/data.js',
   './js/store.js',
