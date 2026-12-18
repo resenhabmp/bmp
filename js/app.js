@@ -17,6 +17,10 @@
   ];
   var SUBROUTES = ['inicio', 'resenha', 'ligas', 'config'];
   var SUBTITLES = { inicio: 'Início', resenha: 'Resenha', ligas: 'Ligas', config: 'Configurações' };
+  // Sequência circular do CoverFlow. Cada rota é renderizada sozinha: nunca há telas empilhadas ao fundo.
+  var CAROUSEL_ROUTES = ['inicio', 'escalacao', 'parciais', 'jogos', 'resenha', 'ligas', 'config'];
+  var transitionDirection = 0;
+  var transitionTimer = null;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -30,9 +34,33 @@
     return name;
   }
 
+  function routeDirection(from, to) {
+    var a = CAROUSEL_ROUTES.indexOf(from), b = CAROUSEL_ROUTES.indexOf(to);
+    if (a < 0 || b < 0 || a === b) return 1;
+    var forward = (b - a + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
+    var backward = (a - b + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
+    return forward <= backward ? 1 : -1;
+  }
+
   RB.go = function (name) {
     RB.ui.closeSheet();
     if (location.hash === '#/' + name) { RB.rerender(); return; }
+    var from = currentRoute();
+    transitionDirection = routeDirection(from, name);
+    if (transitionTimer) window.clearTimeout(transitionTimer);
+    var oldView = document.getElementById('view');
+    if (oldView && from !== 'login' && name !== 'login' && oldView.animate) {
+      var dir = transitionDirection;
+      oldView.animate([
+        { opacity: 1, transform: 'perspective(1100px) translateX(0) translateZ(0) rotateY(0deg) scale(1)' },
+        { opacity: 0, transform: 'perspective(1100px) translateX(' + (-dir * 54) + 'px) translateZ(-150px) rotateY(' + (dir * 13) + 'deg) scale(.975)' }
+      ], { duration: 165, easing: 'cubic-bezier(.55,0,.9,.45)', fill: 'forwards' });
+      transitionTimer = window.setTimeout(function () {
+        transitionTimer = null;
+        location.hash = '#/' + name;
+      }, 155);
+      return;
+    }
     location.hash = '#/' + name;
   };
 
@@ -111,6 +139,40 @@
     var viewEl = document.getElementById('view');
     viewEl.classList.add('view-' + route);
     cleanup = RB.views[route](viewEl, { go: RB.go, rerender: RB.rerender }) || null;
+
+    // CoverFlow de uma única tela: perspectiva apenas durante a troca, sem cartões vizinhos visíveis.
+    if (transitionDirection && viewEl.animate && route !== 'login') {
+      var dir = transitionDirection;
+      viewEl.animate([
+        { opacity: 0, transform: 'perspective(1100px) translateX(' + (dir * 54) + 'px) translateZ(-150px) rotateY(' + (-dir * 13) + 'deg) scale(.975)' },
+        { opacity: 1, transform: 'perspective(1100px) translateX(0) translateZ(0) rotateY(0deg) scale(1)' }
+      ], { duration: 360, easing: 'cubic-bezier(.18,.88,.25,1)', fill: 'both' });
+    }
+    transitionDirection = 0;
+
+    // Gesto horizontal percorre todas as telas em loop. Controles e áreas roláveis ficam intactos.
+    var swipeStart = null;
+    viewEl.addEventListener('touchstart', function (event) {
+      var target = event.target;
+      if (target && target.closest && target.closest('input,textarea,select,button,a,[contenteditable="true"],[data-no-swipe],.chip-row,.scroll-x,.table-wrap')) {
+        swipeStart = null; return;
+      }
+      var touch = event.touches && event.touches[0];
+      swipeStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    }, { passive: true });
+    viewEl.addEventListener('touchend', function (event) {
+      if (!swipeStart) return;
+      var touch = event.changedTouches && event.changedTouches[0];
+      if (!touch) { swipeStart = null; return; }
+      var dx = touch.clientX - swipeStart.x, dy = touch.clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 72 || Math.abs(dy) > 58) return;
+      var current = currentRoute();
+      var index = CAROUSEL_ROUTES.indexOf(current);
+      if (index < 0) return;
+      var next = (index + (dx < 0 ? 1 : -1) + CAROUSEL_ROUTES.length) % CAROUSEL_ROUTES.length;
+      RB.go(CAROUSEL_ROUTES[next]);
+    }, { passive: true });
 
     appEl.querySelectorAll('[data-go]').forEach(function (el) {
       el.addEventListener('click', function () { RB.go(el.getAttribute('data-go')); });
