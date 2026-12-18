@@ -1021,3 +1021,65 @@ img,svg{display:block}
   .mc-when{font-size:12px}
   .match-card{padding:14px 10px 12px}
 }
+
+
+/* ============================================================
+   RESENHA BMP — IDENTIDADE 2026
+   Grafite + laranja sobre base clara. O campo continua verde.
+   ============================================================ */
+:root{
+  --bg:#F3F2EF;
+  --surface:#FFFFFF;
+  --surface-2:#F7F6F3;
+  --surface-3:#ECEAE5;
+  --line:#E9E6E0;
+  --line-2:#D9D5CE;
+  --text:#202226;
+  --muted:#70747B;
+  --dim:#9A9DA2;
+  --primary:#F07832;
+  --primary-2:#D95E1E;
+  --primary-soft:rgba(240,120,50,.12);
+  --primary-line:rgba(240,120,50,.34);
+  --on-primary:#FFFFFF;
+  --shadow-1:0 2px 7px rgba(28,30,33,.055);
+  --shadow-2:0 5px 18px rgba(28,30,33,.10);
+}
+body{background:#E9E7E2}
+.shell{background:var(--bg)}
+.topbar{
+  background:#25272B;
+  color:#fff;
+  border-bottom:3px solid var(--primary);
+}
+.topbar-market small{color:#D9DADD}
+.topbar-market small b{color:#FFAD70}
+.topbar-market strong{color:#fff;letter-spacing:.02em}
+.topbar.sub{background:#25272B}
+.topbar-title{color:#fff}
+.topbar-icon,.topbar-back{color:#FFAD70}
+.topbar-icon:hover,.topbar-back:hover{background:rgba(240,120,50,.15)}
+.card{border-color:#E7E3DC;box-shadow:0 2px 8px rgba(32,34,38,.055)}
+.card.orange{border-color:#F4C6A8;background:#FFFEFC}
+.btn.primary,.icon-btn.orange{background:var(--primary);border-color:var(--primary)}
+.btn.primary:hover{background:var(--primary-2)}
+.nav-item.active,.nav-item.active span{color:var(--primary-2)}
+.bottom-nav{background:#FFFEFC;border-top-color:#E3DFD8;box-shadow:0 -3px 14px rgba(32,34,38,.07)}
+.nav-item{color:#85878B}
+.nav-item:hover{color:#34363A}
+.chip.active{color:var(--primary-2)}
+.badge.live,.badge.pos{background:#FFF0E5;color:#B94F18}
+.hero-kicker,.section-head .link{color:var(--primary-2)}
+.avatar{background:#FFF1E6;color:#C65B22;border-color:#F4D0B7}
+.menu-ico{background:#FFF1E6;border-color:#F4D0B7;color:#C65B22}
+.login-badge,.feat-ico{background:#FFF1E6;border-color:#F4D0B7;color:#C65B22}
+.login-title em{color:var(--primary-2)}
+::selection{background:rgba(240,120,50,.22)}
+
+/* CoverFlow: apenas a página ativa existe visualmente. A profundidade
+   acontece na entrada/saída; não há telas laterais persistentes. */
+.view{transform-origin:50% 48%;backface-visibility:hidden;will-change:opacity,transform}
+@media(prefers-reduced-motion:reduce){
+  .view{animation:none!important}
+  *{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
