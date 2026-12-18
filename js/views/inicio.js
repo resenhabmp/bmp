@@ -11,16 +11,6 @@
     var me = null;
     mainRows.forEach(function (r) { if (r.me) me = r; });
 
-    function leagueRow(l) {
-      var rk = RB.buildRanking(l);
-      var mine = null;
-      rk.forEach(function (r) { if (r.me) mine = r; });
-      return '<button class="league-row" data-go="ligas">' +
-        '<span class="league-row-ico">' + ui.illo('trophy') + '</span>' +
-        '<span class="league-row-main"><strong>' + esc(l.nome) + '</strong><small>' + esc(l.formato) + ' · ' + rk.length + ' times</small></span>' +
-        '<span class="league-row-right"><strong class="num">' + (mine ? '#' + mine.pos : '—') + '</strong><small>' + ui.fmtPts(mine ? mine.pts : 0) + ' pts</small></span>' +
-      '</button>';
-    }
 
     var resenhas = st.resenhas.slice().sort(function (a, b) { return b.ts - a.ts; });
     var resenhaHtml = resenhas.length
@@ -35,12 +25,6 @@
     var capHtml = team.capitao
       ? esc(ui.playerShort(team.capitao)) + (team.capEntrou && team.bonusCapitao ? ' <b class="num">+' + ui.fmtPts(team.bonusCapitao) + '</b>' : '')
       : '—';
-
-    var quickLigaSub = main ? (me ? '#' + me.pos + ' · ' + main.nome : main.nome) : 'Crie ou entre';
-    var titulares = 0;
-    Object.keys(st.lineup.slots).forEach(function (k) { if (st.lineup.slots[k]) titulares++; });
-    var totalVagas = RB.slotDefs(st.lineup.esquema).length;
-    var quickEscSub = titulares + '/' + totalVagas + ' · ' + ui.fmtMoney(team.preco);
 
     viewEl.innerHTML =
       '<p class="hello">Fala, <b>' + esc(st.session.nome) + '</b></p>' +
@@ -62,25 +46,11 @@
         '</div>' +
       '</section>' +
 
-      '<div class="quick-grid">' +
-        '<button class="quick-tile" data-go="escalacao">' +
-          '<span class="quick-ico">' + ui.illo('shirt') + '</span>' +
-          '<span class="quick-main"><strong>Escalação</strong><small>' + esc(quickEscSub) + '</small></span>' +
-        '</button>' +
-        '<button class="quick-tile" data-go="ligas">' +
-          '<span class="quick-ico">' + ui.illo('trophy') + '</span>' +
-          '<span class="quick-main"><strong>Ligas</strong><small>' + esc(quickLigaSub) + '</small></span>' +
-        '</button>' +
-      '</div>' +
-
       '<div class="section-head"><h2>Jogos</h2><button class="link" data-go="jogos">Todos' + ui.icon('chevR') + '</button></div>' +
       '<div class="hscroll">' + RB.DATA.MATCHES.map(ui.miniMatch).join('') + '</div>' +
 
       '<div class="section-head"><h2>Resenha</h2><button class="link" data-go="resenha">Abrir' + ui.icon('chevR') + '</button></div>' +
       resenhaHtml +
-
-      '<div class="section-head"><h2>Ligas</h2><button class="link" data-go="ligas">Ver todas' + ui.icon('chevR') + '</button></div>' +
-      '<div class="league-list">' + leagues.slice(0, 2).map(leagueRow).join('') + '</div>';
 
     viewEl.querySelectorAll('[data-match]').forEach(function (btn) {
       btn.addEventListener('click', function () { ui.openMatch(btn.getAttribute('data-match')); });
