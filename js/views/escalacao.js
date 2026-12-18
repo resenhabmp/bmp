@@ -47,28 +47,76 @@
     var adTimer = null;
 
     function adCarouselHtml() {
-      var banners = Array.isArray(window.RESENHA_ADS)
-        ? window.RESENHA_ADS.filter(function (src) { return typeof src === 'string' && src.trim(); })
-        : [];
-      if (!banners.length) banners = ['./assets/placa-publicidade.webp'];
-      return '<div class="pitch-ad-carousel" aria-label="Carrossel de divulgação">' +
-        banners.map(function (src, index) {
-          return '<div class="pitch-ad-slide' + (index === 0 ? ' active' : '') + '">' +
-            '<img src="' + esc(src) + '" alt="Divulgação" loading="lazy"></div>';
-        }).join('') +
-      '</div>';
+      return '<div class="pitch-ad-carousel" aria-label="Carrossel de publicidade" aria-live="off"></div>';
     }
+
     function startAdCarousel() {
       if (adTimer) window.clearInterval(adTimer);
       adTimer = null;
-      var slides = viewEl.querySelectorAll('.pitch-ad-slide');
-      if (slides.length < 2) return;
-      var active = 0;
-      adTimer = window.setInterval(function () {
-        slides[active].classList.remove('active');
-        active = (active + 1) % slides.length;
-        slides[active].classList.add('active');
-      }, 5000);
+
+      var container = viewEl.querySelector('.pitch-ad-carousel');
+      if (!container) return;
+
+      // Lista automaticamente os arquivos que estiverem diretamente em assets/publicidade.
+      var cached = window.__RESENHA_PUBLICIDADE_FILES;
+      var source = cached
+        ? Promise.resolve(cached)
+        : fetch('https://api.github.com/repos/resenhabmp/bmp/contents/assets/publicidade?ref=main', {
+            headers: { 'Accept': 'application/vnd.github+json' }
+          }).then(function (response) {
+            if (!response.ok) throw new Error('Não foi possível consultar a pasta de publicidade.');
+            return response.json();
+          }).then(function (items) {
+            var images = (Array.isArray(items) ? items : []).filter(function (item) {
+              return item && item.type === 'file' &&
+                /\.(webp|png|jpe?g)$/i.test(item.name || '') &&
+                typeof item.download_url === 'string';
+            }).sort(function (a, b) {
+              return a.name.localeCompare(b.name, 'pt-BR', { numeric: true, sensitivity: 'base' });
+            });
+            window.__RESENHA_PUBLICIDADE_FILES = images;
+            return images;
+          });
+
+      source.then(function (images) {
+        if (!container.isConnected) return;
+        if (!images.length) {
+          container.style.display = 'none';
+          return;
+        }
+
+        var track = document.createElement('div');
+        track.className = 'pitch-ad-track';
+        track.style.width = (images.length * 100) + '%';
+
+        images.forEach(function (item) {
+          var slide = document.createElement('div');
+          slide.className = 'pitch-ad-slide';
+          slide.style.flex = '0 0 ' + (100 / images.length) + '%';
+
+          var img = document.createElement('img');
+          img.src = item.download_url;
+          img.alt = 'Publicidade: ' + item.name;
+          img.loading = 'eager';
+          img.decoding = 'async';
+
+          slide.appendChild(img);
+          track.appendChild(slide);
+        });
+
+        container.textContent = '';
+        container.appendChild(track);
+
+        if (images.length < 2) return;
+
+        var active = 0;
+        adTimer = window.setInterval(function () {
+          active = (active + 1) % images.length;
+          track.style.transform = 'translate3d(-' + (active * 100 / images.length) + '%,0,0)';
+        }, 3000);
+      }).catch(function () {
+        if (container.isConnected) container.style.display = 'none';
+      });
     }
 
     function L() { return st.lineup; }
