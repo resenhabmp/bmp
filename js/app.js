@@ -10,15 +10,16 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   var TABS = [
-    { route: 'escalacao', label: 'Meu time', icon: 'shirt' },
+    { route: 'inicio', label: 'Início', icon: 'home' },
     { route: 'parciais', label: 'Parciais', icon: 'ball' },
+    { route: 'escalacao', label: 'Meu time', icon: 'shirt' },
     { route: 'jogos', label: 'Jogos', icon: 'pitch' },
-    { route: 'mais', label: 'Mais itens', icon: 'dotsH' }
+    { route: 'ligas', label: 'Ligas', icon: 'trophy' }
   ];
   var SUBROUTES = ['inicio', 'resenha', 'ligas', 'config'];
   var SUBTITLES = { inicio: 'Início', resenha: 'Resenha', ligas: 'Ligas', config: 'Configurações' };
   // Sequência circular do CoverFlow. Cada rota é renderizada sozinha: nunca há telas empilhadas ao fundo.
-  var CAROUSEL_ROUTES = ['inicio', 'escalacao', 'parciais', 'jogos', 'resenha', 'ligas', 'config'];
+  var CAROUSEL_ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
   var transitionDirection = 0;
   var transitionTimer = null;
 
@@ -75,29 +76,19 @@
   }
 
   function topbarHtml(route) {
-    if (SUBTITLES[route]) {
-      return '<header class="topbar sub">' +
-        '<div class="topbar-row">' +
-          '<button class="topbar-back" data-go="escalacao" aria-label="Voltar">' + RB.ui.icon('chevL') + '</button>' +
-          '<h1 class="topbar-title">' + RB.ui.esc(SUBTITLES[route]) + '</h1>' +
-        '</div>' +
-      '</header>';
-    }
     var C = RB.DATA.COMPETITION;
-    var right = '<span></span>';
-    if (route === 'escalacao') {
-      right = '<button class="topbar-icon" data-act="budget" aria-label="Orçamento e regras">' + RB.ui.icon('dollar') + '</button>';
-    } else if (route === 'jogos') {
-      right = '<button class="topbar-icon" data-go="ligas" aria-label="Ligas">' + RB.ui.icon('trophy') + '</button>';
-    }
     return '<header class="topbar">' +
       '<div class="topbar-row">' +
-        '<span></span>' +
+        '<div class="topbar-brand" aria-label="Resenha BMP">' +
+          '<span class="brand-mark">' + RB.ui.icon('ball') + '</span>' +
+          '<span class="brand-word">RESENHA <b>BMP</b></span>' +
+        '</div>' +
         '<div class="topbar-market">' +
           '<small>Mercado fecha <b>' + RB.ui.esc(C.mercado) + '</b></small>' +
           '<strong>Rodada ' + C.rodada + '</strong>' +
         '</div>' +
-        right +
+        '<button class="topbar-icon" data-go="resenha" aria-label="Resenha">' + RB.ui.icon('chat') + '</button>' +
+        '<button class="topbar-icon" data-go="config" aria-label="Configurações">' + RB.ui.icon('sliders') + '</button>' +
       '</div>' +
     '</header>';
   }
@@ -129,7 +120,7 @@
         '<main class="view" id="view"></main>' +
         '<nav class="bottom-nav" aria-label="Navegação">' +
           TABS.map(function (t) {
-            var active = t.route === route || (t.route === 'mais' && SUBROUTES.indexOf(route) >= 0);
+            var active = t.route === route;
             return '<button class="nav-item' + (active ? ' active' : '') + '" data-tab="' + t.route + '">' +
               RB.ui.icon(t.icon) + '<span>' + t.label + '</span></button>';
           }).join('') +
@@ -180,7 +171,6 @@
     appEl.querySelectorAll('[data-tab]').forEach(function (el) {
       el.addEventListener('click', function () {
         var t = el.getAttribute('data-tab');
-        if (t === 'mais') { openMoreSheet(); return; }
         RB.go(t);
       });
     });
