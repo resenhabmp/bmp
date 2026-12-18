@@ -85,20 +85,20 @@ main{padding:3px 12px 100px}.heading{display:flex;align-items:center;gap:9px;pad
 (function(){
 "use strict";
 const KEY="resenha-bmp:club-test:v2", $=s=>document.querySelector(s);
-const state={name:"Resenha BMP FC",short:"BMP",primary:"#F15730",secondary:"#202226",accent:"#FFFFFF",shorts:"#202226",crest:"shield",symbol:"ball",model:"real",collar:"v"};
+const state={name:"Resenha BMP FC",short:"BMP",primary:"#F3F2EE",secondary:"#D5B86A",accent:"#142D4E",shorts:"#F3F2EE",crest:"shield",symbol:"ball",model:"real",collar:"v"};
 const colors=["#F15730","#202226","#FFFFFF","#1766B1","#D62828","#11804A","#062D4F","#F2C230"];
 
 const KIT_MODELS=[
- {id:"real",name:"REAL MADRID",mini:"linear-gradient(90deg,#F4F4F1 0 100%)",kind:"classic"},
- {id:"barca",name:"BARCELONA",mini:"repeating-linear-gradient(90deg,#132C63 0 7px,#8D1837 7px 14px)",kind:"vertical"},
- {id:"manutd",name:"MAN. UNITED",mini:"linear-gradient(90deg,#C8102E 0 100%)",kind:"redShoulders"},
- {id:"psg",name:"PSG",mini:"linear-gradient(90deg,#10264F 0 33%,#fff 33% 37%,#D71940 37% 63%,#fff 63% 67%,#10264F 67%)",kind:"hechter"},
- {id:"city",name:"MAN. CITY",mini:"linear-gradient(90deg,#80C8E8 0 100%)",kind:"skyPanels"},
- {id:"juve",name:"JUVENTUS",mini:"repeating-linear-gradient(90deg,#17191C 0 7px,#F4F4F1 7px 14px)",kind:"juve"},
- {id:"liverpool",name:"LIVERPOOL",mini:"linear-gradient(90deg,#C8102E 0 100%)",kind:"redYoke"},
- {id:"chelsea",name:"CHELSEA",mini:"linear-gradient(135deg,#034694 0 70%,#1766B1 70% 100%)",kind:"bluePanels"},
- {id:"bayern",name:"BAYERN",mini:"linear-gradient(180deg,#D71920 0 38%,#F5F5F5 38% 59%,#D71920 59%)",kind:"bayern"},
- {id:"arsenal",name:"ARSENAL",mini:"linear-gradient(90deg,#fff 0 24%,#DB0007 24% 76%,#fff 76%)",kind:"arsenal"}
+ {id:"real",name:"REAL MADRID",mini:"linear-gradient(180deg,#F3F2EE 0 44%,#C7A65A 44% 48%,#F3F2EE 48%)",kind:"classic",colors:["#F3F2EE","#D5B86A","#142D4E","#F3F2EE"]},
+ {id:"barca",name:"BARCELONA",mini:"repeating-linear-gradient(90deg,#11295C 0 7px,#9D1746 7px 14px)",kind:"vertical",colors:["#11295C","#9D1746","#E6B946","#11295C"]},
+ {id:"manutd",name:"MAN. UNITED",mini:"linear-gradient(90deg,#C8102E 0 100%)",kind:"redShoulders",colors:["#C8102E","#17191C","#FFFFFF","#C8102E"]},
+ {id:"psg",name:"PSG",mini:"linear-gradient(90deg,#101F4A 0 33%,#fff 33% 37%,#D71940 37% 63%,#fff 63% 67%,#101F4A 67%)",kind:"hechter",colors:["#101F4A","#D71940","#FFFFFF","#101F4A"]},
+ {id:"city",name:"MAN. CITY",mini:"linear-gradient(90deg,#7EC8E8 0 100%)",kind:"skyPanels",colors:["#7EC8E8","#FFFFFF","#1C3B67","#7EC8E8"]},
+ {id:"juve",name:"JUVENTUS",mini:"repeating-linear-gradient(90deg,#17191C 0 7px,#F4F4F1 7px 14px)",kind:"juve",colors:["#F4F4F1","#17191C","#B7A36A","#17191C"]},
+ {id:"liverpool",name:"LIVERPOOL",mini:"linear-gradient(90deg,#C8102E 0 100%)",kind:"redYoke",colors:["#C8102E","#FFFFFF","#F4D35E","#C8102E"]},
+ {id:"chelsea",name:"CHELSEA",mini:"linear-gradient(135deg,#034694 0 70%,#1766B1 70% 100%)",kind:"bluePanels",colors:["#034694","#FFFFFF","#D7E8FF","#034694"]},
+ {id:"bayern",name:"BAYERN",mini:"linear-gradient(180deg,#D71920 0 38%,#F5F5F5 38% 59%,#D71920 59%)",kind:"bayern",colors:["#D71920","#FFFFFF","#153B7A","#D71920"]},
+ {id:"arsenal",name:"ARSENAL",mini:"linear-gradient(90deg,#fff 0 24%,#DB0007 24% 76%,#fff 76%)",kind:"arsenal",colors:["#DB0007","#FFFFFF","#23395B","#DB0007"]}
 ];
 
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2300)}
@@ -209,7 +209,7 @@ document.addEventListener("click",e=>{
  const c=e.target.closest("[data-color-role]");if(c){state[c.dataset.colorRole]=c.dataset.color;render();return}
  const cr=e.target.closest("[data-crest]");if(cr){state.crest=cr.dataset.crest;render();return}
  const sy=e.target.closest("[data-symbol]");if(sy){state.symbol=sy.dataset.symbol;render();return}
- const mo=e.target.closest("[data-model]");if(mo){state.model=mo.dataset.model;render();return}
+ const mo=e.target.closest("[data-model]");if(mo){state.model=mo.dataset.model;const selected=KIT_MODELS.find(m=>m.id===state.model);if(selected){[state.primary,state.secondary,state.accent,state.shorts]=selected.colors}render();return}
  const co=e.target.closest("[data-collar]");if(co){state.collar=co.dataset.collar;render();return}
  const nx=e.target.closest("[data-next]");if(nx){if(valid())go(Number(nx.dataset.next));return}
  const pv=e.target.closest("[data-prev]");if(pv){go(Number(pv.dataset.prev));return}
