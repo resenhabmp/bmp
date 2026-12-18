@@ -367,18 +367,28 @@
 
   function canSwipeFrom(target) {
     if (!target || !target.closest) return true;
+    // Campos e áreas com rolagem própria ficam com o gesto nativo.
+    // Botões podem iniciar um swipe: um toque curto continua sendo clique.
     return !target.closest(
-      'button,a,input,textarea,select,label,[contenteditable="true"],' +
+      'a,input,textarea,select,label,[contenteditable="true"],' +
       '[data-no-swipe],.sheet,.scrim,.market-list,.hscroll,.chip-row,' +
-      '.scroll-x,.table-wrap,.pitch .slot,.lineup-bar,.mf-panel'
+      '.scroll-x,.table-wrap,.mf-panel'
     );
   }
 
   function bindCoverFlow() {
     if (!stageEl) return;
 
-    // Clique na parte visível do cartão lateral abre aquela página.
+    // Um toque curto mantém os cliques. Um gesto horizontal só navega
+    // depois de o movimento ficar claramente diferente da rolagem vertical.
+    var suppressClickUntil = 0;
+
     stageEl.addEventListener('click', function (event) {
+      if (Date.now() < suppressClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       var screen = event.target.closest && event.target.closest('.screen.side-l,.screen.side-r');
       if (!screen) return;
       var route = screen.getAttribute('data-screen');
@@ -391,29 +401,92 @@
 
     stageEl.addEventListener('pointerdown', function (event) {
       if (!event.isPrimary || event.button > 0 || !activeRoute || !canSwipeFrom(event.target)) return;
+
+      var sheetRoot = document.getElementById('sheet-root');
+      if (sheetRoot && sheetRoot.classList.contains('open')) return;
+
       pointerStart = {
         x: event.clientX,
         y: event.clientY,
         pointerId: event.pointerId,
-        pointerType: event.pointerType
+        pointerType: event.pointerType,
+        startedAt: Date.now(),
+        lastX: event.clientX,
+        lastAt: Date.now(),
+        intent: 'pending',
+        captured: false
       };
-      if (stageEl.setPointerCapture) {
-        try { stageEl.setPointerCapture(event.pointerId); } catch (e) { /* navegador pode recusar captura */ }
-      }
-    });
+      // NÃO capturar aqui. A captura prematura atrapalha o scroll nativo
+      // vertical em alguns navegadores mobile.
+    }, { passive: true });
 
-    stageEl.addEventListener('pointerup', function (event) {
-      if (!pointerStart || pointerStart.pointerId !== event.pointerId) return;
+    stageEl.addEventListener('pointermove', function (event) {
       var start = pointerStart;
-      pointerStart = null;
+      if (!start || start.pointerId !== event.pointerId) return;
+
       var dx = event.clientX - start.x;
       var dy = event.clientY - start.y;
-      if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      var ax = Math.abs(dx);
+      var ay = Math.abs(dy);
+
+      if (start.intent === 'pending') {
+        if (Math.max(ax, ay) < 8) return;
+
+        // Movimento vertical: entrega imediatamente ao navegador.
+        if (ay > ax * 1.12) {
+          pointerStart = null;
+          return;
+        }
+
+        // Movimento diagonal ainda ambíguo: espera mais alguns pixels.
+        if (ax < ay * 1.12) return;
+
+        // Movimento horizontal confirmado: agora o app assume o gesto.
+        start.intent = 'horizontal';
+        stageEl.classList.add('is-swiping');
+        if (stageEl.setPointerCapture) {
+          try {
+            stageEl.setPointerCapture(event.pointerId);
+            start.captured = true;
+          } catch (e) { /* fallback sem captura */ }
+        }
+      }
+
+      if (start.intent === 'horizontal') {
+        if (event.cancelable) event.preventDefault();
+        start.lastX = event.clientX;
+        start.lastAt = Date.now();
+      }
+    }, { passive: false });
+
+    stageEl.addEventListener('pointerup', function (event) {
+      var start = pointerStart;
+      if (!start || start.pointerId !== event.pointerId) return;
+      pointerStart = null;
+      stageEl.classList.remove('is-swiping');
+
+      if (start.intent !== 'horizontal') return;
+
+      var dx = event.clientX - start.x;
+      var distance = Math.abs(dx);
+      var elapsed = Math.max(1, Date.now() - start.startedAt);
+      var velocity = distance / elapsed;
+      var threshold = Math.max(38, Math.min(66, stageEl.clientWidth * 0.12));
+      var quickFlick = distance >= 22 && elapsed <= 260 && velocity >= 0.28;
+
+      // Evita que o gesto horizontal dispare também o clique do botão
+      // que estava embaixo do dedo.
+      suppressClickUntil = Date.now() + 500;
+
+      if (distance >= threshold || quickFlick) {
         RB.go(adjacentRoute(activeRoute, dx < 0 ? 1 : -1));
       }
-    });
+    }, { passive: true });
 
-    stageEl.addEventListener('pointercancel', function () { pointerStart = null; });
+    stageEl.addEventListener('pointercancel', function () {
+      pointerStart = null;
+      stageEl.classList.remove('is-swiping');
+    }, { passive: true });
 
     if (!keyboardBound) {
       keyboardBound = true;
@@ -427,7 +500,6 @@
       });
     }
   }
-
   RB.go = function (name) {
     RB.ui.closeSheet();
     if (name === 'mais') name = 'inicio';
