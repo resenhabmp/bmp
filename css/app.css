@@ -2118,3 +2118,13 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .stage.touch-dragging .screen::after{
   transition:none!important;
 }
+
+/* Mais liberdade para o gesto vertical natural em telas com scroll interno. */
+.screen{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scroll-snap-type:none;
+}
+.stage.touch-dragging{
+  touch-action:pan-y pinch-zoom;
+}
