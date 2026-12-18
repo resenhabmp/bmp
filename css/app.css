@@ -2453,3 +2453,16 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 }
 .pitch::after{display:none!important}
 .pitch-svg{display:none!important}
+
+
+/* Placa encostada fisicamente à borda superior visível do campinho. */
+.pitch-ad-carousel{
+  margin-bottom:-10px!important;
+  position:relative!important;
+  z-index:5!important;
+}
+.pitch{
+  margin-top:0!important;
+  position:relative!important;
+  z-index:1!important;
+}
