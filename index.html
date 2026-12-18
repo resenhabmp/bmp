@@ -22,6 +22,21 @@ main{padding:3px 12px 100px}.heading{display:flex;align-items:center;gap:9px;pad
 .actions{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:14px}.btn{height:41px;padding:0 14px;border-radius:11px;font-size:10px;font-weight:900;letter-spacing:.025em;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.btn.primary{background:var(--orange);color:white;box-shadow:0 3px 7px #F1573028}.btn.secondary{background:#F4F5F6;border-color:#E6E8EA;color:#444A51}.btn svg{width:14px;height:14px}.helper{font-size:8px;color:#8A9098;line-height:1.3;margin-right:auto}
 .bottom-nav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:10px;width:min(510px,calc(100% - 30px));height:61px;border-radius:22px;background:#252629;border:1px solid #3B3D41;box-shadow:0 8px 22px #17191c35;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;padding:3px 6px calc(3px + env(safe-area-inset-bottom,0px))}.nav-item{width:41px;height:41px;border-radius:50%;margin:auto;display:grid;place-items:center;color:#A6A9AE}.nav-item svg{width:23px;height:23px}.nav-item.active{width:47px;height:47px;background:var(--orange);color:#252629}
 .toast{display:none;position:fixed;z-index:40;bottom:84px;left:50%;transform:translateX(-50%);max-width:calc(100% - 30px);padding:10px 13px;border-radius:11px;background:#252629;color:#fff;font-size:10px;font-weight:700;box-shadow:0 5px 18px #0003}.toast.show{display:block}
+
+.model-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.model-choice{min-width:0;min-height:68px;padding:7px 3px 6px;border:1px solid #E1E4E7;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#40464D}
+.model-choice.selected-choice{border:1.5px solid var(--orange);background:#FFF8F5;box-shadow:0 0 0 1px #F1573018}
+.model-mini{width:35px;height:31px;border:1px solid #0002;border-radius:5px;clip-path:polygon(35% 0,45% 8%,55% 8%,65% 0,100% 28%,86% 58%,76% 48%,76% 100%,24% 100%,24% 48%,14% 58%,0 28%);background:var(--mini);box-shadow:inset 0 0 5px #0002}
+.model-choice small{font-size:6.5px;line-height:1.1;text-align:center;font-weight:900;letter-spacing:.015em}
+.kit-stage{min-height:290px;gap:2px;padding:10px 4px 9px}
+.kit-side{min-height:260px}
+.kit-side svg{max-height:255px}
+.kit-side.back svg{max-width:205px;max-height:235px}
+.kit-side.front svg{max-width:220px;max-height:255px}
+.kit-colors{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kit-colors .label{font-size:8px}
+@media(max-width:390px){.kit-stage{min-height:245px}.kit-side{min-height:220px}.kit-side svg{max-height:215px}.model-grid{gap:4px}.model-choice{min-height:62px}.model-mini{width:30px;height:27px}.model-choice small{font-size:5.7px}}
+
 @media(min-width:600px){.app{box-shadow:0 0 36px #17191c10}.topbar{width:calc(100% - 28px)}main{padding-left:16px;padding-right:16px}}
 @media(max-width:390px){.topbar{min-height:66px;padding:8px 9px;gap:5px}.ball{width:35px;height:35px}.brand{gap:6px}.brand b{font-size:13px}.top-center small{font-size:7px}.top-center strong{font-size:12px}.head-actions button{width:31px;height:33px}main{padding-left:9px;padding-right:9px}.panel{padding:11px 10px}.crest-grid{grid-template-columns:112px minmax(0,1fr);gap:7px}.crest-big{min-height:215px}.kit-stage{min-height:200px;padding:6px 3px}.kit-side{min-height:172px}.patterns{gap:2px}.pattern-choice{height:50px}.pattern-choice small{font-size:5.5px}.swatch{width:26px;height:26px}}
 @media(max-width:340px){.top-center{display:none}.topbar{grid-template-columns:1fr auto}.crest-grid{grid-template-columns:100px minmax(0,1fr)}.crest-choice{height:41px}.symbol-choice{height:39px}}
@@ -49,11 +64,9 @@ main{padding:3px 12px 100px}.heading{display:flex;align-items:center;gap:9px;pad
 
 <section class="panel" id="panel-2"><div class="panel-head"><div class="head-left"><span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m8 4 4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg></span><div><h2>Uniforme principal</h2><p>Prévia da camisa, sem personagem ou manequim.</p></div></div><span class="panel-no">03</span></div>
 <div class="kit-stage"><div class="kit-side front"><div id="shirt-front"></div><span>FRENTE</span></div><div class="kit-side back"><div id="shirt-back"></div><span>COSTAS</span></div></div><div class="kit-meta"><span id="kit-name">RESENHA BMP FC</span><span>UNIFORME PRINCIPAL</span></div>
-<div class="block"><div class="choice-title">PADRÃO DA CAMISA</div><div class="patterns">
-<button class="pattern-choice selected-choice" data-pattern="stripes"><i class="pattern-chip" style="--p:#F15730;--design:repeating-linear-gradient(90deg,#F15730 0 6px,#202226 6px 12px)"></i><small>LISTRAS</small></button><button class="pattern-choice" data-pattern="half"><i class="pattern-chip" style="--p:#F15730;--design:linear-gradient(90deg,#F15730 0 50%,#202226 50%)"></i><small>METADES</small></button><button class="pattern-choice" data-pattern="diagonal"><i class="pattern-chip" style="--p:#F15730;--design:repeating-linear-gradient(135deg,#F15730 0 6px,#202226 6px 12px)"></i><small>DIAGONAL</small></button><button class="pattern-choice" data-pattern="horizontal"><i class="pattern-chip" style="--p:#F15730;--design:repeating-linear-gradient(0deg,#F15730 0 6px,#202226 6px 12px)"></i><small>FAIXAS</small></button><button class="pattern-choice" data-pattern="sash"><i class="pattern-chip" style="--p:#F15730;--design:linear-gradient(135deg,transparent 35%,#202226 36% 57%,transparent 58%)"></i><small>FAIXA</small></button><button class="pattern-choice" data-pattern="solid"><i class="pattern-chip" style="--p:#F15730;--design:none"></i><small>LISA</small></button>
-</div></div>
-<div class="cols block"><div><div class="choice-title">MODELO DE GOLA</div><div class="collars"><button class="collar-choice selected-choice" data-collar="v">GOLA V</button><button class="collar-choice" data-collar="round">REDONDA</button><button class="collar-choice" data-collar="polo">POLO</button></div></div><div><div class="choice-title">CORES DO UNIFORME</div><div class="kit-colors"><div><div class="label">CAMISA</div><div class="colors" data-palette="primary"></div></div><div><div class="label">DETALHE</div><div class="colors" data-palette="accent"></div></div><div><div class="label">CALÇÃO</div><div class="colors" data-palette="shorts"></div></div></div></div></div>
-<div class="actions"><button class="btn secondary" data-prev="1">VOLTAR</button><span class="helper">Prévia vetorial com frente e costas.</span><button class="btn primary" data-next="3">AVANÇAR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7"/></svg></button></div></section>
+<div class="block"><div class="choice-title">MODELO DA CAMISA · 10 DESENHOS</div><div class="model-grid" id="model-choices"></div></div>
+<div class="cols block"><div><div class="choice-title">MODELO DE GOLA</div><div class="collars"><button class="collar-choice selected-choice" data-collar="v">GOLA V</button><button class="collar-choice" data-collar="round">REDONDA</button><button class="collar-choice" data-collar="polo">POLO</button></div></div><div><div class="choice-title">CORES DO UNIFORME</div><div class="kit-colors"><div><div class="label">BASE</div><div class="colors" data-palette="primary"></div></div><div><div class="label">PADRÃO</div><div class="colors" data-palette="secondary"></div></div><div><div class="label">DETALHE</div><div class="colors" data-palette="accent"></div></div><div><div class="label">CALÇÃO</div><div class="colors" data-palette="shorts"></div></div></div></div></div>
+<div class="actions"><button class="btn secondary" data-prev="1">VOLTAR</button><span class="helper">Frente e costas com painéis, textura e acabamento.</span><button class="btn primary" data-next="3">AVANÇAR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7"/></svg></button></div></section>
 
 <section class="panel" id="panel-3"><div class="panel-head"><div class="head-left"><span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 12 4 4L19 6"/></svg></span><div><h2>Resumo do clube</h2><p>Confira a identidade antes de salvar.</p></div></div><span class="panel-no">04</span></div>
 <div class="summary"><div class="summary-crest" id="summary-crest"></div><div class="summary-text"><strong id="summary-name">Resenha BMP FC</strong><small id="summary-short">BMP</small><div class="summary-swatches" id="summary-swatches"></div></div></div><div class="summary-kits"><div id="summary-shirt"></div><div id="summary-shorts"></div></div>
@@ -72,8 +85,22 @@ main{padding:3px 12px 100px}.heading{display:flex;align-items:center;gap:9px;pad
 (function(){
 "use strict";
 const KEY="resenha-bmp:club-test:v2", $=s=>document.querySelector(s);
-const state={name:"Resenha BMP FC",short:"BMP",primary:"#F15730",secondary:"#202226",accent:"#FFFFFF",shorts:"#202226",crest:"shield",symbol:"ball",pattern:"stripes",collar:"v"};
+const state={name:"Resenha BMP FC",short:"BMP",primary:"#F15730",secondary:"#202226",accent:"#FFFFFF",shorts:"#202226",crest:"shield",symbol:"ball",model:"real",collar:"v"};
 const colors=["#F15730","#202226","#FFFFFF","#1766B1","#D62828","#11804A","#062D4F","#F2C230"];
+
+const KIT_MODELS=[
+ {id:"real",name:"REAL MADRID",mini:"linear-gradient(90deg,#F4F4F1 0 100%)",kind:"classic"},
+ {id:"barca",name:"BARCELONA",mini:"repeating-linear-gradient(90deg,#132C63 0 7px,#8D1837 7px 14px)",kind:"vertical"},
+ {id:"manutd",name:"MAN. UNITED",mini:"linear-gradient(90deg,#C8102E 0 100%)",kind:"redShoulders"},
+ {id:"psg",name:"PSG",mini:"linear-gradient(90deg,#10264F 0 33%,#fff 33% 37%,#D71940 37% 63%,#fff 63% 67%,#10264F 67%)",kind:"hechter"},
+ {id:"city",name:"MAN. CITY",mini:"linear-gradient(90deg,#80C8E8 0 100%)",kind:"skyPanels"},
+ {id:"juve",name:"JUVENTUS",mini:"repeating-linear-gradient(90deg,#17191C 0 7px,#F4F4F1 7px 14px)",kind:"juve"},
+ {id:"liverpool",name:"LIVERPOOL",mini:"linear-gradient(90deg,#C8102E 0 100%)",kind:"redYoke"},
+ {id:"chelsea",name:"CHELSEA",mini:"linear-gradient(135deg,#034694 0 70%,#1766B1 70% 100%)",kind:"bluePanels"},
+ {id:"bayern",name:"BAYERN",mini:"linear-gradient(180deg,#D71920 0 38%,#F5F5F5 38% 59%,#D71920 59%)",kind:"bayern"},
+ {id:"arsenal",name:"ARSENAL",mini:"linear-gradient(90deg,#fff 0 24%,#DB0007 24% 76%,#fff 76%)",kind:"arsenal"}
+];
+
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2300)}
 function palette(role){return colors.map(c=>'<button type="button" class="swatch'+(state[role]===c?' selected':'')+((c==="#FFFFFF"||c==="#F2C230")?' light':'')+'" style="background:'+c+'" data-color-role="'+role+'" data-color="'+c+'" aria-label="Cor '+c+'"></button>').join("")}
 function symbolSvg(){
@@ -96,17 +123,60 @@ function crestSvg(){
  return '<svg viewBox="0 0 140 148" xmlns="http://www.w3.org/2000/svg">'+shape+symbolSvg()+'<path d="M28 111h84v20H28z" fill="'+b+'"/><text x="70" y="125" text-anchor="middle" fill="'+w+'" font-size="12" font-weight="900">'+state.short.slice(0,4)+'</text></svg>';
 }
 function shirtSvg(back){
- const id=back?"shirtback":"shirtfront",d="M77 34 104 24h52l27 10 40 26 22 50-30 15-20-28v125H65V97l-20 28-30-15 22-50z",p=state.primary,q=state.secondary;
- let pattern;
- if(state.pattern==="half")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M130 0h130v260H130z" fill="'+q+'"/>';
- else if(state.pattern==="diagonal")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M180-20h70L80 280H10z" fill="'+q+'"/>';
- else if(state.pattern==="horizontal")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M0 63h260v43H0zm0 86h260v43H0z" fill="'+q+'"/>';
- else if(state.pattern==="sash")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="m-15 35 45-45 245 245-45 45z" fill="'+q+'"/>';
- else if(state.pattern==="solid")pattern='<rect width="260" height="260" fill="'+p+'"/>';
- else pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M34 0h31v260H34zm80 0h31v260h-31zm80 0h31v260h-31z" fill="'+q+'"/>';
- let collar=state.collar==="round"?'<path d="M105 25q25 28 50 0" fill="none" stroke="'+state.accent+'" stroke-width="10" stroke-linecap="round"/>':state.collar==="polo"?'<path d="m105 24 25 11 25-11-12 37h-26z" fill="'+state.accent+'" stroke="#17191C" stroke-opacity=".3" stroke-width="2"/>':'<path d="m106 27 24 29 25-29" fill="none" stroke="'+state.accent+'" stroke-width="10" stroke-linecap="round"/>';
- let mark=back?'<text x="130" y="112" text-anchor="middle" fill="'+state.accent+'" font-size="15" font-weight="900" letter-spacing="1">'+state.short+'</text>':'<g transform="translate(159 89) scale(.23)">'+crestSvg().replace(/<svg[^>]*>/,"").replace("</svg>","")+'</g>';
- return '<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Camisa vista '+(back?"por trás":"pela frente")+'"><defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#000" stop-opacity=".27"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><filter id="'+id+'s"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="'+id+'c"><path d="'+d+'"/></clipPath></defs><ellipse cx="130" cy="239" rx="74" ry="9" fill="#202226" opacity=".16" filter="url(#'+id+'s)"/><path d="'+d+'" fill="#111317" transform="translate(2 4)"/><g clip-path="url(#'+id+'c)">'+pattern+'<rect width="260" height="260" fill="url(#'+id+'g)"/><path d="M89 48Q103 105 94 204M171 48Q160 105 169 204" stroke="#fff" stroke-opacity=".14" stroke-width="8" fill="none"/></g><path d="'+d+'" fill="none" stroke="#15171A" stroke-opacity=".4" stroke-width="2"/><path d="M45 111 17 111m196 0 29 0" stroke="'+state.accent+'" stroke-width="7"/>'+collar+mark+'<path d="M70 190h120" stroke="'+state.accent+'" stroke-opacity=".5" stroke-width="2"/></svg>';
+ const id=back?"kitback":"kitfront";
+ const d="M148 45 Q126 49 104 67 L28 128 60 190 106 160 106 451 Q210 475 314 451 L314 160 360 190 392 128 316 67 Q294 49 272 45 L250 28 Q210 61 170 28Z";
+ const p=state.primary,q=state.secondary,a=state.accent;
+ const m=KIT_MODELS.find(x=>x.id===state.model)||KIT_MODELS[0];
+ let design="";
+ if(m.kind==="vertical"){
+  design='<path d="M58 0h38v500H58zm76 0h38v500h-38zm76 0h38v500h-38zm76 0h38v500h-38z" fill="'+q+'"/>';
+ }else if(m.kind==="redShoulders"){
+  design='<path d="M28 128 104 67 139 83 105 160 60 190Z" fill="'+q+'"/><path d="m392 128-76-61-35 16 34 77 45 30z" fill="'+q+'"/><path d="M109 170h202v20H109z" fill="'+a+'" opacity=".9"/>';
+ }else if(m.kind==="hechter"){
+  design='<path d="M177 0h66v500h-66z" fill="'+q+'"/><path d="M163 0h9v500h-9zm85 0h9v500h-9z" fill="'+a+'"/>';
+ }else if(m.kind==="skyPanels"){
+  design='<path d="M106 112 144 94 166 451 106 451zM314 112 276 94 254 451 314 451z" fill="'+q+'" opacity=".9"/><path d="M106 150 314 150" stroke="'+a+'" stroke-width="5"/>';
+ }else if(m.kind==="juve"){
+  design='<path d="M55 0h39v500H55zm78 0h39v500h-39zm78 0h39v500h-39zm78 0h39v500h-39z" fill="'+q+'"/>';
+ }else if(m.kind==="redYoke"){
+  design='<path d="M103 70Q210 110 317 70L314 119Q210 157 106 119Z" fill="'+q+'" opacity=".95"/><path d="M107 126h206v9H107z" fill="'+a+'"/><path d="M106 175 125 175 125 451 106 451zM295 175h19v276h-19z" fill="'+q+'" opacity=".45"/>';
+ }else if(m.kind==="bluePanels"){
+  design='<path d="M106 87 132 98 132 451 106 451zM288 98l26-11v364h-26z" fill="'+q+'" opacity=".75"/><path d="M145 60Q210 85 275 60" stroke="'+a+'" stroke-width="7" fill="none"/>';
+ }else if(m.kind==="bayern"){
+  design='<path d="M105 167h210v68H105z" fill="'+q+'"/><path d="M108 158h204v8H108zm0 78h204v8H108z" fill="'+a+'"/><path d="M105 75 150 57 165 78 106 115zM315 75 270 57 255 78 314 115z" fill="'+q+'"/>';
+ }else if(m.kind==="arsenal"){
+  design='<path d="M28 128 104 67 139 83 105 160 60 190Z" fill="'+q+'"/><path d="m392 128-76-61-35 16 34 77 45 30z" fill="'+q+'"/><path d="M28 166 60 190 76 181 44 156zM392 166l-32 24-16-9 32-25z" fill="'+a+'"/>';
+ }else{
+  design='<path d="M108 75 150 58 170 80M312 75 270 58 250 80" fill="none" stroke="'+q+'" stroke-width="9"/><path d="M111 430q99 28 198 0" fill="none" stroke="'+a+'" stroke-width="5"/>';
+ }
+ const sleevePaths='<path d="M105 67 28 128 60 190 106 160Z"/><path d="m315 67 77 61-32 62-46-30Z"/>';
+ let sleeveFill="";
+ if(m.kind==="arsenal"||m.kind==="redShoulders") sleeveFill='<path d="M105 67 28 128 60 190 106 160Z M315 67 392 128 360 190 314 160Z" fill="'+q+'"/>';
+ const collar=state.collar==="round"
+  ?'<path d="M169 29Q210 72 251 29" fill="none" stroke="'+a+'" stroke-width="14"/><path d="M177 30Q210 59 243 30" fill="none" stroke="#18202A" stroke-width="4" opacity=".55"/>'
+  :state.collar==="polo"
+  ?'<path d="M169 29Q210 66 251 29L239 68 210 82 181 68Z" fill="'+a+'" stroke="#18202A" stroke-opacity=".45" stroke-width="3"/><path d="M210 67v34" stroke="'+q+'" stroke-width="3"/>'
+  :'<path d="M169 29Q210 65 251 29" fill="none" stroke="'+a+'" stroke-width="12"/><path d="M180 35 210 65 240 35" fill="none" stroke="#17191C" stroke-opacity=".5" stroke-width="3"/>';
+ const crest=back?"":'<g transform="translate(252 143) scale(.25)">'+crestSvg().replace(/<svg[^>]*>/,"").replace("</svg>","")+"</g>";
+ const number=back?'<text x="210" y="260" text-anchor="middle" font-size="76" font-weight="900" fill="'+a+'" opacity=".92" stroke="#101318" stroke-opacity=".12" stroke-width="2">'+(state.short||"10").slice(0,2)+'</text>':"";
+ return '<svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Uniforme '+(back?"costas":"frente")+'"><defs>'+
+ '<clipPath id="'+id+'clip"><path d="'+d+'"/></clipPath>'+
+ '<linearGradient id="'+id+'shade" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#10151C" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".82" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#10151C" stop-opacity=".32"/></linearGradient>'+
+ '<linearGradient id="'+id+'fold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>'+
+ '<filter id="'+id+'grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>'+
+ '</defs><ellipse cx="210" cy="474" rx="132" ry="12" fill="#19212B" opacity=".15" filter="url(#'+id+'grain)"/>'+
+ '<path d="'+d+'" fill="#11151B" transform="translate(0 6)"/><g clip-path="url(#'+id+'clip)"><rect width="420" height="500" fill="'+p+'"/>'+design+sleeveFill+
+ '<path d="M28 128 60 190 106 160 106 451M392 128 360 190 314 160 314 451" fill="none" stroke="'+a+'" stroke-opacity=".42" stroke-width="3"/>'+
+ '<path d="M95 86Q110 172 100 438M325 86Q310 172 320 438" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="13"/>'+
+ '<path d="M130 60Q145 132 137 230M290 60Q275 132 283 230" fill="none" stroke="#000" stroke-opacity=".08" stroke-width="8"/>'+
+ '<rect width="420" height="500" fill="url(#'+id+'shade)"/><rect width="420" height="500" fill="url(#'+id+'fold)"/>'+
+ '<rect width="420" height="500" filter="url(#'+id+'grain)" opacity=".045" style="mix-blend-mode:soft-light"/></g>'+
+ '<path d="'+d+'" fill="none" stroke="#10141A" stroke-opacity=".48" stroke-width="3"/>'+
+ '<path d="M148 45Q165 62 170 80M272 45Q255 62 250 80" fill="none" stroke="#fff" stroke-opacity=".27" stroke-width="3"/>'+
+ '<path d="M29 128 60 190 106 160M391 128 360 190 314 160" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>'+
+ '<path d="M60 185 106 155M360 185 314 155" stroke="'+a+'" stroke-width="5" opacity=".92"/>'+
+ '<path d="M106 438Q210 463 314 438" fill="none" stroke="#10151B" stroke-opacity=".35" stroke-width="3"/>'+
+ collar+crest+number+'</svg>';
 }
 function shortsSvg(){return '<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shortshade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+state.shorts+'"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><path d="M35 20q75 16 150 0l-10 112q-35 15-65-17-29 32-65 17z" fill="url(#shortshade)" stroke="#15171A" stroke-width="3"/><path d="M110 25v94M38 30q70 14 144 0" stroke="'+state.accent+'" stroke-width="4" fill="none"/></svg>'}
 function render(){
@@ -118,7 +188,9 @@ function render(){
  $("#summary-swatches").innerHTML=[state.primary,state.secondary,state.accent].map(c=>'<i style="background:'+c+'"></i>').join("");
  document.querySelectorAll("[data-crest]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.crest===state.crest));
  document.querySelectorAll("[data-symbol]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.symbol===state.symbol));
- document.querySelectorAll("[data-pattern]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.pattern===state.pattern));
+ document.querySelectorAll("[data-model]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.model===state.model));
+ const modelBox=$("#model-choices");
+ if(modelBox)modelBox.innerHTML=KIT_MODELS.map(m=>'<button type="button" class="model-choice'+(m.id===state.model?' selected-choice':'')+'" data-model="'+m.id+'"><i class="model-mini" style="--mini:'+m.mini+'"></i><small>'+m.name+'</small></button>').join("");
  document.querySelectorAll("[data-collar]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.collar===state.collar));
 }
 function go(n){
@@ -137,7 +209,7 @@ document.addEventListener("click",e=>{
  const c=e.target.closest("[data-color-role]");if(c){state[c.dataset.colorRole]=c.dataset.color;render();return}
  const cr=e.target.closest("[data-crest]");if(cr){state.crest=cr.dataset.crest;render();return}
  const sy=e.target.closest("[data-symbol]");if(sy){state.symbol=sy.dataset.symbol;render();return}
- const pa=e.target.closest("[data-pattern]");if(pa){state.pattern=pa.dataset.pattern;render();return}
+ const mo=e.target.closest("[data-model]");if(mo){state.model=mo.dataset.model;render();return}
  const co=e.target.closest("[data-collar]");if(co){state.collar=co.dataset.collar;render();return}
  const nx=e.target.closest("[data-next]");if(nx){if(valid())go(Number(nx.dataset.next));return}
  const pv=e.target.closest("[data-prev]");if(pv){go(Number(pv.dataset.prev));return}
