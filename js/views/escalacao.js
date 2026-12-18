@@ -283,8 +283,9 @@
 
         clubStripHtml() +
 
+        adCarouselHtml() +
+
         '<div class="pitch">' +
-          adCarouselHtml() +
           defs.map(slotHtml).join('') +
         '</div>' +
 

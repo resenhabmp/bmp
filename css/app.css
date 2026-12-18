@@ -2420,12 +2420,15 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 
 /* Placa publicitária dinâmica: desliza lateralmente entre as imagens da pasta assets/publicidade. */
 .pitch-ad-carousel{
-  position:absolute!important;top:0!important;left:50%!important;
-  transform:translateX(-50%)!important;
-  width:67%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  position:relative!important;
+  display:block!important;
+  width:67%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
   aspect-ratio:720 / 56!important;
+  margin:0 auto 0!important;
   border:0!important;border-radius:0!important;
-  background:#111!important;box-shadow:0 2px 4px rgba(0,0,0,.28)!important;
+  background:#111!important;
+  box-shadow:0 2px 4px rgba(0,0,0,.28)!important;
   overflow:hidden;z-index:4!important
 }
 .pitch-ad-track{
