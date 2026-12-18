@@ -42,6 +42,8 @@
   var scrollPositions = {};
   var pointerStart = null;
   var keyboardBound = false;
+  var navBallRotation = 0;
+  var navImpactTimer = null;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -112,6 +114,9 @@
 
   function createShell(initialRoute) {
     document.body.classList.remove('is-login');
+    navBallRotation = 0;
+    if (navImpactTimer) window.clearTimeout(navImpactTimer);
+    navImpactTimer = null;
     screens = {};
     mountedRoutes = {};
     scrollPositions = {};
@@ -123,11 +128,13 @@
           ROUTES.map(screenMarkup).join('') +
         '</main>' +
         '<nav class="bottom-nav" aria-label="Navegação">' +
+          '<span class="nav-ball" aria-hidden="true"><img src="./assets/bola-menu.webp" alt=""></span>' +
           TABS.map(function (tab) {
             var selected = tab.route === initialRoute;
             return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '"' +
               (selected ? ' aria-current="page"' : '') + '>' +
-              RB.ui.icon(tab.icon) + '<span>' + tab.label + '</span></button>';
+              '<span class="nav-icon-wrap">' + RB.ui.icon(tab.icon) + '</span>' +
+              '<span class="nav-label">' + tab.label + '</span></button>';
           }).join('') +
         '</nav>' +
       '</div>';
@@ -252,8 +259,62 @@
 
   function updateNavigation(route) {
     if (!shellEl) return;
-    shellEl.querySelectorAll('[data-tab]').forEach(function (button) {
-      var selected = button.getAttribute('data-tab') === route;
+    var nav = shellEl.querySelector('.bottom-nav');
+    if (!nav) return;
+
+    var targetButton = nav.querySelector('[data-tab="' + route + '"]');
+    // Rotas extras abertas pelo cabeçalho (Resenha/Configurações)
+    // mantêm a última aba principal marcada, sem mover a bola.
+    if (!targetButton) return;
+
+    var previousButton = nav.querySelector('.nav-item.active');
+    var ball = nav.querySelector('.nav-ball');
+    var ballSize = 38;
+
+    if (ball && targetButton) {
+      var navRect = nav.getBoundingClientRect();
+      var targetRect = targetButton.getBoundingClientRect();
+      var targetCenter = targetRect.left - navRect.left + targetRect.width / 2;
+      var targetX = targetCenter - ballSize / 2;
+
+      if (!nav.classList.contains('nav-ready') || !previousButton) {
+        nav.classList.add('nav-no-motion');
+        nav.style.setProperty('--nav-ball-x', targetX + 'px');
+        nav.style.setProperty('--nav-ball-rotation', '0deg');
+        navBallRotation = 0;
+        void nav.offsetWidth;
+        nav.classList.remove('nav-no-motion');
+        nav.classList.add('nav-ready');
+      } else if (previousButton !== targetButton) {
+        var previousRect = previousButton.getBoundingClientRect();
+        var previousCenter = previousRect.left - navRect.left + previousRect.width / 2;
+        var distance = targetCenter - previousCenter;
+        navBallRotation += distance / (ballSize / 2) * (180 / Math.PI);
+
+        nav.style.setProperty('--nav-ball-x', targetX + 'px');
+        nav.style.setProperty('--nav-ball-rotation', navBallRotation + 'deg');
+        nav.classList.add('nav-moving');
+
+        var iconWrap = targetButton.querySelector('.nav-icon-wrap');
+        if (iconWrap) {
+          iconWrap.classList.remove('impact-from-left', 'impact-from-right');
+          void iconWrap.offsetWidth;
+          iconWrap.classList.add(distance >= 0 ? 'impact-from-left' : 'impact-from-right');
+          if (navImpactTimer) window.clearTimeout(navImpactTimer);
+          navImpactTimer = window.setTimeout(function () {
+            iconWrap.classList.remove('impact-from-left', 'impact-from-right');
+            navImpactTimer = null;
+          }, 460);
+        }
+
+        window.setTimeout(function () {
+          nav.classList.remove('nav-moving');
+        }, 480);
+      }
+    }
+
+    nav.querySelectorAll('[data-tab]').forEach(function (button) {
+      var selected = button === targetButton;
       button.classList.toggle('active', selected);
       if (selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
