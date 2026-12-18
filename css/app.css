@@ -2434,3 +2434,19 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 }
 .pitch-ad-slide{height:100%;min-width:0;overflow:hidden}
 .pitch-ad-slide img{display:block;width:100%;height:100%;object-fit:fill}
+
+
+/* Fundo transparente do campinho: usar o PNG com alfa enviado para assets. */
+.pitch{
+  aspect-ratio:332 / 351!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background-color:transparent!important;
+  background-image:url('../assets/campinho.png')!important;
+  background-position:center center!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+}
+.pitch::after{display:none!important}
+.pitch-svg{display:none!important}
