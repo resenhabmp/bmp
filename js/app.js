@@ -242,16 +242,6 @@
     });
   }
 
-  function finishNavigation(target, token) {
-    if (token !== navigationToken) return;
-    navigationTimer = null;
-    if (target !== activeRoute) {
-      startNavigation(target);
-      return;
-    }
-    desiredRoute = null;
-  }
-
   function startNavigation(target) {
     if (!target || !RB.views[target]) return;
     if (target === 'login') {
@@ -263,12 +253,17 @@
       createShell(target);
       mountRoute(target);
       setScreenPositions(target, true);
+      desiredRoute = null;
       return;
     }
 
-    desiredRoute = target;
     if (navigationTimer) window.clearTimeout(navigationTimer);
+    navigationTimer = null;
     var token = ++navigationToken;
+
+    // Se uma navegação anterior ainda estava a meio, alinha o trilho
+    // no cartão que já foi escolhido antes de iniciar a próxima.
+    if (desiredRoute) setScreenPositions(activeRoute, true);
 
     if (target === activeRoute) {
       mountRoute(target);
@@ -277,27 +272,66 @@
       return;
     }
 
-    var direction = routeDirection(activeRoute, target);
+    desiredRoute = target;
+    var from = activeRoute;
+    var direction = routeDirection(from, target);
+    var fromScreen = screens[from];
+    var targetScreen = screens[target];
+    if (!fromScreen || !targetScreen) return;
 
-    function moveOneCard() {
+    if (screens[from]) scrollPositions[from] = screens[from].scrollTop;
+    mountRoute(target);
+
+    // Primeiro posiciona o cartão de destino na lateral escolhida,
+    // sem transição. Depois libera o CSS para o movimento 3D real.
+    stageEl.classList.add('no-transition');
+    ROUTES.forEach(function (name) {
+      var screen = screens[name];
+      if (!screen) return;
+      screen.classList.remove('active', 'side-l', 'side-r', 'screen-away');
+      screen.classList.add('screen-away');
+      screen.style.zIndex = '1';
+      screen.setAttribute('aria-hidden', 'true');
+    });
+
+    fromScreen.classList.remove('screen-away', 'side-l', 'side-r');
+    fromScreen.classList.add('active');
+    fromScreen.style.zIndex = '5';
+    fromScreen.setAttribute('aria-hidden', 'false');
+
+    targetScreen.classList.remove('screen-away', 'active', 'side-l', 'side-r');
+    targetScreen.classList.add(direction > 0 ? 'side-r' : 'side-l');
+    targetScreen.style.zIndex = '2';
+    targetScreen.setAttribute('aria-hidden', 'false');
+
+    void stageEl.offsetWidth;
+    stageEl.classList.remove('no-transition');
+
+    requestAnimationFrame(function () {
       if (token !== navigationToken) return;
-      var next = adjacentRoute(activeRoute, direction);
-      scrollPositions[activeRoute] = screens[activeRoute] ? screens[activeRoute].scrollTop : 0;
-      mountRoute(next);
-      setScreenPositions(next, false);
+      fromScreen.classList.remove('active');
+      fromScreen.classList.add(direction > 0 ? 'side-l' : 'side-r');
+      fromScreen.style.zIndex = '2';
+      fromScreen.setAttribute('aria-hidden', 'false');
 
-      if (next === target) {
-        navigationTimer = window.setTimeout(function () {
-          finishNavigation(target, token);
-        }, 650);
-      } else {
-        navigationTimer = window.setTimeout(moveOneCard, 650);
-      }
-    }
+      targetScreen.classList.remove('side-l', 'side-r', 'screen-away');
+      targetScreen.classList.add('active');
+      targetScreen.style.zIndex = '5';
+      targetScreen.setAttribute('aria-hidden', 'false');
 
-    moveOneCard();
+      activeRoute = target;
+      updateNavigation(target);
+    });
+
+    // Após a animação, deixa apenas a página ativa e as duas vizinhas
+    // visíveis, como no exemplo HTML. Nenhuma tela fica empilhada atrás.
+    navigationTimer = window.setTimeout(function () {
+      if (token !== navigationToken) return;
+      setScreenPositions(target, false);
+      navigationTimer = null;
+      desiredRoute = null;
+    }, 650);
   }
-
   function bindShellEvents() {
     if (!shellEl || shellEl.dataset.eventsBound === '1') return;
     shellEl.dataset.eventsBound = '1';
@@ -478,7 +512,17 @@
       return;
     }
     if (route === desiredRoute) return;
-    if (route !== activeRoute) startNavigation(route);
+    if (route === activeRoute) {
+      if (desiredRoute) {
+        if (navigationTimer) window.clearTimeout(navigationTimer);
+        navigationTimer = null;
+        navigationToken++;
+        desiredRoute = null;
+        setScreenPositions(activeRoute, true);
+      }
+      return;
+    }
+    startNavigation(route);
   });
 
   var initial = currentRoute();
