@@ -335,10 +335,8 @@
   }
 
   function syncAndNavigate(route) {
-    var from = activeRoute || currentRoute();
-    var direction = routeDirection(from, route);
     syncHash(route, false);
-    navigateTo(route, direction, false, 0);
+    navigateTo(route, null, false, 0);
   }
 
   function bindShellEvents() {
@@ -383,7 +381,7 @@
   }
 
   function onPointerDown(event) {
-    if (gesture || !activeRoute || !stageEl || !event.isPrimary || event.button > 0) return;
+    if (gesture || transitionTarget || transitionAnimations.length || !activeRoute || !stageEl || !event.isPrimary || event.button > 0) return;
     if (!canStartGesture(event.target)) return;
     gesture = {
       from: activeRoute, to: null, direction: 0, progress: 0,
@@ -534,7 +532,7 @@
       renderLogin();
       return;
     }
-    navigateTo(route, routeDirection(activeRoute, route), true, 0);
+    navigateTo(route, null, true, 0);
   });
 
   var initial = currentRoute();
