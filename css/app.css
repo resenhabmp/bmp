@@ -2128,3 +2128,95 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .stage.touch-dragging{
   touch-action:pan-y pinch-zoom;
 }
+
+
+/* ============================================================
+   MENU MOBILE — BOLA LARANJA COM MOVIMENTO E IMPACTO
+   ============================================================ */
+.bottom-nav{
+  isolation:isolate;
+  overflow:visible;
+}
+.bottom-nav.nav-no-motion .nav-ball{transition:none!important}
+.nav-ball{
+  position:absolute;
+  z-index:1;
+  top:30px;
+  left:0;
+  width:38px;
+  height:38px;
+  display:block;
+  pointer-events:none;
+  opacity:.78;
+  transform:translate3d(var(--nav-ball-x,0px),-50%,0) rotate(var(--nav-ball-rotation,0deg));
+  transform-origin:50% 50%;
+  transition:transform .36s cubic-bezier(.18,.82,.23,1.08),opacity .2s ease;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.16));
+}
+.nav-ball img{
+  display:block;width:100%;height:100%;object-fit:contain;
+  transform-origin:50% 65%;
+}
+.bottom-nav.nav-moving .nav-ball img{
+  animation:nav-ball-roll .36s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes nav-ball-roll{
+  0%{transform:scale(1,1)}
+  42%{transform:scale(1.08,.9)}
+  70%{transform:scale(.96,1.04)}
+  100%{transform:scale(1,1)}
+}
+.nav-item{
+  position:relative;
+  z-index:2;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.nav-item.active,.nav-item.active span{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.nav-icon-wrap{
+  width:24px;height:24px;
+  display:grid;place-items:center;
+  transform-origin:50% 65%;
+  will-change:transform;
+}
+.nav-icon-wrap .ico{
+  width:21px;height:21px;
+}
+.nav-item.active .nav-icon-wrap{color:#28292D}
+.nav-item .nav-label{
+  position:relative;z-index:2;
+  background:transparent!important;
+  color:#A9AAAD;
+}
+.nav-item.active .nav-label{
+  color:var(--primary)!important;
+  font-weight:950;
+}
+.nav-item:active{transform:scale(.97)}
+@keyframes nav-impact-left{
+  0%{transform:translateX(0) rotate(0deg)}
+  26%{transform:translateX(-7px) rotate(-13deg)}
+  52%{transform:translateX(3px) rotate(6deg)}
+  74%{transform:translateX(-1.5px) rotate(-2deg)}
+  100%{transform:translateX(0) rotate(0deg)}
+}
+@keyframes nav-impact-right{
+  0%{transform:translateX(0) rotate(0deg)}
+  26%{transform:translateX(7px) rotate(13deg)}
+  52%{transform:translateX(-3px) rotate(-6deg)}
+  74%{transform:translateX(1.5px) rotate(2deg)}
+  100%{transform:translateX(0) rotate(0deg)}
+}
+.nav-icon-wrap.impact-from-left{animation:nav-impact-left .44s cubic-bezier(.18,.76,.25,1) both}
+.nav-icon-wrap.impact-from-right{animation:nav-impact-right .44s cubic-bezier(.18,.76,.25,1) both}
+@media(max-width:399px){
+  .nav-ball{top:27px;width:34px;height:34px}
+  .nav-item .nav-icon-wrap{width:22px;height:22px}
+  .nav-icon-wrap .ico{width:19px;height:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-ball,.nav-ball img,.nav-icon-wrap{transition:none!important;animation:none!important}
+}
