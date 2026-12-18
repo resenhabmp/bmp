@@ -181,6 +181,9 @@
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
         drag.active = true;
         gestureRoot.classList.add('dragging');
+        if (gestureRoot.setPointerCapture) {
+          try { gestureRoot.setPointerCapture(event.pointerId); } catch (e) { /* captura pode falhar em alguns navegadores */ }
+        }
         if (event.cancelable) event.preventDefault();
       }
     });
