@@ -2099,3 +2099,22 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .stage.touch-dragging .screen::after{
   transition:none!important;
 }
+
+.stage{
+  -webkit-user-select:none;
+  user-select:none;
+}
+.screen{
+  touch-action:pan-y pinch-zoom;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+}
+.stage.touch-dragging{
+  cursor:grabbing;
+}
+.stage.touch-dragging .screen{
+  transition:none!important;
+}
+.stage.touch-dragging .screen::after{
+  transition:none!important;
+}
