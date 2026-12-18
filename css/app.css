@@ -1548,7 +1548,7 @@ body.is-login{background:#F6F5F2;overflow:auto}
   padding:16px 15px calc(96px + env(safe-area-inset-bottom,0px));
   transform:translateX(86%) rotateY(-34deg) scale(.84);
   transform-origin:50% 50%;transform-style:preserve-3d;
-  transition:transform .62s var(--ease);
+  transition:transform .36s cubic-bezier(.2,.82,.22,1);
   will-change:transform;
   box-shadow:0 12px 34px rgba(13,20,15,.22),0 3px 9px rgba(13,20,15,.09);
   z-index:1;visibility:hidden;pointer-events:none;
@@ -1560,7 +1560,7 @@ body.is-login{background:#F6F5F2;overflow:auto}
 .screen::after{
   content:"";position:absolute;inset:0;z-index:12;
   border-radius:inherit;background:rgba(25,27,26,.48);
-  opacity:1;transition:opacity .5s ease;pointer-events:none
+  opacity:var(--screen-dim,1);transition:opacity .22s ease;pointer-events:none
 }
 .screen.active{
   transform:translateX(0) rotateY(0deg) scale(1);
@@ -1917,7 +1917,7 @@ body.is-login{background:#F6F5F2;overflow:auto}
    Mantém o conteúdo rolável, mas sem barras visíveis.
    Reduz espaços e superfícies, não a legibilidade dos textos.
    ============================================================ */
-html,body,#app,.shell,.stage{overscroll-behavior:none}
+html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .screen{
   padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));
   scrollbar-width:none!important;
@@ -2079,4 +2079,52 @@ html,body,#app,.shell,.stage{overscroll-behavior:none}
 .stage.is-swiping .screen{
   user-select:none;
   -webkit-user-select:none;
+}
+
+
+/* GESTOS MOBILE V2: scroll vertical nativo, swipe horizontal com prévia ao dedo. */
+.stage,.screen{
+  touch-action:pan-y pinch-zoom;
+}
+.screen{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scroll-behavior:auto;
+}
+.stage.touch-dragging .screen{
+  transition:none!important;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.stage.touch-dragging .screen::after{
+  transition:none!important;
+}
+
+.stage{
+  -webkit-user-select:none;
+  user-select:none;
+}
+.screen{
+  touch-action:pan-y pinch-zoom;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+}
+.stage.touch-dragging{
+  cursor:grabbing;
+}
+.stage.touch-dragging .screen{
+  transition:none!important;
+}
+.stage.touch-dragging .screen::after{
+  transition:none!important;
+}
+
+/* Mais liberdade para o gesto vertical natural em telas com scroll interno. */
+.screen{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scroll-snap-type:none;
+}
+.stage.touch-dragging{
+  touch-action:pan-y pinch-zoom;
 }
