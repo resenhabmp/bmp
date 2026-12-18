@@ -244,12 +244,12 @@
 
   function finishNavigation(target, token) {
     if (token !== navigationToken) return;
-    desiredRoute = null;
     navigationTimer = null;
     if (target !== activeRoute) {
       startNavigation(target);
       return;
     }
+    desiredRoute = null;
   }
 
   function startNavigation(target) {
@@ -375,7 +375,8 @@
     document.addEventListener('keydown', function (event) {
       if (!activeRoute || activeRoute === 'login') return;
       if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
-      if (RB.ui && RB.ui.sheetIsOpen && RB.ui.sheetIsOpen()) return;
+      var sheetRoot = document.getElementById('sheet-root');
+      if (sheetRoot && sheetRoot.classList.contains('open')) return;
       if (event.key === 'ArrowRight') RB.go(adjacentRoute(activeRoute, 1));
       if (event.key === 'ArrowLeft') RB.go(adjacentRoute(activeRoute, -1));
     });
@@ -450,7 +451,7 @@
       '</button>';
     }).join('') + '</div>';
 
-    ui.openSheet({
+    RB.ui.openSheet({
       title: 'Mais itens',
       html: html,
       onMount: function (root) {
@@ -476,6 +477,7 @@
       renderLogin();
       return;
     }
+    if (route === desiredRoute) return;
     if (route !== activeRoute) startNavigation(route);
   });
 
