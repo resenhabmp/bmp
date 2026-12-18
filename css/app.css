@@ -1326,3 +1326,14 @@ body{color:var(--text);background:radial-gradient(120% 70% at 50% 0%,#F8F7F4 0%,
  .nav-item{font-size:9px}.nav-item .ico{width:21px;height:21px}.slot{width:68px}
 }
 @media(prefers-reduced-motion:reduce){.page-window{animation:none!important;transition:none!important}}
+
+/* Camada temporária do CoverFlow: só existe durante a passagem de uma tela para outra. */
+.coverflow-ghost{
+  overflow:hidden!important;
+  transform-origin:50% 50%;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  box-shadow:0 22px 48px rgba(25,26,28,.24),0 6px 18px rgba(25,26,28,.12);
+}
+.page-window{z-index:2}
+.page-window.dragging{cursor:grabbing}
