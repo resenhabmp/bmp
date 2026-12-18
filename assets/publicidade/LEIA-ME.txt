@@ -1,0 +1,27 @@
+RESENHA BMP - PUBLICIDADE DO CAMPINHO
+
+COMO ADICIONAR BANNERS
+1. Coloque as imagens diretamente nesta pasta: assets/publicidade/
+2. O aplicativo identifica automaticamente os arquivos de imagem desta pasta.
+3. Todas as imagens encontradas serão exibidas em ordem alfabética pelo nome do arquivo.
+4. Não é necessário editar HTML, JavaScript ou qualquer lista.
+5. Depois de enviar novas imagens ao GitHub, atualize/recarregue o aplicativo.
+
+PADRÃO RECOMENDADO
+Resolução: 720 x 56 pixels (largura x altura)
+Proporção: aproximadamente 12,86:1
+Formato recomendado: WEBP
+Formatos aceitos: .webp, .jpg, .jpeg e .png
+
+DICAS
+- Crie os banners exatamente em 720 x 56 px para evitar cortes ou deformações.
+- Prefira WEBP para manter os arquivos leves e carregar mais rápido no celular.
+- Use nomes para ordenar a sequência, por exemplo:
+  01-patrocinador.webp
+  02-aviso-rodada.webp
+  03-divulgacao.webp
+- Coloque os arquivos diretamente nesta pasta. Subpastas não são percorridas.
+- O tempo de exibição é de 3 segundos por imagem, com transição lateral de entrada e saída.
+- Se houver somente uma imagem, ela ficará exibida sem movimento.
+- Se não houver imagens, o espaço da placa ficará oculto até que seja adicionada uma.
+
