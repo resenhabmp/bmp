@@ -2150,7 +2150,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   opacity:.78;
   transform:translate3d(var(--nav-ball-x,0px),-50%,0) rotate(var(--nav-ball-rotation,0deg));
   transform-origin:50% 50%;
-  transition:transform .46s cubic-bezier(.18,.82,.23,1.08),opacity .2s ease;
+  transition:transform .36s cubic-bezier(.18,.82,.23,1.08),opacity .2s ease;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.16));
 }
 .nav-ball img{
@@ -2158,7 +2158,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   transform-origin:50% 65%;
 }
 .bottom-nav.nav-moving .nav-ball img{
-  animation:nav-ball-roll .46s cubic-bezier(.2,.8,.2,1) both;
+  animation:nav-ball-roll .36s cubic-bezier(.2,.8,.2,1) both;
 }
 @keyframes nav-ball-roll{
   0%{transform:scale(1,1)}
