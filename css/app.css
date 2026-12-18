@@ -1845,3 +1845,68 @@ body.is-login{background:#F6F5F2;overflow:auto}
 @media(prefers-reduced-motion:reduce){
   .screen,.screen::after,.nav-item,.btn,.quick-tile{transition:none!important}
 }
+
+
+/* AJUSTES DE ALTURA E VISIBILIDADE SOLICITADOS
+   - O cartão ativo termina antes da navegação inferior.
+   - As páginas vizinhas só aparecem durante a transição CoverFlow.
+   - O seletor de jogadores usa o mesmo retângulo do cartão de tela.
+*/
+.stage{
+  margin-bottom:calc(82px + env(safe-area-inset-bottom,0px));
+}
+.stage:not(.transitioning) .screen.side-l,
+.stage:not(.transitioning) .screen.side-r{
+  visibility:hidden;
+  pointer-events:none;
+}
+.stage.transitioning .screen.side-l,
+.stage.transitioning .screen.side-r{
+  visibility:visible;
+}
+
+/* Mercado aberto a partir de uma posição do campo: mesma dimensão da tela ativa. */
+.sheet.market-window{
+  top:calc(64px + env(safe-area-inset-top,0px) + 6px);
+  bottom:calc(90px + env(safe-area-inset-bottom,0px));
+  left:50%;
+  width:min(86vw,370px);
+  height:auto;
+  max-height:none;
+  border:1px solid rgba(255,255,255,.96);
+  border-radius:26px;
+  background:#F5F6F2;
+  overflow:hidden;
+  box-shadow:0 12px 34px rgba(13,20,15,.22),0 3px 9px rgba(13,20,15,.09);
+  transform:translate(-50%,14px) scale(.985);
+}
+.sheet.market-window.tall{
+  height:auto;
+  max-height:none;
+}
+#sheet-root.open .sheet.market-window{
+  transform:translate(-50%,0) scale(1);
+}
+.sheet.market-window .sheet-head{
+  padding:12px 15px 9px;
+  border-bottom:1px solid #E7E4DE;
+}
+.sheet.market-window .sheet-head h3{
+  color:#252629;
+  font-weight:900;
+}
+.sheet.market-window .sheet-body{
+  min-height:0;
+  padding:10px 13px calc(14px + env(safe-area-inset-bottom,0px));
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+@media(max-width:399px){
+  .stage{margin-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  .sheet.market-window{
+    top:calc(64px + env(safe-area-inset-top,0px) + 5px);
+    bottom:calc(88px + env(safe-area-inset-bottom,0px));
+    width:90vw;
+    border-radius:22px;
+  }
+}
