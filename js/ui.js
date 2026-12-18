@@ -236,7 +236,7 @@ RB.views = RB.views || {};
       if (!root) return;
       root.innerHTML =
         '<div class="sheet-backdrop" data-sheet-close></div>' +
-        '<div class="sheet' + (opts.tall ? ' tall' : '') + '" role="dialog" aria-modal="true">' +
+        '<div class="sheet' + (opts.tall ? ' tall' : '') + (opts.windowClass === 'market-window' ? ' market-window' : '') + '" role="dialog" aria-modal="true">' +
           '<div class="sheet-handle"></div>' +
           (opts.title !== undefined
             ? '<div class="sheet-head"><div><h3>' + esc(opts.title) + '</h3>' + (opts.sub ? '<small>' + esc(opts.sub) + '</small>' : '') + '</div>' +
