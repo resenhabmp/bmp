@@ -212,6 +212,7 @@
       screen.style.removeProperty('transform');
       screen.style.removeProperty('transition');
       screen.style.removeProperty('opacity');
+      screen.style.removeProperty('visibility');
       screen.style.removeProperty('--screen-dim');
       screen.classList.remove('active', 'side-l', 'side-r', 'screen-away');
       screen.setAttribute('aria-hidden', 'true');
@@ -279,7 +280,7 @@
     navigationTimer = null;
     touchResetTimer = null;
 
-    if (desiredRoute || (stageEl && stageEl.classList.contains('touch-dragging'))) {
+    if (desiredRoute || (stageEl && (stageEl.classList.contains('touch-dragging') || (touchResetTimer && stageEl.classList.contains('transitioning'))))) {
       navigationToken++;
       desiredRoute = null;
       if (stageEl) stageEl.classList.remove('touch-dragging');
@@ -407,21 +408,16 @@
       return null;
     }
 
-    function clearTouchInline(route) {
-      var active = screens[route];
-      if (active) {
-        active.style.removeProperty('transform');
-        active.style.removeProperty('transition');
-        active.style.removeProperty('opacity');
-        active.style.removeProperty('--screen-dim');
-      }
-      if (touchGesture && touchGesture.to && screens[touchGesture.to]) {
-        var next = screens[touchGesture.to];
-        next.style.removeProperty('transform');
-        next.style.removeProperty('transition');
-        next.style.removeProperty('opacity');
-        next.style.removeProperty('--screen-dim');
-      }
+    function clearTouchInline(route, targetRoute) {
+      [route, targetRoute].forEach(function (name) {
+        var screen = name && screens[name];
+        if (!screen) return;
+        screen.style.removeProperty('transform');
+        screen.style.removeProperty('transition');
+        screen.style.removeProperty('opacity');
+        screen.style.removeProperty('visibility');
+        screen.style.removeProperty('--screen-dim');
+      });
     }
 
     function resetTouchPreview(animateBack) {
@@ -437,9 +433,19 @@
       var from = screens[g.from];
       var next = g.to ? screens[g.to] : null;
       if (animateBack) {
-        if (from) from.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
-        if (next) next.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease';
-        clearTouchInline(g.from);
+        if (from) {
+          from.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+          from.style.removeProperty('transform');
+          from.style.removeProperty('opacity');
+          from.style.removeProperty('--screen-dim');
+        }
+        if (next) {
+          next.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s ease';
+          next.style.removeProperty('transform');
+          next.style.removeProperty('opacity');
+          next.style.removeProperty('--screen-dim');
+          next.style.removeProperty('visibility');
+        }
         touchResetTimer = window.setTimeout(function () {
           touchResetTimer = null;
           if (!desiredRoute && activeRoute === g.from) setScreenPositions(g.from, false);
@@ -588,7 +594,7 @@
 
       if (distance >= threshold || quickFlick) {
         var target = g.to || adjacentRoute(g.from, dx < 0 ? 1 : -1);
-        clearTouchInline(g.from);
+        clearTouchInline(g.from, target);
         RB.go(target);
       } else {
         // Arraste curto volta suavemente ao cartão atual, sem travar a navegação.
