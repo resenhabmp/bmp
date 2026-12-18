@@ -2060,3 +2060,23 @@ html,body,#app,.shell,.stage{overscroll-behavior:none}
   .slot-circle{width:35px;height:35px}
   .bslot-circle{width:35px;height:35px}
 }
+
+
+/* MOBILE TOUCH: scroll vertical nativo + swipe horizontal do CoverFlow. */
+.stage,.screen{
+  touch-action:pan-y pinch-zoom;
+}
+.screen{
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  scroll-behavior:auto;
+}
+.stage.is-swiping{
+  cursor:grabbing;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.stage.is-swiping .screen{
+  user-select:none;
+  -webkit-user-select:none;
+}
