@@ -126,6 +126,7 @@
       slides[name] = document.getElementById('slide-' + name);
     });
     bindShellEvents();
+    attachStageEvents();
   }
 
   function destroyLogin() {
@@ -345,7 +346,6 @@
   function syncAndNavigate(route) {
     var from = activeRoute || currentRoute();
     var direction = routeDirection(from, route);
-    transitionTarget = route;
     syncHash(route, false);
     navigateTo(route, direction, false, 0);
   }
@@ -371,13 +371,15 @@
       if (budget) openBudgetInfo();
     });
 
-    if (stageEl) {
-      stageEl.addEventListener('pointerdown', onPointerDown);
-      stageEl.addEventListener('pointermove', onPointerMove);
-      stageEl.addEventListener('pointerup', onPointerUp);
-      stageEl.addEventListener('pointercancel', onPointerCancel);
-    }
     document.addEventListener('keydown', onDeckKeydown);
+  }
+
+  function attachStageEvents() {
+    if (!stageEl) return;
+    stageEl.addEventListener('pointerdown', onPointerDown);
+    stageEl.addEventListener('pointermove', onPointerMove);
+    stageEl.addEventListener('pointerup', onPointerUp);
+    stageEl.addEventListener('pointercancel', onPointerCancel);
   }
 
   function canStartGesture(target) {
@@ -417,8 +419,15 @@
         try { stageEl.setPointerCapture(event.pointerId); } catch (e) { /* noop */ }
       }
     } else if ((dx < 0 ? 1 : -1) !== g.direction && Math.abs(dx) > 18) {
+      var previousTarget = g.to;
       g.direction = dx < 0 ? 1 : -1;
       g.to = adjacentRoute(g.from, g.direction);
+      if (previousTarget && slides[previousTarget]) {
+        slides[previousTarget].style.visibility = 'hidden';
+        slides[previousTarget].style.opacity = '0';
+        slides[previousTarget].style.transform = 'none';
+        slides[previousTarget].style.zIndex = '';
+      }
       mountRoute(g.to, true);
     }
 
