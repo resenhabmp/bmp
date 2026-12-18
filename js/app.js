@@ -138,19 +138,6 @@
     }
   }
 
-  function renderLogin() {
-    if (activeRoute === 'login' && appEl.querySelector('.login')) return;
-    destroyLogin();
-    activeRoute = 'login';
-    transitionTarget = null;
-    document.body.classList.add('is-login');
-    appEl.innerHTML = '';
-    var loginEl = document.createElement('div');
-    loginEl.className = 'login';
-    appEl.appendChild(loginEl);
-    RB.views.login(loginEl, { go: RB.go });
-  }
-
   function mountRoute(route, force) {
     if (!slides[route] || !RB.views[route]) return;
     if (mounted[route] && !force) return;
@@ -298,6 +285,7 @@
       setDeckIdle(from);
       return Promise.resolve();
     }
+    var token = ++transitionToken;
     var oldAnimation = outgoing.animate([
       { transform: outgoing.style.transform, opacity: outgoing.style.opacity },
       { transform: 'translate3d(0,0,0) rotateY(0deg) scale(1)', opacity: '1' }
@@ -306,7 +294,10 @@
       { transform: incoming.style.transform, opacity: incoming.style.opacity },
       { transform: transformAt(direction, 0, true), opacity: '.58' }
     ], { duration: 230 + Math.round(180 * progress), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+    transitionAnimations = [oldAnimation, newAnimation];
     return Promise.all([waitAnimation(oldAnimation), waitAnimation(newAnimation)]).then(function () {
+      if (token !== transitionToken) return;
+      transitionAnimations = [];
       if (activeRoute === from) setDeckIdle(from);
     });
   }
@@ -324,7 +315,7 @@
       return;
     }
 
-    if (transitionTarget) cancelTransition();
+    if (transitionTarget || transitionAnimations.length) cancelTransition();
     if (route === activeRoute) {
       mountRoute(route, true);
       setDeckIdle(route);
@@ -501,7 +492,7 @@
       renderLogin();
       return;
     }
-    if (transitionTarget) cancelTransition();
+    if (transitionTarget || transitionAnimations.length) cancelTransition();
     mountRoute(activeRoute, true);
     setDeckIdle(activeRoute);
   };
