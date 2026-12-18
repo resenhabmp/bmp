@@ -1433,31 +1433,415 @@ body{
 .nav-item.active,.nav-item.active span{color:var(--primary-2)}
 .nav-item.active span{font-weight:950}
 
-/* CoverFlow temporário: duas janelas somente durante a transição. */
-.coverflow-ghost{
-  overflow:hidden!important;transform-origin:50% 50%;
-  transform-style:preserve-3d;backface-visibility:hidden;
-  box-shadow:0 24px 52px rgba(25,26,28,.23),0 7px 20px rgba(25,26,28,.12);
+
+/* ============================================================
+   RESENHA BMP — identidade grafite + laranja / referência Terrao
+   Estrutura mobile-first, cartões claros e navegação em trilho 3D.
+   ============================================================ */
+:root{
+  --bg:#ECEAE5;
+  --surface:#FFFFFF;
+  --surface-2:#F7F6F2;
+  --surface-3:#EFEEE9;
+  --line:#E7E4DE;
+  --line-2:#D7D3CB;
+  --text:#252629;
+  --muted:#73757B;
+  --dim:#9A9CA1;
+  --primary:#F07832;
+  --primary-2:#D85D20;
+  --primary-soft:#FFF0E5;
+  --primary-line:#F1C6A8;
+  --good:#168E50;
+  --bad:#C9403A;
+  --warn:#D68A2B;
+  --navy:#292A2E;
+  --r-sm:11px;
+  --r-md:17px;
+  --r-lg:24px;
+  --shadow-1:0 3px 10px rgba(30,31,33,.055);
+  --shadow-2:0 9px 24px rgba(30,31,33,.09);
+  --ease:cubic-bezier(.24,.8,.24,1);
 }
-.page-window{perspective:1350px;z-index:2}
-.page-window.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
-@media(max-width:390px){
-  .topbar-row{grid-template-columns:minmax(84px,1fr) minmax(96px,1.15fr) 30px 30px;gap:4px}
-  .brand-word{font-size:9.3px}
-  .topbar-market small{font-size:8.8px}
-  .topbar-market strong{font-size:13.5px}
-  .topbar-icon{width:30px;height:30px}
-  .page-window{width:calc(100% - 18px);margin:9px 9px calc(84px + env(safe-area-inset-bottom,0px));border-radius:23px}
-  .view{padding:14px 10px 18px}
-  .view-escalacao{padding:12px 9px 18px;gap:10px}
-  .lineup-bar{grid-template-columns:34px minmax(0,1fr) 38px 58px 57px;height:45px}
-  .lb-scheme{font-size:13px}
-  .lb-res small{font-size:8px}
-  .slot{width:66px}
-  .slot-circle{width:43px;height:43px}
-  .nav-item{font-size:9px}
-  .nav-item .ico{width:20px;height:20px}
+html,body{height:100%;min-height:100%;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);color:var(--text);
+  background:#E9E7E2;overflow:hidden;
+  -webkit-font-smoothing:antialiased
+}
+body.is-login{background:#F6F5F2;overflow:auto}
+#app{
+  display:flex;justify-content:center;align-items:flex-start;
+  width:100%;height:100vh;height:100dvh;min-height:0
+}
+.shell{
+  position:relative;isolation:isolate;
+  width:100%;max-width:430px;height:100vh;height:100dvh;min-height:560px;
+  margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(180deg,#F1F0EC 0%,#E8E6E0 100%);
+  box-shadow:0 0 0 1px rgba(35,36,38,.04),0 26px 70px rgba(35,36,38,.14)
+}
+@media(min-width:600px){
+  .shell{border-left:1px solid rgba(35,36,38,.045);border-right:1px solid rgba(35,36,38,.045)}
+}
+
+/* Cabeçalho no padrão da referência: marca à esquerda, rodada no centro. */
+.topbar{
+  position:relative;z-index:30;flex:none;
+  display:flex;align-items:center;min-height:64px;
+  padding:calc(9px + env(safe-area-inset-top,0px)) 14px 9px;
+  color:#fff;background:#252629;border-bottom:2px solid var(--primary);
+  box-shadow:0 5px 15px rgba(20,21,23,.15)
+}
+.topbar-row{
+  width:100%;display:grid;
+  grid-template-columns:minmax(105px,1fr) minmax(104px,1.12fr) 34px 34px;
+  align-items:center;gap:6px
+}
+.topbar-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-mark{
+  display:grid;place-items:center;width:34px;height:34px;flex:none;
+  border-radius:50%;background:var(--primary);color:#252629;
+  box-shadow:0 4px 12px rgba(240,120,50,.28)
+}
+.brand-mark .ico{width:21px;height:21px}
+.brand-word{
+  color:#fff;font-size:10.5px;font-weight:950;line-height:1.05;
+  letter-spacing:.025em;white-space:nowrap;text-transform:uppercase
+}
+.brand-word b{color:#FFB17E}
+.topbar-market{text-align:center;line-height:1.18;min-width:0}
+.topbar-market small{
+  display:block;color:#C6C7C9;font-size:9px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis
+}
+.topbar-market small b{color:#FFB17E;font-weight:850}
+.topbar-market strong{display:block;color:#fff;font-size:15px;font-weight:950}
+.topbar-icon{
+  display:grid;place-items:center;width:34px;height:34px;justify-self:end;
+  border-radius:11px;color:#FFB17E;background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.07);transition:transform .16s,background .16s
+}
+.topbar-icon .ico{width:19px;height:19px}
+.topbar-icon:active{transform:scale(.92)}
+.topbar-icon:hover{background:rgba(255,255,255,.11)}
+
+/* ============================================================
+   COVER FLOW: trilho lateral de páginas reais.
+   A tela ativa fica no centro. Somente vizinha anterior e próxima
+   aparecem nas laterais, escurecidas. As demais ficam ocultas.
+   ============================================================ */
+.stage{
+  position:relative;z-index:5;flex:1 1 auto;min-height:0;
+  perspective:1400px;perspective-origin:50% 48%;
+  transform-style:preserve-3d;overflow:hidden;
+  touch-action:pan-y pinch-zoom
+}
+.stage.no-transition .screen{transition:none!important}
+.screen{
+  position:absolute;top:6px;bottom:8px;left:7%;width:86%;
+  display:flex;flex-direction:column;
+  background:#F5F6F2;border:1px solid rgba(255,255,255,.94);
+  border-radius:26px;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;
+  padding:16px 15px calc(96px + env(safe-area-inset-bottom,0px));
+  transform:translateX(86%) rotateY(-34deg) scale(.84);
+  transform-origin:50% 50%;transform-style:preserve-3d;
+  transition:transform .62s var(--ease);
+  will-change:transform;
+  box-shadow:0 12px 34px rgba(13,20,15,.22),0 3px 9px rgba(13,20,15,.09);
+  z-index:1;visibility:hidden;pointer-events:none;
+  scrollbar-width:thin;scrollbar-color:#C9C6BF transparent
+}
+.screen::-webkit-scrollbar{width:5px}
+.screen::-webkit-scrollbar-thumb{background:#C9C6BF;border-radius:99px}
+.screen::-webkit-scrollbar-track{background:transparent}
+.screen::after{
+  content:"";position:absolute;inset:0;z-index:12;
+  border-radius:inherit;background:rgba(25,27,26,.48);
+  opacity:1;transition:opacity .5s ease;pointer-events:none
+}
+.screen.active{
+  transform:translateX(0) rotateY(0deg) scale(1);
+  z-index:5;visibility:visible;pointer-events:auto
+}
+.screen.active::after{opacity:0}
+.screen.side-l{
+  transform:translateX(-86%) rotateY(34deg) scale(.84);
+  z-index:2;visibility:visible;pointer-events:auto
+}
+.screen.side-r{
+  transform:translateX(86%) rotateY(-34deg) scale(.84);
+  z-index:2;visibility:visible;pointer-events:auto
+}
+.screen.screen-away{visibility:hidden;pointer-events:none}
+.screen:not(.active) *{pointer-events:none}
+.screen:not(.active){cursor:pointer}
+.screen .view{
+  flex:0 0 auto;width:100%;min-height:100%;
+  display:flex;flex-direction:column;gap:12px;
+  padding:0 0 18px;margin:0;background:transparent;
+  animation:none!important;transform:none!important
+}
+.screen .view-escalacao{gap:11px}
+.screen .view-jogos{padding-bottom:20px}
+@media(prefers-reduced-motion:reduce){
+  .screen,.screen::after{transition:none!important}
+}
+
+/* Cabeçalho de seção usado nos módulos que não tinham título próprio. */
+.scr-head{display:flex;align-items:center;gap:11px;margin:1px 1px 3px;min-height:45px}
+.scr-ico{
+  display:grid;place-items:center;width:43px;height:43px;flex:none;
+  border-radius:14px;background:#292A2E;color:#F5F4EF;
+  box-shadow:0 4px 10px rgba(35,36,38,.11)
+}
+.scr-ico .ico{width:22px;height:22px;color:var(--primary)}
+.scr-title{flex:1;min-width:0;line-height:1.15}
+.scr-title h1{margin:0;color:#252629;font-size:20px;font-weight:950;letter-spacing:-.025em}
+.scr-title small{display:block;margin-top:3px;color:#85878C;font-size:10.5px;font-weight:600}
+
+/* Ritmo visual e cartões com a mesma linguagem em todas as telas. */
+.view{gap:12px}
+.page-title{color:#252629;font-size:21px;font-weight:950;letter-spacing:-.025em}
+.page-sub{color:#85878C;font-size:11px}
+.hello{color:#74767C;font-size:12px}
+.section-head{margin:5px 2px -2px}
+.section-head h2{color:#777980;font-size:10px;font-weight:950;letter-spacing:.13em}
+.section-head .link{color:#C65B23;font-size:11px;font-weight:900}
+.card,.team-card,.bench-section,.league-card,.post,.teaser,.quick-tile,
+.match-card,.composer,.list-card{
+  border:1px solid #E8E5DF;border-radius:19px;
+  background:#fff;box-shadow:0 5px 15px rgba(31,32,34,.055),0 1px 3px rgba(31,32,34,.025)
+}
+.card{padding:14px}
+.card.orange{background:#fff;border-color:#F0D3C0}
+.card.pad-sm{padding:10px}
+.empty{
+  display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;
+  padding:26px 14px;border:1px dashed #D8D4CC;border-radius:17px;
+  background:#fff;color:#92949A
+}
+.empty strong{font-size:13px;font-weight:900;color:#303136}
+.empty small{font-size:11px;color:#85878C;line-height:1.4}
+.note{
+  display:flex;gap:8px;align-items:flex-start;padding:10px 11px;
+  border:1px solid #F0DCCB;border-radius:13px;background:#FFF7F1;
+  color:#806854;font-size:10.5px;line-height:1.45
+}
+.note .ico{width:15px;height:15px;flex:none;color:#D9783A;margin-top:1px}
+.note b{color:#5A4638}
+.badge.pos,.badge.done{background:#FFF0E5;color:#B95722}
+.badge.live{background:#FCEBE8;color:#B83F38}
+.badge.sched{background:#F0EFEB;color:#777980}
+
+/* Ações e filtros. */
+.btn{border-radius:12px;font-weight:900}
+.btn.primary,.btn.primary.sm,.icon-btn.orange{
+  background:var(--primary);color:#252629;border-color:transparent;
+  box-shadow:0 5px 13px rgba(240,120,50,.22)
+}
+.btn.primary:hover,.icon-btn.orange:hover{filter:brightness(.97)}
+.btn.secondary{background:#F2F0EB;border:1px solid #E5E1D9;color:#46484D}
+.btn.danger{background:#FCEBE8;color:#B83F38;border:1px solid #F2D0CB}
+.chip{
+  border:1px solid #E6E2DB;border-radius:999px;
+  background:#F0EEE9;color:#707278;font-weight:850
+}
+.chip.active{border-color:#292A2E;background:#292A2E;color:#fff}
+.chip-row{gap:6px}
+.input,.textarea{
+  border:1px solid #DFDBD3;border-radius:12px;
+  background:#FBFAF7;color:#292A2E
+}
+.input:focus,.textarea:focus{border-color:#EFA16F;box-shadow:0 0 0 3px rgba(240,120,50,.12)}
+.field label{color:#777980;font-weight:850}
+
+/* Meu time: cartão do clube, formação e saldo. */
+.team-card{
+  padding:13px 14px 12px;border-radius:19px;
+  box-shadow:0 5px 16px rgba(31,32,34,.06)
+}
+.team-card-top{gap:10px;padding-bottom:10px;border-bottom:1px solid #EEECE7}
+.team-shield{width:40px;height:44px}
+.team-id strong{font-size:16px;font-weight:950;color:#26272B}
+.team-id small{font-size:11px;color:#85878C}
+.team-edit{background:#F2F0EB;border-radius:11px}
+.team-card-stats{gap:8px;padding-top:9px}
+.team-card-stats>div{border:1px solid #ECE9E3;border-radius:12px;background:#F8F7F4;padding:7px 4px}
+.team-card-stats small{font-size:9px;color:#92949A;font-weight:800}
+.team-card-stats strong{font-size:17px;font-weight:950;color:#292A2E}
+.lineup-bar{
+  grid-template-columns:36px minmax(0,1fr) 42px 61px 64px;
+  height:45px;border:1px solid #E8E4DD;border-radius:13px;
+  background:#fff;box-shadow:0 4px 12px rgba(31,32,34,.06)
+}
+.lb-scheme{font-size:13px;font-weight:950;color:#292A2E}
+.lb-res small{font-size:8px;letter-spacing:.05em;color:#92949A;text-transform:uppercase}
+.lb-res strong{font-size:12px;font-weight:950;color:#C33F38}
+.lb-res strong.ready{color:#168E50}
+.lb-save{background:var(--primary);color:#252629;font-size:11px;font-weight:950}
+.lb-save.on{background:var(--primary);color:#252629}
+.club-strip{border:1px solid #E9E6E0;border-radius:13px;background:#fff}
+.club-chip{background:#F2F0EB;color:#53555A}
+.club-chip.full{background:#FFF0E5;color:#B95722}
+.club-chip.over{background:#FCEBE8;color:#B83F38}
+
+/* Campo: grama marcada, linhas claras e botões com detalhe laranja. */
+.pitch{
+  border:2px solid rgba(255,255,255,.65);border-radius:17px;
+  background:repeating-linear-gradient(180deg,#168B42 0 12.5%,#117B39 12.5% 25%);
+  box-shadow:0 8px 19px rgba(16,92,47,.18),inset 0 1px 0 rgba(255,255,255,.18)
+}
+.pitch-svg{opacity:.9}
+.slot.is-empty .slot-circle{
+  background:linear-gradient(145deg,#292A2E,#151619);
+  border:1.5px solid rgba(255,255,255,.82);
+  box-shadow:0 4px 10px rgba(0,0,0,.22),0 0 0 2px rgba(240,120,50,.16)
+}
+.slot.is-empty .slot-plus .ico{color:#FF9857;width:21px;height:21px;stroke-width:2.6}
+.slot-name{
+  padding:2px 6px;border-radius:5px;background:#292A2E;color:#fff;
+  font-size:9px;font-weight:900;box-shadow:0 1px 3px rgba(0,0,0,.2)
+}
+.slot-tagpos{background:#F6F5F0;color:#56585D;border-radius:5px;font-size:8.5px;font-weight:950}
+.slot-tagpos.price{background:#292A2E;color:#fff}
+.slot.is-filled .slot-circle{background:#F8F7F3;border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.slot-faixa.c{background:var(--primary);color:#252629}
+.slot-faixa.v{background:#292A2E;color:#fff}
+.bench-section{padding:12px;border-radius:19px;background:#fff}
+.bench-head h3{font-size:14px;font-weight:950}
+.bslot.is-empty .bslot-circle{background:#F5F3EE;border:1px dashed #C9C4BA}
+.bslot.is-empty .slot-plus .ico{color:var(--primary)}
+.lineup-hint{border:1px solid #F0DCCB;background:#FFF7F1;color:#806854;border-radius:13px}
+
+/* Início e cartões-resumo. */
+.hero-card{
+  border:0;border-radius:20px;
+  background:linear-gradient(130deg,#292A2E 0%,#37383C 70%,#4A3A30 100%);
+  box-shadow:0 9px 22px rgba(31,32,34,.16)
+}
+.hero-kicker{color:#FFAC79}
+.hero-num{color:#fff}
+.hero-unit{color:#FFAC79}
+.hero-meta{border-top-color:rgba(255,255,255,.15)}
+.quick-grid{gap:9px}
+.quick-tile{border-radius:16px;padding:11px}
+.quick-ico{background:#FFF0E5;border:1px solid #F1C6A8;color:#B95722;border-radius:12px}
+.quick-main strong{font-size:11px;font-weight:950;color:#292A2E}
+.quick-main small{font-size:9.5px;color:#898B90}
+.hscroll{scrollbar-width:none}
+.league-row{border:1px solid #E8E5DF;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(31,32,34,.045)}
+.league-row-ico{background:#FFF0E5;color:#B95722;border-radius:11px}
+.teaser{border-radius:16px;padding:12px}
+.teaser-text{color:#45474C}
+
+/* Parciais, jogos e ligas: leitura rápida dentro de cartões claros. */
+.list-card{border-radius:17px;background:#fff}
+.pl-row{border-bottom-color:#F0EEE9}
+.pl-row:hover{background:#FFFAF6}
+.pl-main strong{font-size:11.5px;color:#292A2E;font-weight:900}
+.pl-main small{color:#898B90}
+.pl-pts strong{font-size:16px;color:#252629;font-weight:950}
+.match-card{border-radius:17px;padding:13px 10px}
+.mc-abbr{color:#34353A;font-weight:950}
+.mc-score{color:#252629;font-weight:950}
+.mc-status.live{color:#C33F38}
+.round-pager{border:1px solid #E7E3DC;background:#fff;border-radius:999px;box-shadow:var(--shadow-1)}
+.rp-btn{background:#F1EFEA;color:#4A4C50;border-radius:50%}
+.league-card{border:1px solid #E8E5DF;border-radius:19px;background:#fff;box-shadow:var(--shadow-1)}
+.league-head{padding:14px 14px 10px}
+.league-head h3{font-size:14px;font-weight:950}
+.code-chip{background:#FFF7F1;border-color:#E9C1A4;color:#A95728}
+.rank-row.me{background:#FFF4EB;border:1px solid #F0D3BE;border-radius:11px}
+.rank-pos.top{color:#C65B23}
+.rank-pts{color:#292A2E}
+
+/* Resenha e configurações. */
+.composer{border-radius:18px}
+.composer .textarea{background:#F8F7F4}
+.post{border-radius:18px}
+.post-text{color:#3F4146}
+.react{border:1px solid #E8E4DD;background:#F3F1EC;color:#65676D}
+.react.on{background:#FFF0E5;border-color:#F1C6A8;color:#B95722}
+.thread{border-top-color:#EEECE7}
+.comment-body{background:#F5F3EF;border-radius:11px}
+.toggle-row{border-bottom-color:#EFEEE9}
+.toggle-main strong{color:#303136}
+.switch.on{background:var(--primary)}
+.menu-item{border-radius:13px}
+.menu-item:hover{background:#FAF3EC}
+.menu-ico{background:#FFF0E5;border-color:#F1C6A8;color:#B95722}
+
+/* Sheet, toast e avisos continuam funcionais. */
+#sheet-root{position:fixed;inset:0;z-index:100;pointer-events:none}
+#sheet-root.open{pointer-events:auto}
+.sheet-backdrop{background:rgba(25,26,28,.45);backdrop-filter:blur(6px)}
+.sheet{
+  border:1px solid rgba(255,255,255,.8);border-radius:24px 24px 0 0;
+  box-shadow:0 -12px 42px rgba(20,21,23,.2)
+}
+.sheet-head h3{color:#292A2E;font-weight:950}
+.sheet-handle{background:#D6D2CB}
+.info-row{border-bottom-color:#EEECE7}
+.info-row strong{color:#292A2E}
+#toast-root{z-index:120}
+.toast{background:#292A2E;color:#fff;border-radius:14px;box-shadow:0 9px 24px rgba(0,0,0,.2)}
+.toast .ico{color:#FF9B5B}
+
+/* Navegação inferior flutuante como nas capturas: grafite e aba ativa laranja. */
+.bottom-nav{
+  position:absolute;z-index:40;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);width:calc(100% - 20px);max-width:410px;height:72px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:3px;
+  padding:5px 6px;border:1px solid rgba(255,255,255,.1);border-radius:23px;
+  background:rgba(38,39,42,.96);backdrop-filter:blur(10px);
+  box-shadow:0 14px 34px rgba(22,23,25,.28)
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  height:58px;margin:0 1px;padding:2px 1px;border-radius:16px;
+  color:#A9AAAD;font-size:9px;font-weight:800;
+  transition:background .25s var(--ease),color .25s var(--ease),transform .15s
+}
+.nav-item .ico{width:21px;height:21px;stroke-width:1.8}
+.nav-item.active,.nav-item.active span{
+  background:var(--primary);color:#252629;font-weight:950;
+  box-shadow:0 6px 16px rgba(240,120,50,.28)
+}
+.nav-item:active{transform:scale(.94)}
+
+/* Desktop mantém a moldura mobile centralizada; telas pequenas ganham respiro. */
+@media(max-width:399px){
+  .topbar{padding-left:10px;padding-right:10px}
+  .topbar-row{grid-template-columns:minmax(82px,1fr) minmax(94px,1.1fr) 30px 30px;gap:4px}
+  .brand-word{font-size:9px}
+  .brand-mark{width:30px;height:30px}
+  .topbar-market small{font-size:8px}
+  .topbar-market strong{font-size:13px}
+  .topbar-icon{width:29px;height:29px}
+  .screen{left:5%;width:90%;top:5px;bottom:7px;padding:13px 10px calc(91px + env(safe-area-inset-bottom,0px));border-radius:22px}
+  .screen .view{gap:10px}
+  .scr-head{gap:9px}
+  .scr-ico{width:39px;height:39px;border-radius:12px}
+  .scr-title h1{font-size:18px}
+  .team-card{padding:11px 11px 10px}
+  .team-id strong{font-size:14px}
+  .team-card-stats strong{font-size:15px}
+  .lineup-bar{grid-template-columns:32px minmax(0,1fr) 35px 54px 54px;height:43px}
+  .lb-scheme{font-size:11.5px}
+  .lb-res small{font-size:7px}
+  .lb-res strong{font-size:11px}
+  .lb-save{font-size:9.5px}
+  .slot{width:64px}
+  .slot-circle{width:41px;height:41px}
+  .slot-name{font-size:8px}
+  .pitch{border-radius:15px}
+  .bottom-nav{height:66px}
+  .nav-item{height:54px;font-size:8px}
+  .nav-item .ico{width:19px;height:19px}
 }
 @media(prefers-reduced-motion:reduce){
-  .page-window,.coverflow-ghost{animation:none!important;transition:none!important}
+  .screen,.screen::after,.nav-item,.btn,.quick-tile{transition:none!important}
 }
