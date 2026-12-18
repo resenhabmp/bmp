@@ -50,9 +50,7 @@
       var banners = Array.isArray(window.RESENHA_ADS)
         ? window.RESENHA_ADS.filter(function (src) { return typeof src === 'string' && src.trim(); })
         : [];
-      if (!banners.length) {
-        return '<div class="pitch-ad-carousel is-empty" aria-label="Espaço reservado para o carrossel de divulgação"><span>ESPAÇO PARA DIVULGAÇÃO</span></div>';
-      }
+      if (!banners.length) banners = ['./assets/placa-publicidade.webp'];
       return '<div class="pitch-ad-carousel" aria-label="Carrossel de divulgação">' +
         banners.map(function (src, index) {
           return '<div class="pitch-ad-slide' + (index === 0 ? ' active' : '') + '">' +
@@ -60,7 +58,6 @@
         }).join('') +
       '</div>';
     }
-
     function startAdCarousel() {
       if (adTimer) window.clearInterval(adTimer);
       adTimer = null;
@@ -238,9 +235,8 @@
 
         clubStripHtml() +
 
-        adCarouselHtml() +
-
         '<div class="pitch">' +
+          adCarouselHtml() +
           defs.map(slotHtml).join('') +
         '</div>' +
 
