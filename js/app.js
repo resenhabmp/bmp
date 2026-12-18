@@ -194,7 +194,10 @@
     var index = routeIndex(route);
     if (index < 0) return;
 
-    if (immediate) stageEl.classList.add('no-transition');
+    if (immediate) {
+      stageEl.classList.remove('transitioning');
+      stageEl.classList.add('no-transition');
+    }
     ROUTES.forEach(function (name, i) {
       var screen = screens[name];
       if (!screen) return;
@@ -220,6 +223,8 @@
         screen.style.zIndex = '1';
       }
     });
+
+    if (!immediate) stageEl.classList.remove('transitioning');
 
     activeRoute = route;
     updateNavigation(route);
@@ -282,6 +287,9 @@
 
     if (screens[from]) scrollPositions[from] = screens[from].scrollTop;
     mountRoute(target);
+
+    // Mostra as telas laterais apenas enquanto os dois cartões estão em movimento.
+    stageEl.classList.add('transitioning');
 
     // Primeiro posiciona o cartão de destino na lateral escolhida,
     // sem transição. Depois libera o CSS para o movimento 3D real.
