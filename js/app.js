@@ -39,6 +39,7 @@
   var desiredRoute = null;
   var scrollPositions = {};
   var pointerStart = null;
+  var keyboardBound = false;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -406,14 +407,17 @@
 
     stageEl.addEventListener('pointercancel', function () { pointerStart = null; });
 
-    document.addEventListener('keydown', function (event) {
-      if (!activeRoute || activeRoute === 'login') return;
-      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
-      var sheetRoot = document.getElementById('sheet-root');
-      if (sheetRoot && sheetRoot.classList.contains('open')) return;
-      if (event.key === 'ArrowRight') RB.go(adjacentRoute(activeRoute, 1));
-      if (event.key === 'ArrowLeft') RB.go(adjacentRoute(activeRoute, -1));
-    });
+    if (!keyboardBound) {
+      keyboardBound = true;
+      document.addEventListener('keydown', function (event) {
+        if (!activeRoute || activeRoute === 'login') return;
+        if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) return;
+        var sheetRoot = document.getElementById('sheet-root');
+        if (sheetRoot && sheetRoot.classList.contains('open')) return;
+        if (event.key === 'ArrowRight') RB.go(adjacentRoute(activeRoute, 1));
+        if (event.key === 'ArrowLeft') RB.go(adjacentRoute(activeRoute, -1));
+      });
+    }
   }
 
   RB.go = function (name) {
