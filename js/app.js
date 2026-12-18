@@ -44,6 +44,8 @@
   var keyboardBound = false;
   var navBallRotation = 0;
   var navImpactTimer = null;
+  var deferredInstallPrompt = null;
+  var pwaInstalled = false;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -84,6 +86,111 @@
       catch (e) { location.hash = target; }
     } else {
       location.hash = target;
+    }
+  }
+
+  function isPwaInstalled() {
+    var standalone = false;
+    try {
+      standalone = !!(window.matchMedia &&
+        (window.matchMedia('(display-mode: standalone)').matches ||
+         window.matchMedia('(display-mode: fullscreen)').matches));
+    } catch (e) { /* matchMedia indisponível */ }
+    return pwaInstalled || standalone || navigator.standalone === true;
+  }
+
+  function syncInstallButton() {
+    if (!shellEl) return;
+    var button = shellEl.querySelector('[data-install]');
+    var nav = shellEl.querySelector('.bottom-nav');
+    if (!button || !nav) return;
+    var installed = isPwaInstalled();
+    button.hidden = installed;
+    nav.classList.toggle('has-install', !installed);
+    nav.classList.toggle('no-install', installed);
+    button.setAttribute('aria-hidden', installed ? 'true' : 'false');
+  }
+
+  function showInstallInstructions() {
+    var ua = navigator.userAgent || '';
+    var isIOS = /iphone|ipad|ipod/i.test(ua);
+    var isAndroid = /android/i.test(ua);
+    var title = 'Instalar Resenha BMP';
+    var message = isIOS
+      ? 'No Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”.'
+      : (isAndroid
+        ? 'No Chrome, abra o menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.'
+        : 'No menu do navegador, escolha “Instalar Resenha BMP” ou use o ícone de instalação na barra de endereço.');
+    RB.ui.openSheet({
+      title: title,
+      html: '<div class="install-guide">' +
+        '<span class="install-guide-icon">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3"/></svg>' +
+        '</span>' +
+        '<strong>Tenha o fantasy na sua tela inicial</strong>' +
+        '<p>' + RB.ui.esc(message) + '</p>' +
+        '<small>Depois de instalado, este botão desaparece automaticamente.</small>' +
+      '</div>'
+    });
+  }
+
+  function triggerPwaInstall() {
+    if (isPwaInstalled()) {
+      syncInstallButton();
+      return;
+    }
+
+    if (!deferredInstallPrompt) {
+      showInstallInstructions();
+      return;
+    }
+
+    var promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    syncInstallButton();
+
+    try {
+      var result = promptEvent.prompt();
+      Promise.resolve(result).then(function () {
+        return promptEvent.userChoice;
+      }).then(function (choice) {
+        if (choice && choice.outcome === 'accepted') {
+          pwaInstalled = true;
+        }
+        syncInstallButton();
+      }).catch(function () {
+        showInstallInstructions();
+        syncInstallButton();
+      });
+    } catch (e) {
+      showInstallInstructions();
+      syncInstallButton();
+    }
+  }
+
+  function bindPwaInstallEvents() {
+    if (window.__resenhaPwaEventsBound) return;
+    window.__resenhaPwaEventsBound = true;
+
+    pwaInstalled = isPwaInstalled();
+
+    window.addEventListener('beforeinstallprompt', function (event) {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      syncInstallButton();
+    });
+
+    window.addEventListener('appinstalled', function () {
+      pwaInstalled = true;
+      deferredInstallPrompt = null;
+      syncInstallButton();
+    });
+
+    if (window.matchMedia) {
+      var media = window.matchMedia('(display-mode: standalone)');
+      var onModeChange = function () { syncInstallButton(); };
+      if (media.addEventListener) media.addEventListener('change', onModeChange);
+      else if (media.addListener) media.addListener(onModeChange);
     }
   }
 
@@ -136,6 +243,10 @@
               '<span class="nav-icon-wrap">' + RB.ui.icon(tab.icon) + '</span>' +
               '<span class="nav-label">' + tab.label + '</span></button>';
           }).join('') +
+          '<button class="nav-install" type="button" data-install hidden aria-label="Instalar aplicativo">' +
+            '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 17v3h14v-3"/></svg>' +
+            '<span>Instalar</span>' +
+          '</button>' +
         '</nav>' +
       '</div>';
 
@@ -146,6 +257,7 @@
     });
     bindShellEvents();
     bindCoverFlow();
+    syncInstallButton();
     setScreenPositions(initialRoute, true);
   }
 
@@ -432,6 +544,13 @@
       if (tab) {
         event.preventDefault();
         RB.go(tab.getAttribute('data-tab'));
+        return;
+      }
+
+      var install = event.target.closest && event.target.closest('[data-install]');
+      if (install) {
+        event.preventDefault();
+        triggerPwaInstall();
         return;
       }
 
@@ -847,6 +966,7 @@
     startNavigation(route);
   });
 
+  bindPwaInstallEvents();
   var initial = currentRoute();
   if (!location.hash || location.hash === '#' || location.hash === '#/') {
     syncHash(initial, true);
