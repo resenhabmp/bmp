@@ -11,24 +11,6 @@
 
   function esc(s) { return RB.ui.esc(s); }
 
-  function clubCrestHtml(club) {
-    var c = club;
-    if (!c) return SHIELD_BIG;
-    var a = esc(c.primary || '#D71920'), b = esc(c.secondary || '#172B4D'), w = esc(c.detail || '#FFFFFF');
-    var txt = esc((c.shortName || 'FC').slice(0,3).toUpperCase());
-    var frame = c.crestStyle === 'round'
-      ? '<circle cx="22" cy="22" r="19" fill="' + a + '" stroke="' + w + '" stroke-width="2"/>'
-      : (c.crestStyle === 'diamond'
-        ? '<path d="M22 2 41 22 22 42 3 22Z" fill="' + a + '" stroke="' + w + '" stroke-width="2"/>'
-        : '<path d="M4 4h36v18c0 11-7 17-18 22C11 39 4 33 4 22Z" fill="' + a + '" stroke="' + w + '" stroke-width="2"/>');
-    var symbol = c.crestSymbol === 'star' ? '<path d="m22 9 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="' + w + '"/>'
-      : (c.crestSymbol === 'crown' ? '<path d="m9 15 8 5 5-11 5 11 8-5-3 15H12Z" fill="' + w + '"/>'
-      : (c.crestSymbol === 'bolt' ? '<path d="M24 8 13 24h8l-2 12 12-18h-9Z" fill="' + w + '"/>'
-      : (c.crestSymbol === 'lion' ? '<circle cx="22" cy="20" r="8" fill="' + w + '"/><path d="M17 19h2m6 0h2m-9 5q4 4 8 0" stroke="' + b + '" stroke-width="1.5" fill="none"/>'
-      : '<circle cx="22" cy="20" r="8" fill="' + w + '"/><path d="M14 20h16m-8-8v16" stroke="' + b + '" stroke-width="1.3"/>')));
-    return '<svg viewBox="0 0 44 48" aria-hidden="true">' + frame + symbol + '<path d="M7 30h30v7H7Z" fill="' + b + '"/><text x="22" y="35.5" text-anchor="middle" font-size="8" font-weight="900" fill="' + w + '">' + txt + '</text></svg>';
-  }
-
   function miniShield(clubeId) {
     var c = RB.DATA.clubsById[clubeId] || { abbr: '?' };
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8 21 5v7.2c0 5.2-3.5 8.8-9 10.4-5.5-1.6-9-5.2-9-10.4V5z" fill="#AEB4BD"/><text x="12" y="14.2" text-anchor="middle" font-size="6.4" font-weight="800" fill="#fff" font-family="Arial, sans-serif">' + esc(c.abbr) + '</text></svg>';
@@ -281,7 +263,7 @@
       viewEl.innerHTML =
         '<section class="team-card">' +
           '<div class="team-card-top">' +
-            '<span class="team-shield">' + clubCrestHtml(st.club) + '</span>' +
+            '<span class="team-shield">' + SHIELD_BIG + '</span>' +
             '<span class="team-id"><strong>' + esc(st.session.timeNome) + '</strong><small>' + esc(st.session.nome) + '</small></span>' +
             '<button class="team-edit" aria-label="Editar perfil">' + ui.icon('chevD') + '</button>' +
           '</div>' +
