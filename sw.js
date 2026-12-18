@@ -1,5 +1,5 @@
 /* Resenha BMP — Service Worker (offline app shell) */
-const CACHE = 'resenha-bmp-v18';
+const CACHE = 'resenha-bmp-v19';
 const ASSETS = [
   './',
   './index.html',
