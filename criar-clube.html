@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101b27">
+<title>Criar meu clube | Resenha BMP</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="./css/criar-clube.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script><script type="module" src="./js/criar-clube.js"></script>
+</head><body><main class="creator">
+<header><a href="./criar-clube.html">⚽ RESENHA <b>BMP</b></a><small>IDENTIDADE DO CLUBE</small></header>
+<section class="intro"><small>SUA CAMISA. SUA HISTÓRIA.</small><h1>Crie seu clube</h1><p>Monte uma identidade única para entrar em campo.</p></section>
+<nav class="steps"><button class="step active" data-step="0"><i>1</i><b>IDENTIDADE</b></button><span></span><button class="step" data-step="1"><i>2</i><b>ESCUDO</b></button><span></span><button class="step" data-step="2"><i>3</i><b>UNIFORME</b></button></nav>
+<section class="panel step-panel active" id="step-0">
+<div class="panel-head"><div><small>ETAPA 01</small><h2>Identidade do clube</h2><p>Escolha o nome e as cores que vão representar seu time.</p></div><b>01</b></div>
+<div class="fields"><label>NOME DO CLUBE<input id="club-name" maxlength="24" value="RESENHA FC"></label><label class="short">SIGLA<input id="club-short" maxlength="3" value="RFC"></label></div>
+<div class="colors">
+<label>COR PRINCIPAL<span class="color-box"><input id="color-primary" type="color" value="#D71920"><output id="color-primary-text">#D71920</output></span></label>
+<label>COR SECUNDÁRIA<span class="color-box"><input id="color-secondary" type="color" value="#172B4D"><output id="color-secondary-text">#172B4D</output></span></label>
+<label>DETALHE<span class="color-box"><input id="color-detail" type="color" value="#FFFFFF"><output id="color-detail-text">#FFFFFF</output></span></label></div>
+<div class="palettes"><button data-palette="red"><i style="background:#D71920"></i><i style="background:#172B4D"></i><i style="background:#fff"></i>TRICOLOR</button><button data-palette="green"><i style="background:#087A43"></i><i style="background:#fff"></i><i style="background:#F4C430"></i>VERDE</button><button data-palette="blue"><i style="background:#064A9B"></i><i style="background:#fff"></i><i style="background:#D6A72C"></i>AZUL</button><button data-palette="dark"><i style="background:#17191E"></i><i style="background:#F07832"></i><i style="background:#fff"></i>URBANO</button></div>
+<div class="actions"><small>Você poderá alterar os dados depois.</small><button class="primary" data-next="1">ESCOLHER ESCUDO <b>→</b></button></div>
+</section>
+<section class="panel step-panel" id="step-1">
+<div class="panel-head"><div><small>ETAPA 02</small><h2>Escudo do clube</h2><p>Combine formatos, símbolos e cores.</p></div><b>02</b></div>
+<div class="crest-layout"><div class="crest-preview"><div id="crest-preview"></div><small>PRÉVIA DO ESCUDO</small></div><div class="crest-options">
+<h3>FORMATO</h3><div class="crest-shapes"><button class="selected" data-crest="classic"><i class="shape shield"></i><small>CLÁSSICO</small></button><button data-crest="round"><i class="shape round"></i><small>REDONDO</small></button><button data-crest="diamond"><i class="shape diamond"></i><small>DIAMANTE</small></button><button data-crest="modern"><i class="shape modern"></i><small>MODERNO</small></button></div>
+<h3>SÍMBOLO CENTRAL</h3><div class="symbols"><button class="selected" data-symbol="ball">⚽<small>BOLA</small></button><button data-symbol="star">★<small>ESTRELA</small></button><button data-symbol="crown">♛<small>COROA</small></button><button data-symbol="lion">♌<small>LEÃO</small></button><button data-symbol="bolt">ϟ<small>RAIO</small></button></div><p class="helper">O escudo escolhido será salvo junto à identidade do clube.</p>
+</div></div><div class="actions"><button class="secondary" data-prev="0">← VOLTAR</button><button class="primary" data-next="2">PERSONALIZAR UNIFORME <b>→</b></button></div>
+</section>
+<section class="panel step-panel" id="step-2">
+<div class="panel-head"><div><small>ETAPA 03</small><h2>Uniforme da temporada</h2><p>Arraste o jogador para girar e confira o uniforme em 3D.</p></div><b>03</b></div>
+<div class="kit-layout"><div class="stage"><div class="stage-label"><i></i> PRÉVIA 3D AO VIVO</div><canvas id="kit-canvas" aria-label="Modelo tridimensional com uniforme configurável"></canvas><div id="avatar-fallback" hidden>Prévia 3D indisponível neste navegador. Os dados do uniforme ainda poderão ser salvos.</div><div class="stage-foot"><small>ARRASTE PARA GIRAR</small><button id="reset-view">⟳ ÂNGULO INICIAL</button></div></div>
+<div class="kit-controls"><div class="kit-title"><small>MODELO DA CAMISA</small><b>UNIFORME PRINCIPAL</b></div>
+<label>PADRÃO<select id="kit-pattern"><option value="vertical">LISTRAS VERTICAIS</option><option value="half">DUAS METADES</option><option value="diagonal">FAIXA DIAGONAL</option><option value="horizontal">LISTRAS HORIZONTAIS</option><option value="solid">LISA</option></select></label>
+<label>GOLA<select id="kit-collar"><option value="v">GOLA V</option><option value="round">GOLA REDONDA</option><option value="polo">GOLA POLO</option></select></label>
+<label>ACABAMENTO<span class="color-box"><input id="kit-trim" type="color" value="#FFFFFF"><output id="kit-trim-text">#FFFFFF</output></span></label>
+<label>CALÇÃO<span class="color-box"><input id="kit-shorts" type="color" value="#17191E"><output id="kit-shorts-text">#17191E</output></span></label>
+<label>MEIÃO<span class="color-box"><input id="kit-socks" type="color" value="#172B4D"><output id="kit-socks-text">#172B4D</output></span></label></div></div>
+<div class="quick-kits"><small>PADRÕES RÁPIDOS</small><button data-kit="vertical" aria-label="Listrado"></button><button data-kit="diagonal" aria-label="Diagonal"></button><button data-kit="half" aria-label="Metades"></button><button data-kit="solid" aria-label="Liso"></button></div>
+<div class="actions"><button class="secondary" data-prev="1">← VOLTAR</button><button class="primary" id="finish-club">CRIAR MEU CLUBE <b>✓</b></button></div>
+</section><footer>RESENHA BMP <i>•</i> SUA IDENTIDADE, SEU JOGO.</footer></main><div id="toast" role="status" aria-live="polite"></div></body></html>
