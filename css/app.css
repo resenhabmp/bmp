@@ -1910,3 +1910,153 @@ body.is-login{background:#F6F5F2;overflow:auto}
     border-radius:22px;
   }
 }
+
+
+/* ============================================================
+   MODO APP: APROVEITAMENTO DE TELA / ESCALAÇÃO COMPACTA
+   Mantém o conteúdo rolável, mas sem barras visíveis.
+   Reduz espaços e superfícies, não a legibilidade dos textos.
+   ============================================================ */
+html,body,#app,.shell,.stage{overscroll-behavior:none}
+.screen{
+  padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));
+  scrollbar-width:none!important;
+  -ms-overflow-style:none;
+}
+.screen::-webkit-scrollbar,
+.screen::-webkit-scrollbar-thumb,
+.screen::-webkit-scrollbar-track{display:none!important;width:0!important;height:0!important}
+.screen .view{
+  min-height:0;
+  gap:8px;
+  padding-bottom:4px;
+}
+.screen .view-escalacao{gap:8px}
+
+/* O cabeçalho da página fica mais baixo sem encolher o título. */
+.scr-head{min-height:38px;gap:9px;margin:0 1px 1px}
+.scr-ico{width:36px;height:36px;border-radius:11px}
+.scr-ico .ico{width:19px;height:19px}
+.scr-title h1{font-size:17px;line-height:1.1}
+.scr-title small{font-size:10px;margin-top:2px}
+
+/* Clube: menos altura nos dados do patrimônio e saldo. */
+.team-card{padding:8px 11px 8px;border-radius:17px}
+.team-card-top{gap:9px;padding:1px 1px 7px}
+.team-shield{width:35px;height:39px}
+.team-id strong{font-size:15.5px;line-height:1.15}
+.team-id small{font-size:10.5px;margin-top:2px}
+.team-edit{width:29px;height:29px}
+.team-edit .ico{width:18px;height:18px}
+.team-card-stats{gap:6px;padding-top:6px}
+.team-card-stats>div{padding:5px 4px 4px;border-radius:10px}
+.team-card-stats small{font-size:9px;line-height:1.2}
+.team-card-stats strong{font-size:15.5px;margin-top:2px;line-height:1.15}
+
+/* Barra de formação e reserva mais baixa. */
+.lineup-bar{
+  height:41px;
+  grid-template-columns:33px minmax(0,1fr) 37px 57px 58px;
+  border-radius:12px
+}
+.lb-icon .ico{width:17px;height:17px}
+.lb-bench .ico{width:20px;height:20px}
+.lb-scheme{font-size:12.5px}
+.lb-scheme .ico{width:14px;height:14px}
+.lb-res small{font-size:7.5px}
+.lb-res strong{font-size:11.5px}
+.lb-save{font-size:10.5px}
+.club-strip{min-height:30px;padding:5px 8px;border-radius:11px}
+.club-strip-label strong{font-size:9.5px}
+.club-strip-label small{font-size:8px}
+.club-chip{font-size:8.5px;padding:3px 6px}
+
+/* Campo ligeiramente menos alto e com posições mais leves. */
+.pitch{
+  aspect-ratio:332 / 390;
+  border-radius:15px;
+  box-shadow:0 6px 14px rgba(16,92,47,.13)
+}
+.slot{width:62px}
+.slot-circle{width:37px;height:37px}
+.slot.is-empty .slot-circle{
+  background:rgba(5,65,31,.16);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:none
+}
+.slot.is-empty .slot-plus .ico{
+  width:17px;height:17px;color:rgba(255,255,255,.92);
+  stroke-width:2;opacity:.9
+}
+.slot-name{
+  max-width:78px;font-size:9px;line-height:1.2;
+  padding:1px 5px;margin-bottom:2px;
+  box-shadow:none;border:1px solid rgba(255,255,255,.14)
+}
+.slot-tagpos{
+  margin-top:2px;padding:1px 5px;
+  font-size:8px;line-height:1.3;border-radius:4px
+}
+.slot.is-empty .slot-tagpos{font-size:8.5px;padding:1px 6px}
+.slot.is-filled .slot-circle{box-shadow:0 2px 5px rgba(0,0,0,.16)}
+.slot-club{width:17px;height:17px}
+.slot-check{width:15px;height:15px}
+.slot-faixa{width:19px;height:19px;font-size:9px}
+
+/* Reservas aparecem mais cedo, com círculos menores e texto normal. */
+.bench-section{padding:8px 9px 8px;border-radius:16px}
+.bench-head{padding:0 4px 6px}
+.bench-head h3{font-size:13px}
+.bench-head small{font-size:10px;padding:2px 7px}
+.bench-row{gap:4px}
+.bslot-name{font-size:8.5px;padding:1px 4px;margin-bottom:2px}
+.bslot-circle{width:37px;height:37px}
+.bslot.is-empty .bslot-circle{background:#F4F2ED;border:1px dashed #D1CCC3;box-shadow:none}
+.bslot.is-empty .slot-plus .ico{width:16px;height:16px;color:#A6A29A;stroke-width:1.9}
+.bslot-pos{font-size:8.5px;margin-top:2px}
+.bench-warn{margin-top:7px;padding:7px 9px;font-size:10px}
+.lineup-hint{padding:7px 9px;border-radius:11px;font-size:10px;line-height:1.35}
+.lineup-hint .ico{width:13px;height:13px}
+
+/* Barras de rolagem invisíveis no app inteiro, inclusive folhas e listas.
+   A rolagem continua funcionando por toque, roda do mouse e trackpad. */
+*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+*::-webkit-scrollbar,
+*::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-track{display:none!important;width:0!important;height:0!important}
+.sheet-body,.market-list,.hscroll,.screen,.stage{overscroll-behavior:contain}
+
+/* Vizinhas do CoverFlow só existem visualmente durante a animação. */
+.stage:not(.transitioning) .screen.side-l,
+.stage:not(.transitioning) .screen.side-r{
+  visibility:hidden!important;opacity:0!important;pointer-events:none!important
+}
+.stage.transitioning .screen.side-l,
+.stage.transitioning .screen.side-r{
+  visibility:visible!important;opacity:1!important
+}
+
+/* Em aparelhos baixos, tira mais espaço morto do painel, sem reduzir fontes. */
+@media(max-height:760px){
+  .screen{top:4px;bottom:5px;padding-top:7px;padding-bottom:8px}
+  .screen .view,.screen .view-escalacao{gap:7px}
+  .scr-head{min-height:35px}
+  .scr-ico{width:33px;height:33px}
+  .team-card{padding:7px 10px 7px}
+  .team-card-top{padding-bottom:6px}
+  .team-card-stats{padding-top:5px}
+  .pitch{aspect-ratio:332 / 370}
+  .bench-section{padding:7px 8px}
+  .bottom-nav{height:62px}
+}
+
+/* Em telas estreitas, preserva espaço lateral e a área clicável das vagas. */
+@media(max-width:399px){
+  .screen{padding-left:9px;padding-right:9px}
+  .lineup-bar{grid-template-columns:31px minmax(0,1fr) 34px 52px 53px}
+  .lb-scheme{font-size:11.5px}
+  .pitch{aspect-ratio:332 / 390}
+  .slot{width:59px}
+  .slot-circle{width:35px;height:35px}
+  .bslot-circle{width:35px;height:35px}
+}

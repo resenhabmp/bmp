@@ -24,6 +24,62 @@
   <div id="toast-root" aria-live="polite"></div>
   <noscript><p style="color:#333;padding:24px;font-family:sans-serif">Ative o JavaScript para usar o Resenha BMP.</p></noscript>
 
+  <!--
+    ============================================================
+    BLOCO EDITÁVEL: FORMAÇÕES
+    LEFT = posição horizontal no campo (0 a 100).
+    TOP  = posição vertical no campo (0 a 100).
+    Cada jogador tem coordenadas próprias. Altere os números
+    para mover cada vaga sem precisar alterar a lógica do app.
+    IDs: ATA1.., MEI1.., LAT1.., ZAG1.., GOL e TEC.
+    ============================================================
+  -->
+  <script>
+    window.FORMACOES = {
+      "3-4-3": {
+        ATA1:{left:20,top:13}, ATA2:{left:50,top:10}, ATA3:{left:80,top:13},
+        MEI1:{left:14,top:37}, MEI2:{left:38,top:33}, MEI3:{left:62,top:33}, MEI4:{left:86,top:37},
+        ZAG1:{left:25,top:61}, ZAG2:{left:50,top:59}, ZAG3:{left:75,top:61},
+        GOL:{left:50,top:84}, TEC:{left:84,top:84}
+      },
+      "3-5-2": {
+        ATA1:{left:32,top:13}, ATA2:{left:68,top:13},
+        MEI1:{left:9,top:38}, MEI2:{left:29,top:34}, MEI3:{left:50,top:32}, MEI4:{left:71,top:34}, MEI5:{left:91,top:38},
+        ZAG1:{left:24,top:61}, ZAG2:{left:50,top:59}, ZAG3:{left:76,top:61},
+        GOL:{left:50,top:84}, TEC:{left:84,top:84}
+      },
+      "4-3-3": {
+        ATA1:{left:19,top:13}, ATA2:{left:50,top:9}, ATA3:{left:81,top:13},
+        MEI1:{left:27,top:37}, MEI2:{left:50,top:33}, MEI3:{left:73,top:37},
+        LAT1:{left:8,top:62}, ZAG1:{left:36,top:60}, ZAG2:{left:64,top:60}, LAT2:{left:92,top:62},
+        GOL:{left:50,top:85}, TEC:{left:84,top:85}
+      },
+      "4-4-2": {
+        ATA1:{left:34,top:13}, ATA2:{left:66,top:13},
+        MEI1:{left:14,top:39}, MEI2:{left:38,top:35}, MEI3:{left:62,top:35}, MEI4:{left:86,top:39},
+        LAT1:{left:8,top:62}, ZAG1:{left:36,top:60}, ZAG2:{left:64,top:60}, LAT2:{left:92,top:62},
+        GOL:{left:50,top:85}, TEC:{left:84,top:85}
+      },
+      "4-5-1": {
+        ATA1:{left:50,top:13},
+        MEI1:{left:9,top:39}, MEI2:{left:30,top:35}, MEI3:{left:50,top:32}, MEI4:{left:70,top:35}, MEI5:{left:91,top:39},
+        LAT1:{left:8,top:62}, ZAG1:{left:36,top:60}, ZAG2:{left:64,top:60}, LAT2:{left:92,top:62},
+        GOL:{left:50,top:85}, TEC:{left:84,top:85}
+      },
+      "5-3-2": {
+        ATA1:{left:32,top:13}, ATA2:{left:68,top:13},
+        MEI1:{left:27,top:38}, MEI2:{left:50,top:33}, MEI3:{left:73,top:38},
+        LAT1:{left:8,top:62}, ZAG1:{left:29,top:60}, ZAG2:{left:50,top:58}, ZAG3:{left:71,top:60}, LAT2:{left:92,top:62},
+        GOL:{left:50,top:85}, TEC:{left:84,top:85}
+      },
+      "5-4-1": {
+        ATA1:{left:50,top:13},
+        MEI1:{left:14,top:39}, MEI2:{left:38,top:35}, MEI3:{left:62,top:35}, MEI4:{left:86,top:39},
+        LAT1:{left:8,top:62}, ZAG1:{left:29,top:60}, ZAG2:{left:50,top:58}, ZAG3:{left:71,top:60}, LAT2:{left:92,top:62},
+        GOL:{left:50,top:85}, TEC:{left:84,top:85}
+      }
+    };
+  </script>
   <script src="./js/rules.js"></script>
   <script src="./js/data.js"></script>
   <script src="./js/store.js"></script>
