@@ -158,7 +158,7 @@ function shirtSvg(back){
   ?'<path d="M169 29Q210 66 251 29L239 68 210 82 181 68Z" fill="'+a+'" stroke="#18202A" stroke-opacity=".45" stroke-width="3"/><path d="M210 67v34" stroke="'+q+'" stroke-width="3"/>'
   :'<path d="M169 29Q210 65 251 29" fill="none" stroke="'+a+'" stroke-width="12"/><path d="M180 35 210 65 240 35" fill="none" stroke="#17191C" stroke-opacity=".5" stroke-width="3"/>';
  const crest=back?"":'<g transform="translate(252 143) scale(.25)">'+crestSvg().replace(/<svg[^>]*>/,"").replace("</svg>","")+"</g>";
- const number=back?'<text x="210" y="260" text-anchor="middle" font-size="76" font-weight="900" fill="'+a+'" opacity=".92" stroke="#101318" stroke-opacity=".12" stroke-width="2">'+(state.short||"10").slice(0,2)+'</text>':"";
+ const number=back?'<text x="210" y="260" text-anchor="middle" font-size="76" font-weight="900" fill="'+a+'" opacity=".92" stroke="#101318" stroke-opacity=".12" stroke-width="2">10</text>':"";
  return '<svg viewBox="0 0 420 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Uniforme '+(back?"costas":"frente")+'"><defs>'+
  '<clipPath id="'+id+'clip"><path d="'+d+'"/></clipPath>'+
  '<linearGradient id="'+id+'shade" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#10151C" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".82" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#10151C" stop-opacity=".32"/></linearGradient>'+
@@ -176,7 +176,7 @@ function shirtSvg(back){
  '<path d="M29 128 60 190 106 160M391 128 360 190 314 160" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3"/>'+
  '<path d="M60 185 106 155M360 185 314 155" stroke="'+a+'" stroke-width="5" opacity=".92"/>'+
  '<path d="M106 438Q210 463 314 438" fill="none" stroke="#10151B" stroke-opacity=".35" stroke-width="3"/>'+
- collar+crest+number+'</svg>';
+ '<path d="M176 31Q210 67 244 31L237 55Q210 78 183 55Z" fill="#F0F2F4" stroke="#10151B" stroke-opacity=".2" stroke-width="2"/>'+collar+crest+number+'</svg>';
 }
 function shortsSvg(){return '<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shortshade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+state.shorts+'"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><path d="M35 20q75 16 150 0l-10 112q-35 15-65-17-29 32-65 17z" fill="url(#shortshade)" stroke="#15171A" stroke-width="3"/><path d="M110 25v94M38 30q70 14 144 0" stroke="'+state.accent+'" stroke-width="4" fill="none"/></svg>'}
 function render(){
