@@ -2220,3 +2220,123 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .nav-ball,.nav-ball img,.nav-icon-wrap{transition:none!important;animation:none!important}
 }
+
+
+/* CABEÇALHO EM CARD: mesmo alinhamento e linguagem do menu inferior. */
+.topbar{
+  position:relative;
+  z-index:30;
+  flex:none;
+  display:flex;
+  align-items:center;
+  width:calc(100% - 20px);
+  max-width:410px;
+  min-height:62px;
+  margin:calc(9px + env(safe-area-inset-top,0px)) auto 5px;
+  padding:7px 12px;
+  color:#fff;
+  background:#252629;
+  border:1px solid rgba(255,255,255,.1);
+  border-bottom:1px solid rgba(255,255,255,.1);
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(22,23,25,.18);
+  overflow:hidden;
+}
+.topbar-row{
+  width:100%;
+  display:grid;
+  grid-template-columns:minmax(96px,1fr) minmax(94px,1.12fr) 32px 32px;
+  align-items:center;
+  gap:5px;
+}
+.topbar-brand{gap:7px}
+.topbar-icon{width:32px;height:32px;border-radius:10px}
+
+/* Bola mais suave: não compete com o nome da aba nem com o ícone. */
+.nav-ball{
+  top:50%;
+  width:34px;
+  height:34px;
+  opacity:.34;
+  filter:saturate(.55) brightness(1.08) drop-shadow(0 1px 2px rgba(0,0,0,.1));
+  transition:transform .36s cubic-bezier(.18,.82,.23,1.08),opacity .2s ease;
+}
+.nav-ball img{opacity:1}
+.nav-item.active .nav-icon-wrap{color:#FFF7EF!important}
+.nav-item.active .nav-label{
+  color:#FFF7EF!important;
+  font-weight:900;
+}
+
+/* Instalação PWA ocupa uma sexta célula somente enquanto não estiver instalada. */
+.bottom-nav.has-install{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bottom-nav.no-install{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav-install{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  height:58px;
+  min-width:0;
+  margin:0 1px;
+  padding:2px 1px;
+  color:#FFB37A;
+  background:transparent;
+  border:0;
+  border-radius:14px;
+  font-size:9px;
+  font-weight:800;
+  -webkit-tap-highlight-color:transparent;
+}
+.nav-install[hidden]{display:none!important}
+.nav-install .ico{width:20px;height:20px;stroke-width:2}
+.nav-install:active{transform:scale(.94)}
+.nav-install span{white-space:nowrap}
+.install-guide{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  padding:8px 6px 12px;
+  text-align:center;
+}
+.install-guide-icon{
+  display:grid;
+  place-items:center;
+  width:54px;height:54px;
+  border-radius:17px;
+  color:#F07832;
+  background:#FFF0E5;
+  border:1px solid #F1C6A8;
+}
+.install-guide-icon svg{width:27px;height:27px}
+.install-guide strong{font-size:15px;color:#292A2E;font-weight:900}
+.install-guide p{margin:0;max-width:300px;color:#55575D;font-size:12px;line-height:1.5}
+.install-guide small{color:#8A8C91;font-size:10px}
+@media(max-width:399px){
+  .topbar{
+    width:calc(100% - 20px);
+    min-height:58px;
+    margin-top:calc(7px + env(safe-area-inset-top,0px));
+    padding:6px 9px;
+    border-radius:18px;
+  }
+  .topbar-row{
+    grid-template-columns:minmax(78px,1fr) minmax(84px,1.05fr) 29px 29px;
+    gap:4px;
+  }
+  .topbar-brand{gap:6px}
+  .topbar-market small{font-size:8px}
+  .topbar-market strong{font-size:13px}
+  .topbar-icon{width:28px;height:28px}
+  .nav-ball{width:32px;height:32px}
+  .nav-install{height:54px;font-size:8px}
+  .nav-install .ico{width:18px;height:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-ball{transition:none!important}
+  .nav-install{transition:none!important}
+}
