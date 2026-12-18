@@ -22,6 +22,9 @@
   var CAROUSEL_ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
   var transitionDirection = 0;
   var transitionTimer = null;
+  var transitionSnapshot = null;
+  var transitionSnapshotDirection = 0;
+  var transitionSnapshotHeight = 0;
 
   function parseRoute() {
     return (location.hash || '').replace(/^#\/?/, '').split('?')[0].trim();
@@ -47,25 +50,25 @@
     RB.ui.closeSheet();
     if (location.hash === '#/' + name) { RB.rerender(); return; }
     var from = currentRoute();
-    transitionDirection = routeDirection(from, name);
+    var dir = routeDirection(from, name);
     if (transitionTimer) window.clearTimeout(transitionTimer);
+    transitionTimer = null;
+
     var oldWindow = document.getElementById('page-window');
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (oldWindow && from !== 'login' && name !== 'login' && oldWindow.animate && !reduceMotion) {
-      var dir = transitionDirection;
-      oldWindow.animate([
-        { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' },
-        { opacity: .08, transform: 'perspective(1350px) translate3d(' + (-dir * 64) + '%,0,-320px) rotateY(' + (dir * 68) + 'deg) scale(.74)', filter: 'brightness(.78)' }
-      ], { duration: 310, easing: 'cubic-bezier(.62,0,.88,.35)', fill: 'forwards' });
-      transitionTimer = window.setTimeout(function () {
-        transitionTimer = null;
-        location.hash = '#/' + name;
-      }, 245);
-      return;
+    transitionSnapshot = null;
+    transitionSnapshotDirection = 0;
+    transitionSnapshotHeight = 0;
+
+    // Guarda a janela ativa para animá-la em paralelo com a próxima.
+    // O clone é temporário, não fica no DOM depois da transição.
+    if (oldWindow && from !== 'login' && name !== 'login' && !reduceMotion) {
+      transitionSnapshot = oldWindow.cloneNode(true);
+      transitionSnapshotDirection = dir;
+      transitionSnapshotHeight = oldWindow.offsetHeight;
     }
     location.hash = '#/' + name;
   };
-
   RB.rerender = function () { render(true); };
 
   function jumpTop() {
@@ -132,18 +135,55 @@
     viewEl.classList.add('view-' + route);
     cleanup = RB.views[route](viewEl, { go: RB.go, rerender: RB.rerender }) || null;
 
-    // CoverFlow: o cartão inteiro entra em perspectiva, vindo do lado oposto ao cartão que saiu.
+    // CoverFlow real: a tela anterior sai enquanto a nova entra pelo lado oposto.
     var pageWindow = document.getElementById('page-window');
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (transitionDirection && pageWindow && pageWindow.animate && !reduceMotion && route !== 'login') {
-      var dir = transitionDirection;
+    if (transitionSnapshot && pageWindow && pageWindow.animate && !reduceMotion) {
+      var dir = transitionSnapshotDirection;
+      var shell = appEl.querySelector('.shell');
+      var ghost = transitionSnapshot;
+      transitionSnapshot = null;
+      ghost.classList.add('coverflow-ghost');
+      ghost.removeAttribute('id');
+      ghost.querySelectorAll('[id]').forEach(function (node) { node.removeAttribute('id'); });
+      ghost.querySelectorAll('button,input,textarea,select,a').forEach(function (control) {
+        control.disabled = true;
+        control.tabIndex = -1;
+      });
+      ghost.inert = true;
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.style.position = 'absolute';
+      ghost.style.left = pageWindow.offsetLeft + 'px';
+      ghost.style.top = pageWindow.offsetTop + 'px';
+      ghost.style.width = pageWindow.offsetWidth + 'px';
+      ghost.style.height = transitionSnapshotHeight + 'px';
+      ghost.style.margin = '0';
+      ghost.style.zIndex = '3';
+      ghost.style.pointerEvents = 'none';
+      ghost.style.flex = 'none';
+      shell.appendChild(ghost);
+      pageWindow.style.zIndex = '2';
+
+      var exitAnimation = ghost.animate([
+        { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' },
+        { opacity: .12, transform: 'perspective(1350px) translate3d(' + (-dir * 60) + '%,0,-300px) rotateY(' + (dir * 64) + 'deg) scale(.78)', filter: 'brightness(.76)' }
+      ], { duration: 520, easing: 'cubic-bezier(.55,.02,.82,.36)', fill: 'forwards' });
+
       pageWindow.animate([
-        { opacity: .08, transform: 'perspective(1350px) translate3d(' + (dir * 64) + '%,0,-320px) rotateY(' + (-dir * 68) + 'deg) scale(.74)', filter: 'brightness(.78)' },
+        { opacity: .28, transform: 'perspective(1350px) translate3d(' + (dir * 60) + '%,0,-300px) rotateY(' + (-dir * 64) + 'deg) scale(.78)', filter: 'brightness(.78)' },
         { opacity: 1, transform: 'perspective(1350px) translate3d(0,0,0) rotateY(0deg) scale(1)', filter: 'brightness(1)' }
-      ], { duration: 610, easing: 'cubic-bezier(.16,.86,.22,1)', fill: 'both' });
+      ], { duration: 560, easing: 'cubic-bezier(.16,.86,.22,1)', fill: 'both' });
+
+      exitAnimation.onfinish = function () {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      };
+      exitAnimation.oncancel = function () {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      };
+    } else {
+      transitionSnapshot = null;
     }
     transitionDirection = 0;
-
     // Deslize no cartão navega em loop. Os controles clicáveis continuam dedicados às suas ações.
     var gestureRoot = pageWindow || viewEl;
     var swipeStart = null;
