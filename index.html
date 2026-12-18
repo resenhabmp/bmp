@@ -102,7 +102,7 @@ const KIT_MODELS=[
 ];
 
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2300)}
-function palette(role){return colors.map(c=>'<button type="button" class="swatch'+(state[role]===c?' selected':'')+((c==="#FFFFFF"||c==="#F2C230")?' light':'')+'" style="background:'+c+'" data-color-role="'+role+'" data-color="'+c+'" aria-label="Cor '+c+'"></button>').join("")}
+function palette(role){const options=[...new Set([...colors,state[role]])];return options.map(c=>'<button type="button" class="swatch'+(state[role]===c?' selected':'')+((c==="#FFFFFF"||c==="#F2C230")?' light':'')+'" style="background:'+c+'" data-color-role="'+role+'" data-color="'+c+'" aria-label="Cor '+c+'"></button>').join("")}
 function symbolSvg(){
  const a=state.accent,b=state.secondary;
  if(state.symbol==="star")return '<path d="m70 22 13 27 30 4-22 21 5 30-26-14-26 14 5-30-22-21 30-4z" fill="'+a+'" stroke="'+b+'" stroke-width="3"/>';
@@ -163,8 +163,8 @@ function shirtSvg(back){
  '<clipPath id="'+id+'clip"><path d="'+d+'"/></clipPath>'+
  '<linearGradient id="'+id+'shade" x1="0" y1="0" x2="1" y2=".35"><stop stop-color="#10151C" stop-opacity=".34"/><stop offset=".18" stop-color="#fff" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".82" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#10151C" stop-opacity=".32"/></linearGradient>'+
  '<linearGradient id="'+id+'fold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>'+
- '<filter id="'+id+'grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>'+
- '</defs><ellipse cx="210" cy="474" rx="132" ry="12" fill="#19212B" opacity=".15" filter="url(#'+id+'grain)"/>'+
+ '<filter id="'+id+'shadow"><feGaussianBlur stdDeviation="5"/></filter><filter id="'+id+'grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>'+
+ '</defs><ellipse cx="210" cy="474" rx="132" ry="12" fill="#19212B" opacity=".15" filter="url(#'+id+'shadow)"/>'+
  '<path d="'+d+'" fill="#11151B" transform="translate(0 6)"/><g clip-path="url(#'+id+'clip)"><rect width="420" height="500" fill="'+p+'"/>'+design+sleeveFill+
  '<path d="M28 128 60 190 106 160 106 451M392 128 360 190 314 160 314 451" fill="none" stroke="'+a+'" stroke-opacity=".42" stroke-width="3"/>'+
  '<path d="M95 86Q110 172 100 438M325 86Q310 172 320 438" fill="none" stroke="#fff" stroke-opacity=".11" stroke-width="13"/>'+
