@@ -502,6 +502,7 @@
         title: (target.kind === 'slot' ? 'Escolher ' : 'Escolher reserva ') + ui.posName(target.pos).toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }),
         sub: 'Mercado · ' + RB.DATA.COMPETITION.nome + ' · Rodada ' + RB.DATA.COMPETITION.rodada,
         tall: true,
+        windowClass: 'market-window',
         html: html,
         onMount: function (root) {
           var wrap = root.querySelector('#market');
