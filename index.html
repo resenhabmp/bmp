@@ -1,532 +1,150 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F15730">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Criar meu clube | Resenha BMP — teste independente</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <style>
-:root{
-  --bg:#F9F9F9;--surface:#fff;--surface2:#F5F6F7;--surface3:#ECEEF1;
-  --line:#ECEEF1;--line2:#DDE1E6;--text:#17191C;--muted:#6F7680;--dim:#9CA3AF;
-  --primary:#F15730;--primary2:#D9431F;--navy:#062D4F;
-  --radius:14px;--font:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif
-}
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:var(--font);color:var(--text);background:#ECEEF2;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
-button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.club-shell{width:min(560px,100%);min-height:100vh;min-height:100dvh;margin:0 auto;background:var(--bg);box-shadow:0 0 40px #1018280a;display:flex;flex-direction:column}
-.club-topbar{position:sticky;top:0;z-index:20;background:#F15730;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 11px}
-.topbar-inner{max-width:532px;margin:auto;display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px}
-.topbar-ball{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#ffffff20;font-size:18px}
-.topbar-title{display:flex;align-items:baseline;gap:5px;font-size:16px;font-weight:900;letter-spacing:.05em}
-.topbar-title small{font-size:12px;font-weight:700}
-.topbar-title strong{font-size:16px}
-.topbar-context{font-size:8px;letter-spacing:.12em;font-weight:800;color:#fffC}
-.club-content{padding:14px 14px 25px;flex:1;display:flex;flex-direction:column;gap:12px}
-.intro{padding:5px 2px 0}
-.intro-kicker{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--primary)}
-.intro h1{margin:3px 0 2px;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.025em}
-.intro p{margin:0;font-size:12px;color:var(--muted)}
-.stepper{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 0 5px}
-.stepper>i{height:1px;width:30px;background:#D7DCE1}
-.step{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 2px;color:#9CA3AF}
-.step span{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#E7E9EC;color:#68717A;font-size:11px;font-weight:800}
-.step b{font-size:8px;letter-spacing:.05em;font-weight:800}
-.step.active{color:var(--primary)}
-.step.active span{background:var(--primary);color:white;box-shadow:0 2px 6px #F1573040}
-.step.done{color:#16834A}
-.step.done span{background:#E8F6ED;color:#16834A}
-.creator-card{display:none;background:#fff;border:1px solid #E4E7EB;border-radius:var(--radius);padding:14px;box-shadow:0 2px 10px rgba(16,24,40,.045);animation:cardIn .18s ease}
-.creator-card.active{display:block}
-@keyframes cardIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.card-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:15px}
-.eyebrow{font-size:8px;font-weight:800;letter-spacing:.12em;color:var(--primary)}
-.card-heading h2{font-size:17px;line-height:1.2;margin:3px 0 3px;font-weight:800;letter-spacing:-.02em}
-.card-heading p{margin:0;font-size:10.5px;color:var(--muted);line-height:1.4}
-.step-number{font-size:28px;line-height:1;color:#EEF0F2;font-weight:900}
-.identity-fields{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:9px}
-.field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.field>span,.section-label{font-size:9px;font-weight:800;color:#58616B;letter-spacing:.06em}
-.field input{height:41px;padding:0 10px;background:#FAFAFB;border:1px solid #DDE1E6;border-radius:9px;outline:none;font-size:13px;font-weight:700;min-width:0}
-.field input:focus{border-color:#F15730;box-shadow:0 0 0 2px #F1573018}
-.section-label{margin:17px 0 10px}
-.palette-field{margin:11px 0 14px}
-.palette-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
-.palette-heading b{font-size:10px;font-weight:700;color:#333A42}
-.palette-heading small{font-size:9px;color:#7A828B}
-.swatch-list{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
-.swatch{height:25px;min-width:0;border:1px solid #00000019;border-radius:7px;position:relative;display:grid;place-items:center;background:var(--swatch);padding:0}
-.swatch.selected{outline:2px solid var(--primary);outline-offset:1px}
-.swatch.selected::after{content:"✓";font-size:11px;font-weight:900;color:var(--check-color,#fff);text-shadow:0 1px 2px #0009}
-.swatch[aria-label="Branco"]{border:1px solid #C9CDD2}
-.club-preview-strip{margin:15px 0 2px;padding:10px;background:#F7F8F9;border:1px solid #EBEEF1;border-radius:11px;display:flex;align-items:center;gap:11px}
-.mini-crest svg{width:35px;height:39px}
-.club-preview-strip div:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
-.club-preview-strip small{font-size:7px;color:#8C939B;letter-spacing:.1em;font-weight:800}
-.club-preview-strip strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.club-preview-strip span{font-size:9px;color:var(--muted)}
-.card-actions{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line)}
-.action-hint{max-width:130px;font-size:8px;line-height:1.4;color:#90979F}
-.btn{height:40px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:10px;font-weight:800;letter-spacing:.025em;white-space:nowrap;border:1px solid transparent}
-.btn.primary{background:var(--primary);color:white}
-.btn.primary:active{background:var(--primary2);transform:scale(.985)}
-.btn.primary span{font-size:17px;line-height:1}
-.btn.secondary{background:white;border-color:#DDE1E6;color:#555D66}
-.crest-layout{display:grid;grid-template-columns:156px minmax(0,1fr);gap:13px;align-items:start}
-.crest-preview-box{min-height:220px;border:1px solid #EBEEF1;border-radius:12px;background:linear-gradient(180deg,#FAFAFB,#F1F3F5);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12px}
-.crest-preview-box svg{width:105px;height:126px;filter:drop-shadow(0 5px 4px #0002)}
-.crest-preview-box small{font-size:7px;letter-spacing:.1em;color:#8D949C;font-weight:800}
-.crest-pickers{min-width:0}
-.crest-pickers .section-label{margin:2px 0 8px}
-.crest-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.crest-option{height:64px;border:1px solid #E3E6E9;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px 2px}
-.crest-option.selected,.symbol-option.selected{border-color:#F15730;background:#FFF5F1;box-shadow:inset 0 0 0 1px #F15730}
-.crest-shape{display:block;width:21px;height:26px;background:linear-gradient(90deg,#D62828 0 34%,#062D4F 34% 68%,#fff 68%);border:1px solid #87909A}
-.crest-shape.shield{clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
-.crest-shape.round{border-radius:50%}
-.crest-shape.diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.crest-shape.modern{clip-path:polygon(8% 0,92% 0,100% 74%,50% 100%,0 74%)}
-.crest-shape.pointed{clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%)}
-.crest-shape.badge-shape{border-radius:6px 6px 11px 11px}
-.crest-option small,.symbol-option small{font-size:6.5px;color:#65707B;font-weight:800}
-.symbol-heading{margin-top:15px!important}
-.symbol-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.symbol-option{height:55px;border:1px solid #E3E6E9;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.symbol-option span{font-size:18px;line-height:1.1;color:#39434C}
-.helper-text{margin:9px 0 0;font-size:8px;line-height:1.4;color:#90979F}
-.uniform-preview{border:1px solid #E7EAED;border-radius:12px;overflow:hidden;background:#F4F6F7}
-.preview-topline{height:34px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-bottom:1px solid #E7EAED}
-.preview-topline span{font-size:8px;letter-spacing:.08em;color:#555E67;font-weight:800}
-.preview-topline i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#1AA260;margin-right:4px}
-.preview-topline b{font-size:7px;color:#9AA1A9;letter-spacing:.06em}
-.avatar-stage{height:320px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 53%,#FFFFFF 0,#F1F3F4 58%,#E8EBEE 100%)}
-.stadium-light{position:absolute;width:130px;height:180px;top:8px;filter:blur(30px);opacity:.32;pointer-events:none}
-.light-one{left:-38px;background:#FFD4BA}.light-two{right:-38px;background:#BBD3E8}
-.uniform-avatar{position:relative;z-index:1;width:min(100%,300px);height:100%;display:grid;place-items:center;filter:drop-shadow(0 9px 7px #26374717)}
-.uniform-avatar svg{width:100%;height:100%;max-height:315px;overflow:visible}
-.avatar-caption{position:absolute;left:0;right:0;bottom:7px;display:flex;justify-content:space-between;gap:5px;padding:0 9px;z-index:2}
-.avatar-caption span,.avatar-caption small{font-size:6.5px;letter-spacing:.08em;color:#969DA4;font-weight:800}
-.uniform-preview-footer{height:31px;padding:0 10px;background:#fff;display:flex;align-items:center;justify-content:space-between}
-.uniform-preview-footer span:first-child{font-size:9px;font-weight:800;color:#3C444C}
-.uniform-preview-footer span:last-child{font-size:7px;letter-spacing:.1em;color:#939BA3;font-weight:800}
-.uniform-controls{padding-top:2px}
-.control-section{padding:13px 0 1px;border-bottom:1px solid #EEF0F2}
-.control-section:last-child{border-bottom:0}
-.control-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
-.control-heading b{font-size:9px;letter-spacing:.055em;color:#46505A}
-.control-heading small{font-size:8px;color:#9AA1A9}
-.pattern-options{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-.pattern-option{min-width:0;height:55px;border:1px solid #E3E6E9;border-radius:8px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px}
-.pattern-option.selected{border-color:#F15730;background:#FFF5F1;box-shadow:inset 0 0 0 1px #F15730}
-.pattern-shirt{width:24px;height:28px;display:block;clip-path:polygon(20% 0,36% 0,42% 10%,58% 10%,64% 0,80% 0,100% 20%,85% 35%,79% 28%,81% 100%,19% 100%,21% 28%,15% 35%,0 20%)}
-.pattern-shirt.vertical{background:repeating-linear-gradient(90deg,#D62828 0 7px,#062D4F 7px 13px)}
-.pattern-shirt.half{background:linear-gradient(90deg,#D62828 0 50%,#062D4F 50%)}
-.pattern-shirt.diagonal{background:linear-gradient(135deg,#D62828 0 43%,#062D4F 44% 100%)}
-.pattern-shirt.horizontal{background:repeating-linear-gradient(180deg,#D62828 0 7px,#062D4F 7px 13px)}
-.pattern-shirt.sash{background:linear-gradient(135deg,#D62828 0 40%,#fff 41% 55%,#062D4F 56% 100%)}
-.pattern-shirt.solid{background:#D62828}
-.pattern-option small{font-size:5.8px;color:#6D7680;font-weight:800;white-space:nowrap}
-.choice-row{display:flex;gap:6px}
-.choice{height:32px;flex:1;border-radius:8px;border:1px solid #E1E5E8;background:#fff;color:#626B74;font-size:8px;font-weight:800}
-.choice.selected{border-color:#F15730;background:#FFF5F1;color:#D9431F}
-.compact-palette{margin:10px 0 12px}
-.compact-palette .swatch{height:23px}
-.kit-bottom-colors{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.kit-bottom-colors>div>small{display:block;font-size:7px;color:#9299A1;margin:0 0 6px;font-weight:800}
-.creator-footer{text-align:center;color:#9AA1A9;font-size:7px;letter-spacing:.14em;font-weight:800;padding:7px 0 0}
-.creator-footer span{color:var(--primary);padding:0 4px}
-.toast{position:fixed;z-index:30;left:50%;bottom:18px;transform:translate(-50%,12px);opacity:0;pointer-events:none;transition:.2s;background:#222B34;color:white;padding:10px 14px;border-radius:9px;box-shadow:0 6px 20px #0003;font-size:11px;font-weight:700;max-width:calc(100% - 32px)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-[hidden]{display:none!important}
-@media(max-width:420px){
- .club-content{padding:12px 10px 20px;gap:10px}
- .topbar-context{font-size:7px}
- .stepper{gap:5px}.stepper>i{width:17px}
- .step{gap:4px}.step span{width:23px;height:23px}.step b{font-size:7px}
- .creator-card{padding:12px}
- .card-heading h2{font-size:16px}
- .crest-layout{grid-template-columns:124px minmax(0,1fr);gap:8px}
- .crest-preview-box{min-height:197px;padding:7px}
- .crest-preview-box svg{width:90px;height:110px}
- .crest-option{height:59px}
- .symbol-option{height:50px}
- .avatar-stage{height:295px}
- .uniform-avatar{width:min(100%,280px)}
- .pattern-options{gap:3px}
- .pattern-option{height:52px}
- .pattern-option small{font-size:5.3px}
- .swatch-list{gap:4px}
- .swatch{height:23px;border-radius:6px}
- .palette-heading b{font-size:9px}
- .palette-heading small{font-size:8px}
- .btn{padding:0 11px;height:38px;font-size:9px}
-}
-@media(max-width:360px){
- .identity-fields{grid-template-columns:minmax(0,1fr) 78px}
- .crest-layout{grid-template-columns:1fr}
- .crest-preview-box{min-height:165px}
- .crest-preview-box svg{width:83px;height:98px}
- .crest-pickers{width:100%}
- .step b{font-size:6.5px}
- .avatar-stage{height:280px}
- .uniform-avatar{width:255px}
-}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#252629"><title>Resenha BMP | Criar clube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEEF2;--card:#fff;--ink:#17191C;--muted:#777D86;--line:#E5E8EB;--orange:#F15730;--dark:#252629;--font:Archivo,Arial,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}body{min-height:100vh;min-height:100dvh;overflow-x:hidden}button,input{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}.app{width:min(560px,100%);min-height:100vh;min-height:100dvh;margin:auto;padding-top:1px}
+.topbar{width:calc(100% - 20px);min-height:72px;margin:9px auto 8px;padding:9px 12px;border-radius:20px;background:var(--dark);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;box-shadow:0 8px 22px #17191c28}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}.ball{width:40px;height:40px;border-radius:50%;background:var(--orange);display:grid;place-items:center;flex:none}.ball svg{width:25px;height:25px}.brand b{font-size:15px;font-weight:900;white-space:nowrap}.brand b span{color:#FF9A70}.top-center{text-align:center;line-height:1.15}.top-center small{display:block;color:#C5C7CB;font-size:9px;font-weight:700;letter-spacing:.06em}.top-center strong{font-size:14px;display:block;margin-top:3px}.head-actions{display:flex;gap:5px}.head-actions button{width:36px;height:36px;border-radius:11px;border:1px solid #424449;background:#303236;color:#FFB184;display:grid;place-items:center}.head-actions svg{width:19px;height:19px}
+main{padding:3px 12px 100px}.heading{display:flex;align-items:center;gap:9px;padding:2px 4px 7px}.heading-icon{width:38px;height:38px;border-radius:12px;background:#252629;color:var(--orange);display:grid;place-items:center}.heading-icon svg{width:21px;height:21px}.heading h1{font-size:18px;line-height:1.1;font-weight:900;margin:0}.heading p{font-size:10.5px;color:var(--muted);margin:3px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:3px 2px 9px}.step{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;color:#8D9299}.step:not(:last-child):after{content:"";height:1px;background:#D9DDE1;position:absolute;left:62%;right:-38%;top:13px}.step-num{z-index:1;width:27px;height:27px;border-radius:50%;background:#E0E3E7;display:grid;place-items:center;font-size:11px;font-weight:900;color:#555B62}.step label{font-size:7.5px;font-weight:900;letter-spacing:.05em}.step.active{color:var(--orange)}.step.active .step-num{background:var(--orange);color:#fff;box-shadow:0 2px 7px #F1573040}.step.done{color:#168957}.step.done .step-num{background:#DEF3E7;color:#168957}.step.done:after{background:#F3A18A}
+.panel{display:none;background:#fff;border:1px solid #E7E9EC;border-radius:19px;padding:13px;box-shadow:0 2px 9px #1018280a}.panel.active{display:block;animation:fade .15s ease}@keyframes fade{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}.head-left{display:flex;gap:9px;align-items:center;min-width:0}.head-icon{width:34px;height:34px;border-radius:11px;background:#252629;color:var(--orange);display:grid;place-items:center;flex:none}.head-icon svg{width:19px;height:19px}.panel-head h2{font-size:14px;font-weight:900;margin:0}.panel-head p{font-size:10px;color:var(--muted);margin:3px 0 0}.panel-no{font-size:22px;color:#ECEEF1;font-weight:900}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:9px}.field{display:flex;flex-direction:column;gap:6px}.field label,.label{font-size:9px;font-weight:900;letter-spacing:.04em;color:#4D535B}.input{height:41px;width:100%;border:1px solid #DCE0E4;border-radius:11px;background:#F9FAFB;padding:0 11px;font-size:12.5px;font-weight:700;color:#25282C;outline:none}.input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #F1573018}.block{margin-top:12px}.colors{display:flex;gap:9px;flex-wrap:wrap;padding:4px 2px}.swatch{width:28px;height:28px;border:2px solid #D6DADF;border-radius:50%;padding:0;position:relative}.swatch.selected{outline:2px solid var(--orange);outline-offset:2px;border-color:#fff}.swatch.selected:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:900;text-shadow:0 1px 2px #0008}.swatch.light.selected:after{color:#252629;text-shadow:none}
+.preview-identity{display:flex;align-items:center;gap:10px;padding:9px 10px;background:#F7F7F6;border:1px solid #E9EBED;border-radius:13px;margin-top:13px}.crest-mini{width:40px;height:45px;flex:none}.crest-mini svg{width:100%;height:100%}.preview-identity strong{font-size:12px;font-weight:900;display:block}.preview-identity small{font-size:9px;color:var(--muted);display:block;margin-top:2px}
+.crest-grid{display:grid;grid-template-columns:136px minmax(0,1fr);gap:10px}.crest-big{min-height:230px;background:#F7F7F6;border:1px solid #E8EAEC;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px}.crest-big svg{width:100%;max-width:125px}.crest-big small{font-size:8px;color:#8C929A;font-weight:900;letter-spacing:.08em;margin-top:4px}.choice-block+.choice-block{margin-top:12px}.choice-title{font-size:9px;font-weight:900;color:#4F555D;margin-bottom:6px}.crest-choices,.symbols{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.crest-choice,.symbol-choice,.pattern-choice,.collar-choice{border:1px solid #DFE3E6;border-radius:9px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#555B63;min-width:0}.crest-choice{height:46px;gap:2px}.crest-choice svg{width:22px;height:24px}.crest-choice small,.symbol-choice small,.pattern-choice small{font-size:6.5px;font-weight:900}.symbol-choice{height:43px;gap:2px}.symbol-choice svg{width:22px;height:22px}.selected-choice{border:1.5px solid var(--orange);background:#FFF8F5;color:#D9431F;box-shadow:0 0 0 1px #F1573018}
+.kit-stage{display:grid;grid-template-columns:1fr 1fr;gap:5px;align-items:center;min-height:220px;padding:9px 5px 8px;border-radius:15px;border:1px solid #E7E9EC;background:linear-gradient(145deg,#FAFAF9,#EFF1F3);overflow:hidden}.kit-side{position:relative;display:flex;justify-content:center;align-items:center;min-height:190px}.kit-side svg{width:100%;max-height:210px}.kit-side.back svg{max-width:185px;max-height:185px}.kit-side.front svg{max-width:220px}.kit-side span{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:7px;color:#969BA2;font-weight:900;letter-spacing:.1em}.kit-meta{display:flex;justify-content:space-between;padding:7px 3px 0;font-size:8px;font-weight:900;color:#727780;letter-spacing:.05em}
+.patterns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.pattern-choice{height:53px;gap:4px;padding:3px 1px}.pattern-chip{width:22px;height:25px;border:1px solid #C8CDD2;border-radius:4px;background-color:var(--p);background-image:var(--design)}.pattern-choice small{font-size:6px;white-space:nowrap}.cols{display:grid;grid-template-columns:1fr 1fr;gap:9px}.collars{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.collar-choice{height:34px;font-size:8px;font-weight:900}.kit-colors{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.kit-colors .swatch{width:22px;height:22px}
+.summary{display:grid;grid-template-columns:105px 1fr;gap:10px;align-items:center;padding:10px;background:#F7F7F6;border:1px solid #E7E9EC;border-radius:14px}.summary-crest{display:grid;place-items:center;min-height:112px}.summary-crest svg{width:95px}.summary-text strong{font-size:15px;font-weight:900;display:block}.summary-text small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.summary-swatches{display:flex;gap:6px;margin-top:9px}.summary-swatches i{width:18px;height:18px;border-radius:50%;border:1px solid #0002}.summary-kits{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px;padding:8px;background:linear-gradient(145deg,#FAFAF9,#EFF1F3);border:1px solid #E7E9EC;border-radius:14px}.summary-kits svg{width:100%;height:155px}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:14px}.btn{height:41px;padding:0 14px;border-radius:11px;font-size:10px;font-weight:900;letter-spacing:.025em;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.btn.primary{background:var(--orange);color:white;box-shadow:0 3px 7px #F1573028}.btn.secondary{background:#F4F5F6;border-color:#E6E8EA;color:#444A51}.btn svg{width:14px;height:14px}.helper{font-size:8px;color:#8A9098;line-height:1.3;margin-right:auto}
+.bottom-nav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:10px;width:min(510px,calc(100% - 30px));height:61px;border-radius:22px;background:#252629;border:1px solid #3B3D41;box-shadow:0 8px 22px #17191c35;display:grid;grid-template-columns:repeat(6,1fr);align-items:center;padding:3px 6px calc(3px + env(safe-area-inset-bottom,0px))}.nav-item{width:41px;height:41px;border-radius:50%;margin:auto;display:grid;place-items:center;color:#A6A9AE}.nav-item svg{width:23px;height:23px}.nav-item.active{width:47px;height:47px;background:var(--orange);color:#252629}
+.toast{display:none;position:fixed;z-index:40;bottom:84px;left:50%;transform:translateX(-50%);max-width:calc(100% - 30px);padding:10px 13px;border-radius:11px;background:#252629;color:#fff;font-size:10px;font-weight:700;box-shadow:0 5px 18px #0003}.toast.show{display:block}
+@media(min-width:600px){.app{box-shadow:0 0 36px #17191c10}.topbar{width:calc(100% - 28px)}main{padding-left:16px;padding-right:16px}}
+@media(max-width:390px){.topbar{min-height:66px;padding:8px 9px;gap:5px}.ball{width:35px;height:35px}.brand{gap:6px}.brand b{font-size:13px}.top-center small{font-size:7px}.top-center strong{font-size:12px}.head-actions button{width:31px;height:33px}main{padding-left:9px;padding-right:9px}.panel{padding:11px 10px}.crest-grid{grid-template-columns:112px minmax(0,1fr);gap:7px}.crest-big{min-height:215px}.kit-stage{min-height:200px;padding:6px 3px}.kit-side{min-height:172px}.patterns{gap:2px}.pattern-choice{height:50px}.pattern-choice small{font-size:5.5px}.swatch{width:26px;height:26px}}
+@media(max-width:340px){.top-center{display:none}.topbar{grid-template-columns:1fr auto}.crest-grid{grid-template-columns:100px minmax(0,1fr)}.crest-choice{height:41px}.symbol-choice{height:39px}}
+</style></head>
+<body><div class="app">
+<header class="topbar"><div class="brand"><span class="ball"><svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12" stroke="#252629" stroke-width="2.2"/><path d="m16 9 4 3-1.5 5h-5L12 12zM7 13l5-1m13 1-5-1M9 23l3-6m11 6-3-6M16 28v-7" stroke="#252629" stroke-width="2"/></svg></span><b>RESENHA <span>BMP</span></b></div><div class="top-center"><small>PERSONALIZE SEU CLUBE</small><strong>Pré-temporada</strong></div><div class="head-actions"><button type="button" aria-label="Ajuda" data-msg="Ajuda não disponível nesta etapa de teste."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.5A2.5 2.5 0 0 1 4 14z"/></svg></button><button type="button" aria-label="Configurações" data-msg="Configurações não fazem parte deste teste independente."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg></button></div></header>
+<main>
+<div class="heading"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m8 4 4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg></span><div><h1>Criar meu clube</h1><p>Monte a identidade do seu time.</p></div></div>
+<nav class="steps"><div class="step active" data-step="0"><span class="step-num">1</span><label>IDENTIDADE</label></div><div class="step" data-step="1"><span class="step-num">2</span><label>ESCUDO</label></div><div class="step" data-step="2"><span class="step-num">3</span><label>UNIFORME</label></div><div class="step" data-step="3"><span class="step-num">4</span><label>RESUMO</label></div></nav>
+<section class="panel active" id="panel-0"><div class="panel-head"><div class="head-left"><span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m8 4 4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg></span><div><h2>Identidade do clube</h2><p>Defina o nome e as cores do seu time.</p></div></div><span class="panel-no">01</span></div>
+<div class="form"><div class="field"><label for="club-name">NOME DO CLUBE</label><input class="input" id="club-name" maxlength="24" value="Resenha BMP FC"></div><div class="field"><label for="club-short">SIGLA</label><input class="input" id="club-short" maxlength="4" value="BMP"></div></div>
+<div class="block"><div class="label">COR PRINCIPAL</div><div class="colors" data-palette="primary"></div></div><div class="block"><div class="label">COR SECUNDÁRIA</div><div class="colors" data-palette="secondary"></div></div><div class="block"><div class="label">COR DOS DETALHES</div><div class="colors" data-palette="accent"></div></div>
+<div class="preview-identity"><div class="crest-mini" id="identity-crest"></div><div><strong id="identity-name">Resenha BMP FC</strong><small id="identity-short">BMP · IDENTIDADE DO CLUBE</small></div></div>
+<div class="actions"><span class="helper">As escolhas podem ser ajustadas nas próximas etapas.</span><button class="btn primary" data-next="1">AVANÇAR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7"/></svg></button></div></section>
 
-</style>
-  <script>
+<section class="panel" id="panel-1"><div class="panel-head"><div class="head-left"><span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3 20 6v6c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6z"/></svg></span><div><h2>Escudo do clube</h2><p>Escolha o formato e o símbolo central.</p></div></div><span class="panel-no">02</span></div>
+<div class="crest-grid"><div class="crest-big"><div id="crest-preview"></div><small>ESCUDO DO SEU CLUBE</small></div><div>
+<div class="choice-block"><div class="choice-title">FORMATO DO ESCUDO</div><div class="crest-choices">
+<button class="crest-choice selected-choice" data-crest="shield"><svg viewBox="0 0 40 46"><path d="M4 5 20 1 36 5v18Q34 35 20 44 6 35 4 23Z" fill="#E8EAED" stroke="#6F7780" stroke-width="2"/></svg><small>CLÁSSICO</small></button><button class="crest-choice" data-crest="round"><svg viewBox="0 0 40 46"><circle cx="20" cy="23" r="17" fill="#E8EAED" stroke="#6F7780" stroke-width="2"/></svg><small>REDONDO</small></button><button class="crest-choice" data-crest="diamond"><svg viewBox="0 0 40 46"><path d="M20 2 37 23 20 44 3 23Z" fill="#E8EAED" stroke="#6F7780" stroke-width="2"/></svg><small>DIAMANTE</small></button><button class="crest-choice" data-crest="modern"><svg viewBox="0 0 40 46"><path d="M4 5h32l-2 22Q29 38 20 44 8 37 6 27Z" fill="#E8EAED" stroke="#6F7780" stroke-width="2"/></svg><small>MODERNO</small></button><button class="crest-choice" data-crest="pointed"><svg viewBox="0 0 40 46"><path d="M5 4h30v20Q33 37 20 44 7 37 5 24Z" fill="#E8EAED" stroke="#6F7780" stroke-width="2"/></svg><small>PONTUDO</small></button><button class="crest-choice" data-crest="seal"><svg viewBox="0 0 40 46"><circle cx="20" cy="23" r="16" fill="#E8EAED" stroke="#6F7780" stroke-width="2"/><circle cx="20" cy="23" r="11" fill="none" stroke="#6F7780" stroke-width="1.4"/></svg><small>SELO</small></button>
+</div></div>
+<div class="choice-block"><div class="choice-title">SÍMBOLO CENTRAL</div><div class="symbols">
+<button class="symbol-choice selected-choice" data-symbol="ball"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10zM8 10l-4 2m12-2 4 2M9 15l-2 4m8-4 2 4"/></svg><small>BOLA</small></button><button class="symbol-choice" data-symbol="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.3 2.9 6 6.6 1-4.8 4.7 1.1 6.6-5.8-3.1-5.8 3.1 1.1-6.6-4.8-4.7 6.6-1z"/></svg><small>ESTRELA</small></button><button class="symbol-choice" data-symbol="crown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 7 5 4 4-7 4 7 5-4-2 13H5Z"/></svg><small>COROA</small></button><button class="symbol-choice" data-symbol="lion"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 18 6 21 12 18 19 12 21 6 19 3 12 6 6Z"/><path d="M8 10h2m4 0h2m-6 5q2 2 4 0m-2-4v2"/></svg><small>LEÃO</small></button><button class="symbol-choice" data-symbol="eagle"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4 8 8 2 6l4 6-3 5 7-2 2 5 2-5 7 2-3-5 4-6-6 2z"/></svg><small>ÁGUIA</small></button><button class="symbol-choice" data-symbol="bolt"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 1 4 14h7l-1 9 10-14h-7z"/></svg><small>RAIO</small></button>
+</div></div></div></div>
+<div class="actions"><button class="btn secondary" data-prev="0">VOLTAR</button><span class="helper">O escudo acompanha as cores escolhidas.</span><button class="btn primary" data-next="2">AVANÇAR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7"/></svg></button></div></section>
+
+<section class="panel" id="panel-2"><div class="panel-head"><div class="head-left"><span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m8 4 4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg></span><div><h2>Uniforme principal</h2><p>Prévia da camisa, sem personagem ou manequim.</p></div></div><span class="panel-no">03</span></div>
+<div class="kit-stage"><div class="kit-side front"><div id="shirt-front"></div><span>FRENTE</span></div><div class="kit-side back"><div id="shirt-back"></div><span>COSTAS</span></div></div><div class="kit-meta"><span id="kit-name">RESENHA BMP FC</span><span>UNIFORME PRINCIPAL</span></div>
+<div class="block"><div class="choice-title">PADRÃO DA CAMISA</div><div class="patterns">
+<button class="pattern-choice selected-choice" data-pattern="stripes"><i class="pattern-chip" style="--p:#F15730;--design:repeating-linear-gradient(90deg,#F15730 0 6px,#202226 6px 12px)"></i><small>LISTRAS</small></button><button class="pattern-choice" data-pattern="half"><i class="pattern-chip" style="--p:#F15730;--design:linear-gradient(90deg,#F15730 0 50%,#202226 50%)"></i><small>METADES</small></button><button class="pattern-choice" data-pattern="diagonal"><i class="pattern-chip" style="--p:#F15730;--design:repeating-linear-gradient(135deg,#F15730 0 6px,#202226 6px 12px)"></i><small>DIAGONAL</small></button><button class="pattern-choice" data-pattern="horizontal"><i class="pattern-chip" style="--p:#F15730;--design:repeating-linear-gradient(0deg,#F15730 0 6px,#202226 6px 12px)"></i><small>FAIXAS</small></button><button class="pattern-choice" data-pattern="sash"><i class="pattern-chip" style="--p:#F15730;--design:linear-gradient(135deg,transparent 35%,#202226 36% 57%,transparent 58%)"></i><small>FAIXA</small></button><button class="pattern-choice" data-pattern="solid"><i class="pattern-chip" style="--p:#F15730;--design:none"></i><small>LISA</small></button>
+</div></div>
+<div class="cols block"><div><div class="choice-title">MODELO DE GOLA</div><div class="collars"><button class="collar-choice selected-choice" data-collar="v">GOLA V</button><button class="collar-choice" data-collar="round">REDONDA</button><button class="collar-choice" data-collar="polo">POLO</button></div></div><div><div class="choice-title">CORES DO UNIFORME</div><div class="kit-colors"><div><div class="label">CAMISA</div><div class="colors" data-palette="primary"></div></div><div><div class="label">DETALHE</div><div class="colors" data-palette="accent"></div></div><div><div class="label">CALÇÃO</div><div class="colors" data-palette="shorts"></div></div></div></div></div>
+<div class="actions"><button class="btn secondary" data-prev="1">VOLTAR</button><span class="helper">Prévia vetorial com frente e costas.</span><button class="btn primary" data-next="3">AVANÇAR <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 5 7 7-7 7"/></svg></button></div></section>
+
+<section class="panel" id="panel-3"><div class="panel-head"><div class="head-left"><span class="head-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="m5 12 4 4L19 6"/></svg></span><div><h2>Resumo do clube</h2><p>Confira a identidade antes de salvar.</p></div></div><span class="panel-no">04</span></div>
+<div class="summary"><div class="summary-crest" id="summary-crest"></div><div class="summary-text"><strong id="summary-name">Resenha BMP FC</strong><small id="summary-short">BMP</small><div class="summary-swatches" id="summary-swatches"></div></div></div><div class="summary-kits"><div id="summary-shirt"></div><div id="summary-shorts"></div></div>
+<div class="actions"><button class="btn secondary" data-prev="2">VOLTAR</button><span class="helper">Salvamento local somente para este teste.</span><button class="btn primary" id="finish">CRIAR MEU CLUBE ✓</button></div></section>
+</main>
+<nav class="bottom-nav" aria-label="Menu de demonstração">
+<button class="nav-item" aria-label="Início" data-msg="O jogo original continua preservado, sem alterações."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg></button>
+<button class="nav-item" aria-label="Futebol" data-msg="Navegação original desativada neste teste."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10zM8 10l-4 2m12-2 4 2M9 15l-2 4m8-4 2 4"/></svg></button>
+<button class="nav-item active" aria-label="Criar clube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 4 4 2 4-2 4 3-2 4v9H6v-9L4 7z"/></svg></button>
+<button class="nav-item" aria-label="Escalação" data-msg="A escalação será conectada depois da aprovação deste visual."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 12h18M8 8h.01M16 16h.01"/></svg></button>
+<button class="nav-item" aria-label="Ligas" data-msg="As ligas não fazem parte deste teste."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v5m-5 3h10M8 4H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4"/></svg></button>
+<button class="nav-item" aria-label="Instalar" data-msg="Instalação será tratada após a aprovação do teste."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg></button>
+</nav><div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
 (function(){
-'use strict';
-var CLUB_KEY='resenha-bmp:club-test:v1';
-var $=function(s){return document.querySelector(s);};
-var state={name:'RESENHA FC',shortName:'RFC',primary:'#D62828',secondary:'#062D4F',detail:'#FFFFFF',crestStyle:'classic',crestSymbol:'ball',pattern:'vertical',collar:'v',trim:'#FFFFFF',shorts:'#062D4F',socks:'#FFFFFF',coachName:'Técnico'};
-var COLORS=[
- {name:'Vermelho',hex:'#D62828'},{name:'Vinho',hex:'#7C2438'},{name:'Laranja',hex:'#F07832'},
- {name:'Amarelo',hex:'#F2C230'},{name:'Dourado',hex:'#C5A044'},{name:'Verde',hex:'#11804A'},
- {name:'Verde-escuro',hex:'#075D3B'},{name:'Turquesa',hex:'#0E8F90'},{name:'Azul',hex:'#1766B1'},
- {name:'Azul-marinho',hex:'#062D4F'},{name:'Roxo',hex:'#673AB7'},{name:'Preto',hex:'#1B1D22'},
- {name:'Cinza',hex:'#7A858F'},{name:'Prata',hex:'#B9C0C7'},{name:'Branco',hex:'#FFFFFF'}
-];
-var toastTimer=null;
-function toast(message){var el=$('#toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2300);}
-function colorName(hex){var c=COLORS.find(function(x){return x.hex===hex;});return c?c.name:'Personalizada';}
-function esc(value){return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function renderPalettes(){
- document.querySelectorAll('[data-palette]').forEach(function(container){
-  var role=container.getAttribute('data-palette');
-  var html=COLORS.map(function(c){
-   var selected=state[role]===c.hex;
-   var check=(c.hex==='#FFFFFF'||c.hex==='#F2C230'||c.hex==='#B9C0C7')?'#333':'#fff';
-   return '<button type="button" class="swatch'+(selected?' selected':'')+'" data-role="'+role+'" data-color="'+c.hex+'" style="--swatch:'+c.hex+';--check-color:'+check+'" aria-label="'+c.name+'" title="'+c.name+'"></button>';
-  }).join('');
-  container.innerHTML=html;
- });
- var ids={primary:'primary-name',secondary:'secondary-name',detail:'detail-name',trim:'trim-name',shorts:'',socks:''};
- Object.keys(ids).forEach(function(role){if(ids[role]){var e=$('#'+ids[role]);if(e)e.textContent=colorName(state[role]);}});
- if($('#primary-kit-name'))$('#primary-kit-name').textContent=colorName(state.primary);
- if($('#secondary-kit-name'))$('#secondary-kit-name').textContent=colorName(state.secondary);
-}
-function crestFrame(){
- var a=state.primary,b=state.secondary,w=state.detail;
- if(state.crestStyle==='round')return '<circle cx="70" cy="72" r="58" fill="'+a+'" stroke="'+w+'" stroke-width="6"/><circle cx="70" cy="72" r="48" fill="none" stroke="'+b+'" stroke-width="5"/>';
- if(state.crestStyle==='diamond')return '<path d="M70 5 132 72 70 139 8 72Z" fill="'+a+'" stroke="'+w+'" stroke-width="6"/><path d="M70 16 120 72 70 128 20 72Z" fill="none" stroke="'+b+'" stroke-width="4"/>';
- if(state.crestStyle==='modern')return '<path d="M14 12h112l-6 72c-4 29-23 47-50 61-27-14-46-32-50-61Z" fill="'+a+'" stroke="'+w+'" stroke-width="6"/><path d="M25 23h90l-5 59c-3 23-18 37-40 49-22-12-37-26-40-49Z" fill="none" stroke="'+b+'" stroke-width="4"/>';
- if(state.crestStyle==='pointed')return '<path d="M9 12h122v58c0 33-23 57-61 70C32 127 9 103 9 70Z" fill="'+a+'" stroke="'+w+'" stroke-width="6"/><path d="M20 22h100v48c0 27-18 46-50 59-32-13-50-32-50-59Z" fill="none" stroke="'+b+'" stroke-width="4"/>';
- if(state.crestStyle==='badge')return '<path d="M15 12h110v77q0 33-55 53Q15 122 15 89Z" fill="'+a+'" stroke="'+w+'" stroke-width="6"/><path d="M25 22h90v65q0 25-45 43Q25 112 25 87Z" fill="none" stroke="'+b+'" stroke-width="4"/>';
- return '<path d="M12 12h116v57q0 44-58 65Q12 113 12 69Z" fill="'+a+'" stroke="'+w+'" stroke-width="6"/><path d="M23 23h94v46q0 35-47 53Q23 104 23 69Z" fill="none" stroke="'+b+'" stroke-width="4"/>';
-}
-function crestSymbolSvg(){
- var w=state.detail,b=state.secondary;
- if(state.crestSymbol==='star')return '<path d="m70 34 12 25 28 4-20 19 5 28-25-13-25 13 5-28-20-19 28-4Z" fill="'+w+'" stroke="'+b+'" stroke-width="2"/>';
- if(state.crestSymbol==='crown')return '<path d="m34 53 23 16 13-34 13 34 23-16-9 49H43Z" fill="'+w+'" stroke="'+b+'" stroke-width="3" stroke-linejoin="round"/>';
- if(state.crestSymbol==='lion')return '<circle cx="70" cy="69" r="27" fill="'+w+'" stroke="'+b+'" stroke-width="3"/><path d="M55 62h7m16 0h7M59 80q11 9 22 0m-11-20v14" fill="none" stroke="'+b+'" stroke-width="3" stroke-linecap="round"/>';
- if(state.crestSymbol==='bolt')return '<path d="m82 34-37 48h25l-8 34 41-56H77Z" fill="'+w+'" stroke="'+b+'" stroke-width="2"/>';
- if(state.crestSymbol==='eagle')return '<path d="M70 40 56 57 26 49 44 72 27 89 57 83 70 105 83 83 113 89 96 72 114 49 84 57Z" fill="'+w+'" stroke="'+b+'" stroke-width="2" stroke-linejoin="round"/><circle cx="70" cy="68" r="6" fill="'+b+'"/>';
- return '<circle cx="70" cy="68" r="22" fill="'+w+'" stroke="'+b+'" stroke-width="3"/><path d="m70 49 12 8-5 15H63l-5-15Zm-12 8-12 7 5 16m31-23 12 7-5 16M63 72l-5 14m24-14 5 14" fill="none" stroke="'+b+'" stroke-width="3" stroke-linejoin="round"/>';
+"use strict";
+const KEY="resenha-bmp:club-test:v2", $=s=>document.querySelector(s);
+const state={name:"Resenha BMP FC",short:"BMP",primary:"#F15730",secondary:"#202226",accent:"#FFFFFF",shorts:"#202226",crest:"shield",symbol:"ball",pattern:"stripes",collar:"v"};
+const colors=["#F15730","#202226","#FFFFFF","#1766B1","#D62828","#11804A","#062D4F","#F2C230"];
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2300)}
+function palette(role){return colors.map(c=>'<button type="button" class="swatch'+(state[role]===c?' selected':'')+((c==="#FFFFFF"||c==="#F2C230")?' light':'')+'" style="background:'+c+'" data-color-role="'+role+'" data-color="'+c+'" aria-label="Cor '+c+'"></button>').join("")}
+function symbolSvg(){
+ const a=state.accent,b=state.secondary;
+ if(state.symbol==="star")return '<path d="m70 22 13 27 30 4-22 21 5 30-26-14-26 14 5-30-22-21 30-4z" fill="'+a+'" stroke="'+b+'" stroke-width="3"/>';
+ if(state.symbol==="crown")return '<path d="m35 54 24 16 11-34 11 34 24-16-8 48H43z" fill="'+a+'" stroke="'+b+'" stroke-width="4"/>';
+ if(state.symbol==="lion")return '<circle cx="70" cy="67" r="30" fill="'+a+'" stroke="'+b+'" stroke-width="4"/><path d="M54 59h8m16 0h8M58 80q12 10 24 0m-12-20v14" stroke="'+b+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ if(state.symbol==="eagle")return '<path d="M70 35 55 54 25 46 44 70 27 91 57 83 70 108 83 83 113 91 96 70 115 46 85 54z" fill="'+a+'" stroke="'+b+'" stroke-width="3"/>';
+ if(state.symbol==="bolt")return '<path d="m82 28-43 53h29l-8 45 47-62H78z" fill="'+a+'" stroke="'+b+'" stroke-width="3"/>';
+ return '<circle cx="70" cy="69" r="25" fill="'+a+'" stroke="'+b+'" stroke-width="3"/><path d="m70 48 13 8-5 16H62l-5-16zM57 56 43 64l6 19m34-27 14 8-6 19M62 72l-5 16m26-16 5 16" fill="none" stroke="'+b+'" stroke-width="3"/>';
 }
 function crestSvg(){
- var short=esc((state.shortName||'FC').slice(0,3).toUpperCase());
- return '<svg viewBox="0 0 140 160" role="img" aria-label="Escudo '+short+'"><defs><linearGradient id="crestGlow" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".1"/></linearGradient></defs>'+crestFrame()+crestSymbolSvg()+'<path d="M29 113h82v17H29Z" fill="'+state.secondary+'" opacity=".95"/><text x="70" y="126" text-anchor="middle" font-size="12" font-weight="900" fill="'+state.detail+'">'+short+'</text><path d="M15 14h110v12H15Z" fill="url(#crestGlow)" opacity=".55"/></svg>';
+ const a=state.primary,b=state.secondary,w=state.accent;let shape;
+ if(state.crest==="round")shape='<circle cx="70" cy="70" r="61" fill="'+a+'" stroke="'+w+'" stroke-width="7"/><circle cx="70" cy="70" r="52" fill="none" stroke="'+b+'" stroke-width="5"/>';
+ else if(state.crest==="diamond")shape='<path d="M70 4 136 70 70 136 4 70Z" fill="'+a+'" stroke="'+w+'" stroke-width="7"/><path d="M70 15 125 70 70 125 15 70Z" fill="none" stroke="'+b+'" stroke-width="5"/>';
+ else if(state.crest==="modern")shape='<path d="M10 9h120l-7 75q-5 35-53 58Q22 119 17 84Z" fill="'+a+'" stroke="'+w+'" stroke-width="7"/><path d="M21 20h98l-6 61q-4 27-43 48-39-21-43-48Z" fill="none" stroke="'+b+'" stroke-width="5"/>';
+ else if(state.crest==="pointed")shape='<path d="M8 9h124v62q0 43-62 62Q8 114 8 71Z" fill="'+a+'" stroke="'+w+'" stroke-width="7"/><path d="M19 20h102v49q0 33-51 52-51-19-51-52Z" fill="none" stroke="'+b+'" stroke-width="5"/>';
+ else if(state.crest==="seal")shape='<circle cx="70" cy="70" r="60" fill="'+a+'" stroke="'+w+'" stroke-width="7"/><circle cx="70" cy="70" r="48" fill="none" stroke="'+b+'" stroke-width="6"/>';
+ else shape='<path d="M9 10h122v60q0 44-61 62Q9 114 9 70Z" fill="'+a+'" stroke="'+w+'" stroke-width="7"/><path d="M20 21h100v47q0 34-50 53Q20 102 20 68Z" fill="none" stroke="'+b+'" stroke-width="5"/>';
+ return '<svg viewBox="0 0 140 148" xmlns="http://www.w3.org/2000/svg">'+shape+symbolSvg()+'<path d="M28 111h84v20H28z" fill="'+b+'"/><text x="70" y="125" text-anchor="middle" fill="'+w+'" font-size="12" font-weight="900">'+state.short.slice(0,4)+'</text></svg>';
 }
-function renderCrest(){
- var preview=$('#crest-preview'),mini=$('#mini-crest');
- if(preview)preview.innerHTML=crestSvg();
- if(mini)mini.innerHTML=crestSvg();
- document.querySelectorAll('[data-crest]').forEach(function(b){b.classList.toggle('selected',b.dataset.crest===state.crestStyle);});
- document.querySelectorAll('[data-symbol]').forEach(function(b){b.classList.toggle('selected',b.dataset.symbol===state.crestSymbol);});
+function shirtSvg(back){
+ const id=back?"shirtback":"shirtfront",d="M77 34 104 24h52l27 10 40 26 22 50-30 15-20-28v125H65V97l-20 28-30-15 22-50z",p=state.primary,q=state.secondary;
+ let pattern;
+ if(state.pattern==="half")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M130 0h130v260H130z" fill="'+q+'"/>';
+ else if(state.pattern==="diagonal")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M180-20h70L80 280H10z" fill="'+q+'"/>';
+ else if(state.pattern==="horizontal")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M0 63h260v43H0zm0 86h260v43H0z" fill="'+q+'"/>';
+ else if(state.pattern==="sash")pattern='<rect width="260" height="260" fill="'+p+'"/><path d="m-15 35 45-45 245 245-45 45z" fill="'+q+'"/>';
+ else if(state.pattern==="solid")pattern='<rect width="260" height="260" fill="'+p+'"/>';
+ else pattern='<rect width="260" height="260" fill="'+p+'"/><path d="M34 0h31v260H34zm80 0h31v260h-31zm80 0h31v260h-31z" fill="'+q+'"/>';
+ let collar=state.collar==="round"?'<path d="M105 25q25 28 50 0" fill="none" stroke="'+state.accent+'" stroke-width="10" stroke-linecap="round"/>':state.collar==="polo"?'<path d="m105 24 25 11 25-11-12 37h-26z" fill="'+state.accent+'" stroke="#17191C" stroke-opacity=".3" stroke-width="2"/>':'<path d="m106 27 24 29 25-29" fill="none" stroke="'+state.accent+'" stroke-width="10" stroke-linecap="round"/>';
+ let mark=back?'<text x="130" y="112" text-anchor="middle" fill="'+state.accent+'" font-size="15" font-weight="900" letter-spacing="1">'+state.short+'</text>':'<g transform="translate(159 89) scale(.23)">'+crestSvg().replace(/<svg[^>]*>/,"").replace("</svg>","")+'</g>';
+ return '<svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Camisa vista '+(back?"por trás":"pela frente")+'"><defs><linearGradient id="'+id+'g" x1="0" y1="0" x2="1" y2=".4"><stop stop-color="#000" stop-opacity=".27"/><stop offset=".3" stop-color="#fff" stop-opacity=".08"/><stop offset=".7" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><filter id="'+id+'s"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="'+id+'c"><path d="'+d+'"/></clipPath></defs><ellipse cx="130" cy="239" rx="74" ry="9" fill="#202226" opacity=".16" filter="url(#'+id+'s)"/><path d="'+d+'" fill="#111317" transform="translate(2 4)"/><g clip-path="url(#'+id+'c)">'+pattern+'<rect width="260" height="260" fill="url(#'+id+'g)"/><path d="M89 48Q103 105 94 204M171 48Q160 105 169 204" stroke="#fff" stroke-opacity=".14" stroke-width="8" fill="none"/></g><path d="'+d+'" fill="none" stroke="#15171A" stroke-opacity=".4" stroke-width="2"/><path d="M45 111 17 111m196 0 29 0" stroke="'+state.accent+'" stroke-width="7"/>'+collar+mark+'<path d="M70 190h120" stroke="'+state.accent+'" stroke-opacity=".5" stroke-width="2"/></svg>';
 }
-function patternDef(){
- var p=state.primary,q=state.secondary;
- if(state.pattern==='vertical')return '<pattern id="shirtPattern" patternUnits="userSpaceOnUse" width="78" height="100"><rect width="78" height="100" fill="'+p+'"/><rect width="26" height="100" fill="'+q+'"/></pattern>';
- if(state.pattern==='half')return '<pattern id="shirtPattern" patternUnits="userSpaceOnUse" width="180" height="100"><rect width="180" height="100" fill="'+p+'"/><rect x="90" width="90" height="100" fill="'+q+'"/></pattern>';
- if(state.pattern==='diagonal')return '<pattern id="shirtPattern" patternUnits="userSpaceOnUse" width="120" height="100"><rect width="120" height="100" fill="'+p+'"/><path d="M68 0h34L34 100H0Z" fill="'+q+'"/></pattern>';
- if(state.pattern==='horizontal')return '<pattern id="shirtPattern" patternUnits="userSpaceOnUse" width="100" height="72"><rect width="100" height="72" fill="'+p+'"/><rect y="0" width="100" height="22" fill="'+q+'"/></pattern>';
- if(state.pattern==='sash')return '<pattern id="shirtPattern" patternUnits="userSpaceOnUse" width="180" height="180"><rect width="180" height="180" fill="'+p+'"/><path d="M-30 25 15 -10 210 155 175 190Z" fill="'+q+'"/></pattern>';
- return '<pattern id="shirtPattern" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="'+p+'"/></pattern>';
+function shortsSvg(){return '<svg viewBox="0 0 220 160" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shortshade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+state.shorts+'"/><stop offset="1" stop-color="#101216"/></linearGradient></defs><path d="M35 20q75 16 150 0l-10 112q-35 15-65-17-29 32-65 17z" fill="url(#shortshade)" stroke="#15171A" stroke-width="3"/><path d="M110 25v94M38 30q70 14 144 0" stroke="'+state.accent+'" stroke-width="4" fill="none"/></svg>'}
+function render(){
+ document.querySelectorAll("[data-palette]").forEach(el=>el.innerHTML=palette(el.dataset.palette));
+ $("#identity-name").textContent=state.name;$("#identity-short").textContent=state.short+" · IDENTIDADE DO CLUBE";
+ $("#identity-crest").innerHTML=crestSvg();$("#crest-preview").innerHTML=crestSvg();$("#summary-crest").innerHTML=crestSvg();
+ $("#shirt-front").innerHTML=shirtSvg(false);$("#shirt-back").innerHTML=shirtSvg(true);$("#summary-shirt").innerHTML=shirtSvg(false);$("#summary-shorts").innerHTML=shortsSvg();
+ $("#kit-name").textContent=state.name.toUpperCase();$("#summary-name").textContent=state.name;$("#summary-short").textContent=state.short;
+ $("#summary-swatches").innerHTML=[state.primary,state.secondary,state.accent].map(c=>'<i style="background:'+c+'"></i>').join("");
+ document.querySelectorAll("[data-crest]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.crest===state.crest));
+ document.querySelectorAll("[data-symbol]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.symbol===state.symbol));
+ document.querySelectorAll("[data-pattern]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.pattern===state.pattern));
+ document.querySelectorAll("[data-collar]").forEach(b=>b.classList.toggle("selected-choice",b.dataset.collar===state.collar));
 }
-function collarSvg(){
- var c=state.trim;
- if(state.collar==='round')return '<path d="M157 139q33 34 66 0" fill="none" stroke="'+c+'" stroke-width="10" stroke-linecap="round"/><path d="M161 137q29 26 58 0" fill="none" stroke="#202A33" stroke-opacity=".45" stroke-width="2"/>';
- if(state.collar==='polo')return '<path d="m157 132 18 8 14 18 14-18 18-8-13 29h-38Z" fill="'+c+'" stroke="#26333F" stroke-opacity=".25" stroke-width="2"/><path d="m189 154 0 32" stroke="#27323D" stroke-width="3" opacity=".45"/>';
- return '<path d="m158 136 31 36 33-36" fill="none" stroke="'+c+'" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="m158 135 31 36 33-36" fill="none" stroke="#26323D" stroke-opacity=".4" stroke-width="2"/>';
+function go(n){
+ document.querySelectorAll(".panel").forEach((el,i)=>el.classList.toggle("active",i===n));
+ document.querySelectorAll("[data-step]").forEach((el,i)=>{el.classList.toggle("active",i===n);el.classList.toggle("done",i<n);el.querySelector(".step-num").textContent=i<n?"✓":String(i+1)});
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-function uniformSvg(){
- var p=state.primary,q=state.secondary,t=state.trim,shorts=state.shorts,socks=state.socks;
- var shirt='M143 143Q158 119 180 119L207 121Q231 119 252 143L278 162 258 214 242 203 251 307Q196 329 130 307L142 203 125 215 105 162Z';
- var leftSleeve='M143 143 125 151 105 162 125 215 145 205 162 171Z';
- var rightSleeve='M252 143 270 153 278 162 258 214 240 204 231 170Z';
- var symbol=crestSvg().replace('viewBox="0 0 140 160"','viewBox="0 0 140 160"');
- return '<svg viewBox="0 0 380 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar em perspectiva com uniforme '+esc(state.name)+'"><defs>'+
- '<linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#8B5C48"/><stop offset=".42" stop-color="#D9A17E"/><stop offset=".76" stop-color="#E9B895"/><stop offset="1" stop-color="#98634D"/></linearGradient>'+
- '<linearGradient id="skinFace" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9C6A53"/><stop offset=".55" stop-color="#E1AD8D"/><stop offset="1" stop-color="#B87F65"/></linearGradient>'+
- '<linearGradient id="shortShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+shorts+'"/><stop offset=".55" stop-color="'+shorts+'"/><stop offset="1" stop-color="#121820"/></linearGradient>'+
- '<linearGradient id="shirtShade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#000" stop-opacity=".28"/><stop offset=".24" stop-color="#fff" stop-opacity=".14"/><stop offset=".62" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".23"/></linearGradient>'+
- '<linearGradient id="shirtTop" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>'+
- '<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#49352D"/><stop offset="1" stop-color="#161B20"/></linearGradient>'+
- '<filter id="avatarShadow" x="-30%" y="-20%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>'+
- patternDef()+
- '<clipPath id="torsoClip"><path d="'+shirt+'"/></clipPath>'+
- '<clipPath id="leftSleeveClip"><path d="'+leftSleeve+'"/></clipPath><clipPath id="rightSleeveClip"><path d="'+rightSleeve+'"/></clipPath>'+
- '</defs>'+
- '<ellipse cx="193" cy="469" rx="93" ry="13" fill="#263849" opacity=".14" filter="url(#avatarShadow)"/>'+
- '<g transform="rotate(-2 190 250)">'+
- // Legs and shoes, placed behind the shorts.
- '<path d="M151 351Q169 355 190 355L184 433Q183 447 173 455L140 455Q136 445 140 429Z" fill="url(#skin)"/>'+
- '<path d="M211 353Q231 350 250 345L251 425Q252 442 262 451L226 460Q215 450 214 434Z" fill="url(#skin)"/>'+
- '<path d="M143 405Q163 416 182 407L179 442Q178 451 170 458L140 458Q136 446 140 431Z" fill="'+socks+'"/>'+
- '<path d="M218 406Q237 412 251 401L255 439Q257 448 266 455L228 462Q217 453 216 439Z" fill="'+socks+'"/>'+
- '<path d="M142 434Q161 447 179 438L177 451Q169 466 134 468L118 463Q121 449 142 434Z" fill="#252A30"/>'+
- '<path d="M225 440Q247 447 264 438L282 458Q277 472 240 472L219 462Z" fill="#252A30"/>'+
- '<path d="M126 459q28 7 51-5l-2 9q-26 16-61 5Z" fill="#ECEFF1"/><path d="M224 461q31 8 58-3l4 9q-27 15-59 7Z" fill="#ECEFF1"/>'+
- // Arms behind jersey, with asymmetry to create three-quarter perspective.
- '<path d="M122 163Q105 165 99 188L84 251Q80 268 91 278L105 275Q116 266 119 248L140 194Z" fill="url(#skin)"/>'+
- '<path d="M268 163Q287 164 294 190L313 244Q319 262 307 278L293 277Q282 267 278 250L252 197Z" fill="url(#skinFace)"/>'+
- '<path d="M87 261Q80 275 88 290Q96 301 106 289L111 277Z" fill="url(#skin)"/><path d="M295 262Q302 278 313 289Q320 300 329 289L320 269Z" fill="url(#skinFace)"/>'+
- // Neck and head, face turned subtly to one side.
- '<path d="M164 103 163 141Q188 162 213 139L210 104Z" fill="url(#skinFace)"/>'+
- '<path d="M149 62Q151 19 194 19Q237 22 236 68L226 108Q215 132 188 133Q160 124 151 98Z" fill="url(#skinFace)"/>'+
- '<path d="M150 76Q136 55 149 31Q162 5 200 12Q237 16 241 48Q244 67 231 84L223 56Q206 63 181 49Q171 66 153 71Z" fill="url(#hair)"/>'+
- '<path d="M149 70Q143 85 154 101L149 103Q135 92 139 73Q141 61 149 60Z" fill="#3A2A24"/>'+
- '<path d="M231 63Q244 66 242 82Q239 97 229 101L226 91Q237 82 231 63Z" fill="#5B3B31"/>'+
- '<path d="M164 78q8-5 17 0" stroke="#3C2922" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M202 77q8-4 16 1" stroke="#3C2922" stroke-width="4" fill="none" stroke-linecap="round"/>'+
- '<ellipse cx="174" cy="86" rx="3.8" ry="4.2" fill="#252A2D"/><ellipse cx="211" cy="86" rx="3.5" ry="4.1" fill="#252A2D"/>'+
- '<path d="M192 88Q188 101 192 104" stroke="#9B6B56" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M179 116Q194 122 207 113" stroke="#7E443B" stroke-width="3" fill="none" stroke-linecap="round"/>'+
- // Shirt sleeves and central torso, patterned independently but aligned.
- '<path d="'+leftSleeve+'" fill="url(#shirtPattern)" stroke="'+p+'" stroke-width="2"/>'+
- '<path d="'+rightSleeve+'" fill="url(#shirtPattern)" stroke="'+p+'" stroke-width="2"/>'+
- '<path d="'+shirt+'" fill="url(#shirtPattern)" stroke="'+p+'" stroke-width="2"/>'+
- '<g clip-path="url(#torsoClip)"><path d="M125 118H280V320H125Z" fill="url(#shirtShade)"/><path d="M146 150Q158 205 145 288" stroke="#fff" stroke-opacity=".20" stroke-width="8" fill="none"/><path d="M229 155Q240 204 234 294" stroke="#000" stroke-opacity=".13" stroke-width="9" fill="none"/><path d="M153 245Q192 260 244 239" stroke="#fff" stroke-opacity=".13" stroke-width="2" fill="none"/></g>'+
- '<g clip-path="url(#leftSleeveClip)"><path d="M100 150h70v80h-70Z" fill="url(#shirtShade)"/></g><g clip-path="url(#rightSleeveClip)"><path d="M225 145h65v85h-65Z" fill="url(#shirtShade)"/></g>'+
- // Sleeve cuffs and stitching.
- '<path d="M108 203 128 214 136 204" stroke="'+t+'" stroke-width="6" fill="none"/><path d="M249 204 265 215 276 203" stroke="'+t+'" stroke-width="6" fill="none"/>'+
- collarSvg()+
- '<path d="M151 296Q190 309 248 296" stroke="'+t+'" stroke-opacity=".55" stroke-width="3" fill="none"/>'+
- // Club crest on the chest.
- '<g transform="translate(218 176) scale(.22)">'+crestSvg().replace('<svg viewBox="0 0 140 160" role="img" aria-label="Escudo '+esc((state.shortName||'FC').slice(0,3).toUpperCase())+'">','').replace('</svg>','')+'</g>'+
- // Shorts with dimensional side panels.
- '<path d="M132 300Q190 317 253 296L270 360Q249 380 211 379L194 347 180 379Q144 381 123 361Z" fill="url(#shortShade)" stroke="#101820" stroke-opacity=".25" stroke-width="2"/>'+
- '<path d="M132 302Q153 313 187 315L181 375Q149 381 123 361Z" fill="#fff" opacity=".06"/>'+
- '<path d="M197 316Q227 310 253 298L270 360Q250 380 211 379L194 347Z" fill="#000" opacity=".12"/>'+
- '<path d="M190 319 194 350" stroke="'+t+'" stroke-opacity=".8" stroke-width="3"/>'+
- '<path d="M133 306Q185 324 251 303" stroke="'+t+'" stroke-width="3" fill="none"/>'+
- // Fold shadows and soft highlights.
- '<path d="M153 315q13 7 20 2m52-1q-10 8-17 5" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none"/>'+
- '</g></svg>';
-}
-function renderUniform(){
- var node=$('#uniform-avatar');if(node)node.innerHTML=uniformSvg();
- var n=$('#kit-name-preview');if(n)n.textContent=state.name;
-}
-function renderAll(){renderPalettes();renderCrest();renderUniform();document.querySelectorAll('[data-pattern]').forEach(function(b){b.classList.toggle('selected',b.dataset.pattern===state.pattern);});document.querySelectorAll('[data-collar]').forEach(function(b){b.classList.toggle('selected',b.dataset.collar===state.collar);});if($('#identity-preview'))$('#identity-preview').textContent=state.name;if($('#identity-short'))$('#identity-short').textContent=state.shortName;}
-function setStep(n){
- document.querySelectorAll('.step-panel').forEach(function(p,i){p.classList.toggle('active',i===n);});
- document.querySelectorAll('.step').forEach(function(b,i){b.classList.toggle('active',i===n);b.classList.toggle('done',i<n);});
- window.scrollTo({top:0,behavior:'smooth'});
-}
-function validIdentity(){
- var name=$('#club-name').value.trim(),short=$('#club-short').value.trim();
- if(name.length<3){toast('Informe um nome com pelo menos 3 letras.');$('#club-name').focus();return false;}
- if(short.length<2){toast('A sigla precisa ter pelo menos 2 letras.');$('#club-short').focus();return false;}
+function valid(){
+ state.name=$("#club-name").value.trim();state.short=$("#club-short").value.trim().toUpperCase().slice(0,4);
+ if(state.name.length<3){toast("Informe um nome com pelo menos 3 caracteres.");$("#club-name").focus();return false}
+ if(state.short.length<2){toast("Informe uma sigla com pelo menos 2 caracteres.");$("#club-short").focus();return false}
  return true;
 }
-function readControls(){
- state.name=$('#club-name').value.trim().toUpperCase()||'MEU CLUBE';
- state.shortName=$('#club-short').value.trim().toUpperCase().slice(0,3)||'FC';
-}
-function saveClub(){
- readControls();if(!validIdentity()){setStep(0);return;}
- var club={name:state.name,shortName:state.shortName,primary:state.primary,secondary:state.secondary,detail:state.detail,crestStyle:state.crestStyle,crestSymbol:state.crestSymbol,pattern:state.pattern,collar:state.collar,trim:state.trim,shorts:state.shorts,socks:state.socks,coachName:'Técnico',createdAt:new Date().toISOString(),version:2,testOnly:true};
- try{
-  localStorage.setItem(CLUB_KEY,JSON.stringify(club));
-  toast('Clube salvo neste teste independente. O jogo original não foi alterado.');
-  var button=$('#finish-club');
-  if(button)button.innerHTML='CLUBE SALVO <span>✓</span>';
- }catch(e){toast('Não foi possível salvar neste navegador.');}
-}
-function loadSaved(){
- var saved=null;try{saved=JSON.parse(localStorage.getItem(CLUB_KEY)||'null');}catch(e){}
- if(!saved)return;
- Object.keys(state).forEach(function(k){if(saved[k]!=null)state[k]=saved[k];});
- $('#club-name').value=state.name;$('#club-short').value=state.shortName;
-}
-function init(){
- loadSaved();
- document.querySelectorAll('[data-palette]').forEach(function(p){p.addEventListener('click',function(e){var b=e.target.closest('[data-role]');if(!b)return;var role=b.dataset.role;state[role]=b.dataset.color;renderAll();});});
- document.querySelectorAll('[data-crest]').forEach(function(b){b.addEventListener('click',function(){state.crestStyle=b.dataset.crest;renderAll();});});
- document.querySelectorAll('[data-symbol]').forEach(function(b){b.addEventListener('click',function(){state.crestSymbol=b.dataset.symbol;renderAll();});});
- document.querySelectorAll('[data-pattern]').forEach(function(b){b.addEventListener('click',function(){state.pattern=b.dataset.pattern;renderAll();});});
- document.querySelectorAll('[data-collar]').forEach(function(b){b.addEventListener('click',function(){state.collar=b.dataset.collar;renderAll();});});
- $('#club-name').addEventListener('input',function(){readControls();renderAll();});
- $('#club-short').addEventListener('input',function(){readControls();renderAll();});
- document.querySelectorAll('[data-next]').forEach(function(b){b.addEventListener('click',function(){if(validIdentity())setStep(Number(b.dataset.next));});});
- document.querySelectorAll('[data-prev]').forEach(function(b){b.addEventListener('click',function(){setStep(Number(b.dataset.prev));});});
- document.querySelectorAll('.step[data-step]').forEach(function(b){b.addEventListener('click',function(){var n=Number(b.dataset.step);if(n<=document.querySelectorAll('.step.done').length+1&&validIdentity())setStep(n);});});
- $('#finish-club').addEventListener('click',saveClub);
- renderAll();
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+document.addEventListener("input",e=>{if(e.target.id==="club-name"||e.target.id==="club-short"){state.name=$("#club-name").value.trim()||"Meu clube";state.short=$("#club-short").value.trim().toUpperCase().slice(0,4)||"FC";render()}});
+document.addEventListener("click",e=>{
+ const c=e.target.closest("[data-color-role]");if(c){state[c.dataset.colorRole]=c.dataset.color;render();return}
+ const cr=e.target.closest("[data-crest]");if(cr){state.crest=cr.dataset.crest;render();return}
+ const sy=e.target.closest("[data-symbol]");if(sy){state.symbol=sy.dataset.symbol;render();return}
+ const pa=e.target.closest("[data-pattern]");if(pa){state.pattern=pa.dataset.pattern;render();return}
+ const co=e.target.closest("[data-collar]");if(co){state.collar=co.dataset.collar;render();return}
+ const nx=e.target.closest("[data-next]");if(nx){if(valid())go(Number(nx.dataset.next));return}
+ const pv=e.target.closest("[data-prev]");if(pv){go(Number(pv.dataset.prev));return}
+ const msg=e.target.closest("[data-msg]");if(msg){toast(msg.dataset.msg);return}
+ if(e.target.closest("#finish")){if(!valid())return;try{localStorage.setItem(KEY,JSON.stringify({...state,createdAt:new Date().toISOString(),testOnly:true}));toast("Clube salvo neste teste. O jogo original continua intacto.");$("#finish").textContent="CLUBE SALVO ✓"}catch(err){toast("Não foi possível salvar neste navegador.")}}
+});
+try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved){Object.keys(state).forEach(k=>{if(saved[k]!=null)state[k]=saved[k]});$("#club-name").value=state.name;$("#club-short").value=state.short}}catch(e){}
+render();
 })();
-</script>
-</head>
-<body>
-  <main class="club-shell">
-    <header class="club-topbar">
-      <div class="topbar-inner">
-        <span class="topbar-ball">⚽</span>
-        <div class="topbar-title"><small>RESENHA</small><strong>BMP</strong></div>
-        <span class="topbar-context">CRIAÇÃO DO CLUBE</span>
-      </div>
-    </header>
-
-    <div class="club-content">
-      <section class="intro">
-        <div class="intro-kicker">SUA CAMISA. SUA HISTÓRIA.</div>
-        <h1>Crie seu clube</h1>
-        <p>Monte a identidade que vai entrar em campo com você.</p>
-      </section>
-
-      <nav class="stepper" aria-label="Etapas da criação do clube">
-        <button class="step active" data-step="0"><span>1</span><b>IDENTIDADE</b></button>
-        <i></i>
-        <button class="step" data-step="1"><span>2</span><b>ESCUDO</b></button>
-        <i></i>
-        <button class="step" data-step="2"><span>3</span><b>UNIFORME</b></button>
-      </nav>
-
-      <section class="creator-card step-panel active" id="step-0">
-        <div class="card-heading">
-          <div><span class="eyebrow">ETAPA 01</span><h2>Identidade do clube</h2><p>Como seu time será conhecido?</p></div>
-          <span class="step-number">01</span>
-        </div>
-        <div class="identity-fields">
-          <label class="field"><span>NOME DO CLUBE</span><input id="club-name" maxlength="24" value="RESENHA FC" autocomplete="off" placeholder="Nome do clube"></label>
-          <label class="field short-field"><span>SIGLA</span><input id="club-short" maxlength="3" value="RFC" autocomplete="off" placeholder="RFC"></label>
-        </div>
-        <div class="section-label">CORES DO CLUBE</div>
-        <div class="palette-field">
-          <div class="palette-heading"><b>Principal</b><small id="primary-name">Vermelho</small></div>
-          <div class="swatch-list" data-palette="primary"></div>
-        </div>
-        <div class="palette-field">
-          <div class="palette-heading"><b>Secundária</b><small id="secondary-name">Azul-marinho</small></div>
-          <div class="swatch-list" data-palette="secondary"></div>
-        </div>
-        <div class="palette-field">
-          <div class="palette-heading"><b>Detalhes</b><small id="detail-name">Branco</small></div>
-          <div class="swatch-list" data-palette="detail"></div>
-        </div>
-        <div class="club-preview-strip">
-          <div class="mini-crest" id="mini-crest"></div>
-          <div><small>PRÉVIA DA IDENTIDADE</small><strong id="identity-preview">RESENHA FC</strong><span id="identity-short">RFC</span></div>
-        </div>
-        <div class="card-actions">
-          <span class="action-hint">As cores poderão ser alteradas depois.</span>
-          <button class="btn primary" data-next="1">CONTINUAR <span>›</span></button>
-        </div>
-      </section>
-
-      <section class="creator-card step-panel" id="step-1">
-        <div class="card-heading">
-          <div><span class="eyebrow">ETAPA 02</span><h2>Escudo do clube</h2><p>Escolha o formato e o símbolo que representam seu time.</p></div>
-          <span class="step-number">02</span>
-        </div>
-        <div class="crest-layout">
-          <div class="crest-preview-box">
-            <div id="crest-preview"></div>
-            <small>ESCUDO DO SEU CLUBE</small>
-          </div>
-          <div class="crest-pickers">
-            <div class="section-label">FORMATO DO ESCUDO</div>
-            <div class="crest-options">
-              <button class="crest-option selected" data-crest="classic"><span class="crest-shape shield"></span><small>CLÁSSICO</small></button>
-              <button class="crest-option" data-crest="round"><span class="crest-shape round"></span><small>REDONDO</small></button>
-              <button class="crest-option" data-crest="diamond"><span class="crest-shape diamond"></span><small>DIAMANTE</small></button>
-              <button class="crest-option" data-crest="modern"><span class="crest-shape modern"></span><small>MODERNO</small></button>
-              <button class="crest-option" data-crest="pointed"><span class="crest-shape pointed"></span><small>PONTUDO</small></button>
-              <button class="crest-option" data-crest="badge"><span class="crest-shape badge-shape"></span><small>BADGE</small></button>
-            </div>
-            <div class="section-label symbol-heading">SÍMBOLO CENTRAL</div>
-            <div class="symbol-options">
-              <button class="symbol-option selected" data-symbol="ball"><span>⚽</span><small>BOLA</small></button>
-              <button class="symbol-option" data-symbol="star"><span>★</span><small>ESTRELA</small></button>
-              <button class="symbol-option" data-symbol="crown"><span>♛</span><small>COROA</small></button>
-              <button class="symbol-option" data-symbol="lion"><span>♌</span><small>LEÃO</small></button>
-              <button class="symbol-option" data-symbol="bolt"><span>ϟ</span><small>RAIO</small></button>
-              <button class="symbol-option" data-symbol="eagle"><span>✦</span><small>ÁGUIA</small></button>
-            </div>
-            <p class="helper-text">O escudo usa as cores que você escolheu na etapa anterior.</p>
-          </div>
-        </div>
-        <div class="card-actions">
-          <button class="btn secondary" data-prev="0">VOLTAR</button>
-          <button class="btn primary" data-next="2">CRIAR UNIFORME <span>›</span></button>
-        </div>
-      </section>
-
-      <section class="creator-card step-panel" id="step-2">
-        <div class="card-heading">
-          <div><span class="eyebrow">ETAPA 03</span><h2>Uniforme da temporada</h2><p>Personalize a camisa que seu time vai vestir.</p></div>
-          <span class="step-number">03</span>
-        </div>
-        <div class="uniform-preview">
-          <div class="preview-topline"><span><i></i> PRÉVIA DO UNIFORME</span><b>VISÃO EM PERSPECTIVA</b></div>
-          <div class="avatar-stage" id="avatar-stage">
-            <div class="stadium-light light-one"></div><div class="stadium-light light-two"></div>
-            <div id="uniform-avatar" class="uniform-avatar" aria-label="Avatar em perspectiva usando o uniforme configurado"></div>
-            <div class="avatar-caption"><span>VISTA FRONTAL EM ÂNGULO</span><small>ILUSTRAÇÃO COM VOLUME E SOMBRAS</small></div>
-          </div>
-          <div class="uniform-preview-footer"><span id="kit-name-preview">RESENHA FC</span><span>UNIFORME PRINCIPAL</span></div>
-        </div>
-
-        <div class="uniform-controls">
-          <div class="control-section">
-            <div class="control-heading"><b>PADRÃO DA CAMISA</b><small>Escolha o desenho</small></div>
-            <div class="pattern-options">
-              <button class="pattern-option selected" data-pattern="vertical"><span class="pattern-shirt vertical"></span><small>LISTRAS</small></button>
-              <button class="pattern-option" data-pattern="half"><span class="pattern-shirt half"></span><small>DUAS METADES</small></button>
-              <button class="pattern-option" data-pattern="diagonal"><span class="pattern-shirt diagonal"></span><small>DIAGONAL</small></button>
-              <button class="pattern-option" data-pattern="horizontal"><span class="pattern-shirt horizontal"></span><small>HORIZONTAL</small></button>
-              <button class="pattern-option" data-pattern="sash"><span class="pattern-shirt sash"></span><small>FAIXA</small></button>
-              <button class="pattern-option" data-pattern="solid"><span class="pattern-shirt solid"></span><small>LISA</small></button>
-            </div>
-          </div>
-          <div class="control-section">
-            <div class="control-heading"><b>ACABAMENTO DA CAMISA</b><small>Detalhes do uniforme</small></div>
-            <div class="choice-row" id="collar-options">
-              <button class="choice selected" data-collar="v">GOLA V</button>
-              <button class="choice" data-collar="round">REDONDA</button>
-              <button class="choice" data-collar="polo">POLO</button>
-            </div>
-          </div>
-          <div class="control-section">
-            <div class="control-heading"><b>CORES DO UNIFORME</b><small>Selecione na paleta</small></div>
-            <div class="palette-field compact-palette"><div class="palette-heading"><b>Cor da camisa</b><small id="primary-kit-name">Vermelho</small></div><div class="swatch-list" data-palette="primary"></div></div>
-            <div class="palette-field compact-palette"><div class="palette-heading"><b>Listras / segunda cor</b><small id="secondary-kit-name">Azul-marinho</small></div><div class="swatch-list" data-palette="secondary"></div></div>
-            <div class="palette-field compact-palette"><div class="palette-heading"><b>Gola e acabamento</b><small id="trim-name">Branco</small></div><div class="swatch-list" data-palette="trim"></div></div>
-            <div class="palette-field compact-palette">
-              <div class="palette-heading"><b>Calção e meiões</b><small>Cor do conjunto</small></div>
-              <div class="kit-bottom-colors">
-                <div><small>CALÇÃO</small><div class="swatch-list" data-palette="shorts"></div></div>
-                <div><small>MEIÕES</small><div class="swatch-list" data-palette="socks"></div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="card-actions">
-          <button class="btn secondary" data-prev="1">VOLTAR</button>
-          <button class="btn primary" id="finish-club">CRIAR MEU CLUBE <span>✓</span></button>
-        </div>
-      </section>
-
-      <footer class="creator-footer">RESENHA BMP <span>•</span> SUA IDENTIDADE, SEU JOGO.</footer>
-    </div>
-  </main>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+</script></body></html>
