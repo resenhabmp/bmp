@@ -144,7 +144,9 @@
 
   function destroyShell() {
     if (navigationTimer) window.clearTimeout(navigationTimer);
+    if (touchResetTimer) window.clearTimeout(touchResetTimer);
     navigationTimer = null;
+    touchResetTimer = null;
     navigationToken++;
     shellEl = null;
     stageEl = null;
@@ -451,8 +453,9 @@
           if (!desiredRoute && activeRoute === g.from) setScreenPositions(g.from, false);
         }, 220);
       } else {
-        clearTouchInline(g.from);
-        stageEl.classList.remove('transitioning');
+        clearTouchInline(g.from, g.to);
+        stageEl.classList.remove('touch-dragging');
+        if (activeRoute === g.from) setScreenPositions(g.from, false);
       }
     }
 
@@ -471,6 +474,8 @@
         previous.style.removeProperty('transition');
         previous.style.removeProperty('opacity');
         previous.style.removeProperty('--screen-dim');
+        previous.style.removeProperty('visibility');
+        previous.style.removeProperty('z-index');
       }
 
       g.direction = direction;
@@ -559,11 +564,12 @@
         if (Math.max(ax, ay) < 5) return;
 
         // Deixa scroll vertical com o browser. Horizontal é do CoverFlow.
-        if (ay > ax * .92) {
+        if (ay > ax * 1.2) {
           g.intent = 'vertical';
           touchGesture = null;
           return;
         }
+        if (ax < ay * 1.08) return;
         g.intent = 'horizontal';
       }
 
@@ -586,8 +592,8 @@
       var distance = Math.abs(dx);
       var elapsed = Math.max(1, Date.now() - g.startedAt);
       var velocity = distance / elapsed;
-      var threshold = Math.max(24, Math.min(34, stageEl.clientWidth * .075));
-      var quickFlick = distance >= 13 && elapsed <= 230 && velocity >= .11;
+      var threshold = Math.max(20, Math.min(29, stageEl.clientWidth * .065));
+      var quickFlick = distance >= 10 && elapsed <= 250 && velocity >= .075;
 
       suppressClickUntil = Date.now() + 420;
       stageEl.classList.remove('touch-dragging');
@@ -630,7 +636,8 @@
       var ax = Math.abs(dx), ay = Math.abs(dy);
       if (start.intent === 'pending') {
         if (Math.max(ax, ay) < 5) return;
-        if (ay > ax * .9) { pointerStart = null; return; }
+        if (ay > ax * 1.2) { pointerStart = null; return; }
+        if (ax < ay * 1.08) return;
         start.intent = 'horizontal';
         if (stageEl.setPointerCapture) {
           try { stageEl.setPointerCapture(event.pointerId); } catch (e) { /* fallback */ }
@@ -647,8 +654,8 @@
       var dx = event.clientX - start.x;
       var distance = Math.abs(dx);
       var elapsed = Math.max(1, Date.now() - start.startedAt);
-      if (distance >= Math.max(34, stageEl.clientWidth * .09) ||
-          (distance >= 16 && elapsed <= 230 && distance / elapsed >= .13)) {
+      if (distance >= Math.max(28, stageEl.clientWidth * .075) ||
+          (distance >= 12 && elapsed <= 250 && distance / elapsed >= .09)) {
         RB.go(adjacentRoute(activeRoute, dx < 0 ? 1 : -1));
       }
     });
