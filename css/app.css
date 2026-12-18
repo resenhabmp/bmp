@@ -2340,3 +2340,79 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .nav-ball{transition:none!important}
   .nav-install{transition:none!important}
 }
+
+
+/* AJUSTE DO MENU: bola presente, ícones maiores e sem legendas. */
+.nav-ball{
+  top:50%!important;
+  width:44px!important;
+  height:44px!important;
+  opacity:.72!important;
+  filter:saturate(.9) brightness(1.02) drop-shadow(0 2px 3px rgba(0,0,0,.14))!important;
+}
+.nav-item{
+  position:relative;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:0!important;
+  height:58px;
+  padding:0;
+}
+.nav-item .nav-label{
+  display:none!important;
+}
+.nav-icon-wrap{
+  width:36px!important;
+  height:36px!important;
+  display:grid;
+  place-items:center;
+}
+.nav-icon-wrap .ico{
+  width:28px!important;
+  height:28px!important;
+  stroke-width:1.9;
+}
+.nav-install{
+  gap:0!important;
+  height:58px;
+}
+.nav-install span{
+  display:none!important;
+}
+.nav-install .ico{
+  width:27px!important;
+  height:27px!important;
+}
+
+/* Cartões laterais/ativos com exatamente a largura externa do menu.
+   Menu: calc(100% - 20px), limitado a 410px. */
+.screen{
+  left:max(10px,calc((100% - 410px)/2))!important;
+  width:min(410px,calc(100% - 20px))!important;
+}
+@media(max-width:399px){
+  .nav-ball{
+    width:44px!important;
+    height:44px!important;
+  }
+  .nav-item .nav-icon-wrap{
+    width:36px!important;
+    height:36px!important;
+  }
+  .nav-icon-wrap .ico{
+    width:27px!important;
+    height:27px!important;
+  }
+  .nav-install{
+    height:54px;
+  }
+  .nav-install .ico{
+    width:25px!important;
+    height:25px!important;
+  }
+  .screen{
+    left:max(10px,calc((100% - 410px)/2))!important;
+    width:min(410px,calc(100% - 20px))!important;
+  }
+}

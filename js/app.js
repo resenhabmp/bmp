@@ -238,7 +238,7 @@
           '<span class="nav-ball" aria-hidden="true"><img src="./assets/bola-menu.webp" alt=""></span>' +
           TABS.map(function (tab) {
             var selected = tab.route === initialRoute;
-            return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '"' +
+            return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '" aria-label="' + tab.label + '"' +
               (selected ? ' aria-current="page"' : '') + '>' +
               '<span class="nav-icon-wrap">' + RB.ui.icon(tab.icon) + '</span>' +
               '<span class="nav-label">' + tab.label + '</span></button>';
@@ -381,7 +381,7 @@
 
     var previousButton = nav.querySelector('.nav-item.active');
     var ball = nav.querySelector('.nav-ball');
-    var ballSize = 38;
+    var ballSize = 44;
 
     if (ball && targetButton) {
       var navRect = nav.getBoundingClientRect();
