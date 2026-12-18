@@ -44,6 +44,35 @@
     var ui = RB.ui;
     var st = RB.store.state;
     var playersById = RB.DATA.playersById;
+    var adTimer = null;
+
+    function adCarouselHtml() {
+      var banners = Array.isArray(window.RESENHA_ADS)
+        ? window.RESENHA_ADS.filter(function (src) { return typeof src === 'string' && src.trim(); })
+        : [];
+      if (!banners.length) {
+        return '<div class="pitch-ad-carousel is-empty" aria-label="Espaço reservado para o carrossel de divulgação"><span>ESPAÇO PARA DIVULGAÇÃO</span></div>';
+      }
+      return '<div class="pitch-ad-carousel" aria-label="Carrossel de divulgação">' +
+        banners.map(function (src, index) {
+          return '<div class="pitch-ad-slide' + (index === 0 ? ' active' : '') + '">' +
+            '<img src="' + esc(src) + '" alt="Divulgação" loading="lazy"></div>';
+        }).join('') +
+      '</div>';
+    }
+
+    function startAdCarousel() {
+      if (adTimer) window.clearInterval(adTimer);
+      adTimer = null;
+      var slides = viewEl.querySelectorAll('.pitch-ad-slide');
+      if (slides.length < 2) return;
+      var active = 0;
+      adTimer = window.setInterval(function () {
+        slides[active].classList.remove('active');
+        active = (active + 1) % slides.length;
+        slides[active].classList.add('active');
+      }, 5000);
+    }
 
     function L() { return st.lineup; }
 
@@ -209,8 +238,9 @@
 
         clubStripHtml() +
 
+        adCarouselHtml() +
+
         '<div class="pitch">' +
-          pitchSvg() +
           defs.map(slotHtml).join('') +
         '</div>' +
 
@@ -223,6 +253,7 @@
         '<div class="lineup-hint">' + ui.icon('info') + '<span>Toque em um jogador para definir <b>capitão</b>, <b>vice</b> ou <b>reserva de ouro</b>. O reserva não pode custar mais que o titular mais barato da posição.</span></div>';
 
       bind();
+      startAdCarousel();
     }
 
     function bind() {

@@ -46,14 +46,8 @@
         '</div>' +
       '</section>' +
 
-      '<div class="section-head"><h2>Jogos</h2><button class="link" data-go="jogos">Todos' + ui.icon('chevR') + '</button></div>' +
-      '<div class="hscroll">' + RB.DATA.MATCHES.map(ui.miniMatch).join('') + '</div>' +
-
       '<div class="section-head"><h2>Resenha</h2><button class="link" data-go="resenha">Abrir' + ui.icon('chevR') + '</button></div>' +
-      resenhaHtml +
+      resenhaHtml;
 
-    viewEl.querySelectorAll('[data-match]').forEach(function (btn) {
-      btn.addEventListener('click', function () { ui.openMatch(btn.getAttribute('data-match')); });
-    });
   };
 })();

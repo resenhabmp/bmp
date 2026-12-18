@@ -2416,3 +2416,34 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
     width:min(410px,calc(100% - 20px))!important;
   }
 }
+
+
+/* Campinho de terrão com espaço independente para banners. */
+.pitch-ad-carousel{
+  position:relative;width:100%;height:56px;min-height:56px;max-height:56px;
+  overflow:hidden;border:1px solid #E8E4DD;border-radius:14px;
+  background:#F3F0EA;box-shadow:0 4px 11px rgba(31,32,34,.045)
+}
+.pitch-ad-carousel.is-empty{
+  display:grid;place-items:center;
+  background:linear-gradient(120deg,#F7F5F0,#EEEAE2)
+}
+.pitch-ad-carousel.is-empty span{
+  color:#A19B91;font-size:8px;font-weight:900;letter-spacing:.14em
+}
+.pitch-ad-slide{
+  position:absolute;inset:0;opacity:0;transition:opacity .35s ease
+}
+.pitch-ad-slide.active{opacity:1}
+.pitch-ad-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.pitch{
+  background-color:#A9562E!important;
+  background-image:url('../assets/campinho.webp')!important;
+  background-position:center!important;background-repeat:no-repeat!important;
+  background-size:100% 100%!important
+}
+.pitch::after{display:none!important}
+.pitch-svg{display:none!important}
+@media(max-width:399px){
+  .pitch-ad-carousel{height:50px;min-height:50px;max-height:50px}
+}
