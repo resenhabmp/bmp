@@ -42,15 +42,25 @@ RB.benchPositions = function (formacao) {
   return out;
 };
 
-/* Coordenadas do campinho para uma formação (top/left em %) */
+/* ============================================================
+   POSIÇÕES DO CAMPO
+   As coordenadas editáveis ficam no bloco window.FORMACOES
+   do index.html. Este código apenas lê e aplica os valores.
+   ============================================================ */
 RB.slotDefs = function (formacao) {
   var f = typeof formacao === 'string' ? RB.formacaoById(formacao) : (formacao || RB.formacaoById('4-3-3'));
-  var defs = [], xs, i;
+  var defs = [], xs;
+  var layout = (window.FORMACOES && window.FORMACOES[f.id]) || {};
+
+  function add(id, pos, top, left) {
+    var custom = layout[id] || {};
+    var finalTop = typeof custom.top === 'number' ? custom.top : top;
+    var finalLeft = typeof custom.left === 'number' ? custom.left : left;
+    defs.push({ id: id, pos: pos, top: finalTop, left: finalLeft });
+  }
 
   function line(pos, count, top, positions) {
-    for (var j = 0; j < count; j++) {
-      defs.push({ id: pos + (j + 1), pos: pos, top: top, left: positions[j] });
-    }
+    for (var j = 0; j < count; j++) add(pos + (j + 1), pos, top, positions[j]);
   }
 
   if (f.ata === 1) xs = [50];
@@ -64,18 +74,17 @@ RB.slotDefs = function (formacao) {
   line('MEI', f.mei, 36, xs);
 
   if (f.lat > 0) {
-    defs.push({ id: 'LAT1', pos: 'LAT', top: 60, left: 8 });
+    add('LAT1', 'LAT', 60, 8);
     xs = f.zag === 3 ? [30, 50, 70] : [36, 64];
-    for (i = 0; i < f.zag; i++) defs.push({ id: 'ZAG' + (i + 1), pos: 'ZAG', top: 60, left: xs[i] });
-    defs.push({ id: 'LAT2', pos: 'LAT', top: 60, left: 92 });
+    for (var i = 0; i < f.zag; i++) add('ZAG' + (i + 1), 'ZAG', 60, xs[i]);
+    add('LAT2', 'LAT', 60, 92);
   } else {
     xs = f.zag === 3 ? [22, 50, 78] : [36, 64];
-    for (i = 0; i < f.zag; i++) defs.push({ id: 'ZAG' + (i + 1), pos: 'ZAG', top: 60, left: xs[i] });
+    for (var k = 0; k < f.zag; k++) add('ZAG' + (k + 1), 'ZAG', 60, xs[k]);
   }
 
-  /* Goleiro fica no centro e o técnico no canto direito da mesma linha */
-  defs.push({ id: 'GOL', pos: 'GOL', top: 84, left: 50 });
-  defs.push({ id: 'TEC', pos: 'TEC', top: 84, left: 84.5 });
+  add('GOL', 'GOL', 84, 50);
+  add('TEC', 'TEC', 84, 84.5);
   return defs;
 };
 
