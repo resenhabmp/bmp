@@ -6,7 +6,7 @@ export default {
       return Response.json({
         name: "BMP API",
         status: "online",
-        environment: "production"
+        environment: "test"
       });
     }
 
