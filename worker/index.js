@@ -129,6 +129,33 @@ export default {
   if(path==="/auth/me"&&request.method==="GET"){
     const u=await currentUser(request,env);return u?response({user:publicUser(u)},200,origin||ORIGIN):fail("Sessão inválida ou expirada.",401);
   }
+  if(path==="/auth/change-password"&&request.method==="POST"){
+    stage="change-password:authentication";
+    const account=await currentUser(request,env);
+    if(!account)return fail("Sessão inválida ou expirada.",401);
+    const data=await body(request);
+    if(!data)return fail("Dados inválidos.");
+    const currentPassword=String(data.current_password||"");
+    const newPassword=String(data.new_password||"");
+    if(newPassword.length<6||newPassword.length>128)return fail("A nova senha deve ter entre 6 e 128 caracteres.");
+    stage="change-password:verify-current";
+    const credentials=await env.DB.prepare("SELECT password_hash,password_salt FROM users WHERE id=?").bind(account.id).first();
+    if(!credentials || await passwordHash(currentPassword,credentials.password_salt)!==credentials.password_hash)
+      return fail("A senha atual está incorreta.",401);
+    stage="change-password:save";
+    const password=await makePassword(newPassword);
+    const token=(request.headers.get("Authorization")||"").replace(/^Bearer /,"");
+    const currentTokenHash=await digest(token);
+    await env.DB.batch([
+      env.DB.prepare("UPDATE users SET password_hash=?,password_salt=?,updated_at=datetime('now') WHERE id=?")
+        .bind(password.hash,password.salt,account.id),
+      env.DB.prepare("DELETE FROM sessions WHERE user_id=? AND token_hash<>?")
+        .bind(account.id,currentTokenHash),
+      env.DB.prepare("INSERT INTO audit_log(id,actor_user_id,target_user_id,action) VALUES(?,?,?,?)")
+        .bind(crypto.randomUUID(),account.id,account.id,"PASSWORD_CHANGED")
+    ]);
+    return response({ok:true,message:"Senha alterada com sucesso."},200,origin||ORIGIN);
+  }
   if(path==="/auth/logout"&&request.method==="POST"){
     const token=(request.headers.get("Authorization")||"").replace(/^Bearer /,"");
     if(token)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await digest(token)).run();
