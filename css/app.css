@@ -3155,3 +3155,62 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .bottom-nav .nav-icon-wrap svg{width:31px;height:31px;stroke-width:2.7}
   .bottom-nav .nav-item.active::after{height:3px}
 }
+
+
+/* CORRECAO DE VISIBILIDADE DO MENU MONOCROMATICO */
+.bottom-nav.has-install,
+.bottom-nav.no-install{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+}
+.bottom-nav .nav-item,
+.bottom-nav .nav-item.active{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  color:#202020!important;
+  background:transparent!important;
+}
+.bottom-nav .nav-item > .nav-icon-wrap{
+  display:flex!important;
+  visibility:visible!important;
+  opacity:1!important;
+  color:#202020!important;
+}
+.bottom-nav .nav-item > .nav-icon-wrap svg{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:32px!important;
+  height:32px!important;
+  fill:none!important;
+  stroke:#202020!important;
+  stroke-width:2.4!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+.bottom-nav .nav-item > .nav-label{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  color:#202020!important;
+  font-size:clamp(8px,2.1vw,10px)!important;
+  line-height:1.1!important;
+  white-space:nowrap!important;
+  font-weight:800!important;
+}
+.bottom-nav .nav-item.active::after{
+  background:#202020!important;
+}
+.bottom-nav .nav-install[hidden]{
+  display:none!important;
+}
+@media(max-width:399px){
+  .bottom-nav .nav-item > .nav-icon-wrap svg{
+    width:27px!important;height:27px!important;
+  }
+  .bottom-nav .nav-item > .nav-label{
+    font-size:7.5px!important;
+  }
+}
