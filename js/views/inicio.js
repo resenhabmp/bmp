@@ -12,6 +12,31 @@
     mainRows.forEach(function (r) { if (r.me) me = r; });
 
     var coach = st.coachProfile || {};
+    var teamColorHex = {
+      'Preto':'#171717','Branco':'#FFFFFF','Laranja':'#F07832','Vermelho':'#E53935',
+      'Azul':'#1976D2','Verde':'#26804A','Amarelo':'#F4C542','Roxo':'#7B4BB7'
+    };
+    function colorRgb(hex) {
+      var value = String(hex || '#F07832').replace('#','');
+      return [parseInt(value.slice(0,2),16),parseInt(value.slice(2,4),16),parseInt(value.slice(4,6),16)].join(',');
+    }
+    function colorShade(hex, factor) {
+      var value = String(hex || '#F07832').replace('#','');
+      var channels = [0,2,4].map(function (i) { return parseInt(value.slice(i,i+2),16); });
+      return '#' + channels.map(function (n) {
+        return Math.max(0,Math.min(255,Math.round(n * factor))).toString(16).padStart(2,'0');
+      }).join('');
+    }
+    var chosenColors = Array.isArray(coach.cores) ? coach.cores : [];
+    var primaryColor = teamColorHex[chosenColors[0]] || '#F07832';
+    var secondaryColor = teamColorHex[chosenColors[1]] || '#FFFFFF';
+    var cardThemeStyle = ' style="--coach-primary:' + primaryColor +
+      ';--coach-secondary:' + secondaryColor +
+      ';--coach-primary-rgb:' + colorRgb(primaryColor) +
+      ';--coach-secondary-rgb:' + colorRgb(secondaryColor) +
+      ';--coach-primary-dark:' + colorShade(primaryColor, .48) +
+      ';--coach-secondary-dark:' + colorShade(secondaryColor, .62) +
+      ';--coach-primary-light:' + colorShade(primaryColor, 1.32) + ';"';
     var coachNameRaw = coach.nome || st.session.nome || 'SEU NOME';
     var coachName = esc(coachNameRaw);
     var teamName = esc(coach.timeNome || st.session.timeNome || 'RESENHA FC');
@@ -38,7 +63,7 @@
 
     viewEl.innerHTML =
       '<p class="hello">Fala, <b>' + esc(st.session.nome) + '</b></p>' +
-      '<section class="coach-card" aria-label="Carteira do técnico">' +
+      '<section class="coach-card" aria-label="Carteira do técnico"' + cardThemeStyle + '>' +
         '<div class="coach-card-panel">' +
           '<div class="coach-card-grid"></div>' +
           '<div class="coach-card-glow"></div>' +
