@@ -261,9 +261,11 @@
       viewEl.innerHTML =
         '<div class="lineup-bar">' +
           '<button class="lb-btn lb-scheme" id="lb-scheme" aria-label="Esquema ' + esc(f.label) + '. Trocar esquema">' + esc(f.label) + ui.icon('chevD') + '</button>' +
-          '<button class="lb-btn lb-icon" id="lb-tools" aria-label="Ferramentas">' + ui.icon('dotsV') + '</button>' +
+          '<button class="lb-btn lb-action" id="lb-auto" aria-label="Escalação automática" title="Escalação automática">' + ui.icon('bolt') + '</button>' +
+          '<button class="lb-btn lb-action" id="lb-bench" aria-label="Preencher reservas" title="Preencher reservas">' + ui.icon('bench') + '</button>' +
+          '<button class="lb-btn lb-action" id="lb-clear" aria-label="Limpar escalação" title="Limpar escalação">' + ui.icon('trash') + '</button>' +
           '<button class="lb-save' + (valido ? ' on' : '') + '" id="lb-save" aria-label="Salvar escalação" title="Salvar">' +
-            '<svg class="whistle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 10.2h10.1a4.1 4.1 0 0 1 0 8.2H8.1a4.9 4.9 0 0 1-4.9-4.9v-3.3Z"/><path d="M13.3 10.2 16 6.8l4.7 1.1-2.3 3.1M6.2 10.2V7.8a2 2 0 0 1 2-2h3.2M8.2 14.3h3.7"/></svg>' +
+            '<img class="save-icon" src="./img/icones/salvar.webp" alt="">' +
           '</button>' +
         '</div>' +
 
@@ -308,7 +310,9 @@
         });
       });
 
-      viewEl.querySelector('#lb-tools').addEventListener('click', openTools);
+      viewEl.querySelector('#lb-auto').addEventListener('click', autoLineup);
+      viewEl.querySelector('#lb-bench').addEventListener('click', fillReserves);
+      viewEl.querySelector('#lb-clear').addEventListener('click', confirmClear);
       viewEl.querySelector('#lb-scheme').addEventListener('click', openSchemePicker);
       viewEl.querySelector('#lb-save').addEventListener('click', saveLineup);
     }
