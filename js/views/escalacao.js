@@ -184,8 +184,7 @@
       var cls = 'slot ' + (p ? 'is-filled' : 'is-empty') + (d.pos === 'TEC' ? ' slot-tec' : '') + edge;
       if (!p) {
         return '<button class="' + cls + '" data-slot="' + d.id + '" style="' + style + '" aria-label="Escalar ' + ui.posName(d.pos) + '">' +
-          '<span class="slot-name ghost">' + posLabel + '</span>' +
-          '<span class="slot-circle"><span class="slot-plus">' + ui.icon('plus') + '</span></span>' +
+          '<span class="slot-circle"><img class="slot-shirt" src="./img/camisa/1B.png" alt="" draggable="false"></span>' +
           '<span class="slot-tagpos">' + posLabel + '</span>' +
         '</button>';
       }
@@ -193,13 +192,13 @@
       if (Ln.capitao === p.id) tag = '<span class="slot-faixa c">C</span>';
       else if (Ln.vice === p.id) tag = '<span class="slot-faixa v">V</span>';
       return '<button class="' + cls + '" data-slot="' + d.id + '" style="' + style + '" aria-label="' + esc(p.apelido) + '">' +
-        '<span class="slot-name">' + esc(p.apelido) + '</span>' +
         '<span class="slot-circle">' +
-          '<span class="slot-face">' + PERSON_SVG + '</span>' +
+          '<img class="slot-shirt" src="./img/camisa/1A.png" alt="" draggable="false">' +
           '<span class="slot-club">' + miniShield(p.clubeId) + '</span>' +
           '<span class="slot-check">' + ui.icon('check') + '</span>' +
           tag +
         '</span>' +
+        '<span class="slot-name">' + esc(p.apelido) + '</span>' +
         '<span class="slot-tagpos price">' + ui.fmtMoney(p.preco) + '</span>' +
       '</button>';
     }
