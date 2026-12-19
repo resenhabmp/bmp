@@ -60,6 +60,7 @@ async function createSession(userId,env){
 }
 export default {
  async fetch(request,env){
+  try {
   const origin=allowedOrigin(request);
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{
     "access-control-allow-origin":origin||ORIGIN,"access-control-allow-methods":"GET,POST,DELETE,OPTIONS",
