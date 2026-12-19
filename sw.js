@@ -1,4 +1,4 @@
-const CACHE='resenha-bmp-v38';
+const CACHE='resenha-bmp-v39';
 const ASSETS=['./','./index.html','./admin.html','./index_original.html','./manifest.webmanifest','./css/app.css','./assets/bola-menu.webp','./assets/campinho.webp','./assets/campinho.png','./assets/publicidade/LEIA-ME.txt','./js/rules.js','./js/data.js','./js/store.js','./js/ui.js','./js/app.js','./js/views/login.js','./js/admin.js','./js/views/inicio.js','./js/views/escalacao.js','./js/views/resenha.js','./js/views/parciais.js','./js/views/jogos.js','./js/views/ligas.js','./js/views/config.js','./icons/favicon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
