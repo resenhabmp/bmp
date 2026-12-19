@@ -16,7 +16,7 @@ RB.store = (function () {
   function defaults() {
     return {
       session: { logged: false, nome: 'Resenha', timeNome: 'Resenha BMP FC' },
-      coachProfile: { nome: 'MARIO CÉSAR', timeNome: 'RESENHA FC', temporada: '2026/27', ranking: '12º', escudo: '', siglaEscudo: 'RF', foto: './img/tecnicos/mario-cesar.jfif' },
+      coachProfile: { nome: 'MARIO CÉSAR', timeNome: 'RESENHA FC', temporada: '2026/27', ranking: '12º', escudo: '', siglaEscudo: 'RF', foto: './img/tecnicos/mario-cesar.webp' },
       lineup: emptyLineup(),
       lineupSavedAt: null,
       resenhas: RB.DATA.seedResenhas(),
