@@ -21,7 +21,7 @@
       ? '<img class="coach-crest-img" src="' + esc(coach.escudo) + '" alt="Escudo ' + teamName + '">'
       : '<span class="coach-crest-fallback"><b>' + esc(coach.siglaEscudo || 'RF') + '</b><i>⚽</i></span>';
     var coachPhoto = String(coach.foto || '').trim();
-    var coachInitials = String(coachNameRaw).split(/\\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'FC';
+    var coachInitials = String(coachNameRaw).split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'FC';
     var coachPhotoMarkup = coachPhoto
       ? '<img class="coach-photo" src="' + esc(coachPhoto) + '" alt="Técnico ' + coachName + '">'
       : '<div class="coach-photo-placeholder" aria-label="Imagem do técnico ainda não cadastrada"><span>' + esc(coachInitials) + '</span></div>';
@@ -71,6 +71,20 @@
         initials.textContent = coachInitials;
         placeholder.appendChild(initials);
         coachImage.replaceWith(placeholder);
+      }, { once: true });
+    }
+    var crestImage = viewEl.querySelector('.coach-crest-img');
+    if (crestImage) {
+      crestImage.addEventListener('error', function () {
+        var fallback = document.createElement('span');
+        fallback.className = 'coach-crest-fallback';
+        var initials = document.createElement('b');
+        initials.textContent = coach.siglaEscudo || 'FC';
+        var ball = document.createElement('i');
+        ball.textContent = '⚽';
+        fallback.appendChild(initials);
+        fallback.appendChild(ball);
+        crestImage.replaceWith(fallback);
       }, { once: true });
     }
   };
