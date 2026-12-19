@@ -319,7 +319,7 @@ RB.store = (function () {
         timeNome: teamName,
         escudo: './' + folder + '/escudo.png',
         siglaEscudo: initials,
-        temporada: '2026/27',
+        temporada: '2027',
         ranking: '—',
         foto: './' + folder + '/tecnico.png',
         camisaA: './' + folder + '/1A.png',
