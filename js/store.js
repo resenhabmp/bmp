@@ -16,7 +16,7 @@ RB.store = (function () {
   function defaults() {
     return {
       session: { logged: false, nome: 'Resenha', timeNome: 'Resenha BMP FC' },
-      coachProfile: { nome: '', timeNome: '', temporada: '2026/27', ranking: '—', escudo: '', siglaEscudo: '', foto: '' },
+      coachProfile: { nome: '', timeNome: '', temporada: '2026/27', ranking: '—', escudo: '', siglaEscudo: '', foto: '', cores: [], camisaA: '', camisaB: '' },
       lineup: emptyLineup(),
       lineupSavedAt: null,
       resenhas: RB.DATA.seedResenhas(),
@@ -291,7 +291,8 @@ RB.store = (function () {
     updateCoachProfile: function (patch) {
       if (!patch || typeof patch !== 'object') return;
       Object.keys(patch).forEach(function (key) {
-        if (['nome','timeNome','temporada','ranking','escudo','siglaEscudo','foto'].indexOf(key) >= 0) state.coachProfile[key] = String(patch[key] == null ? '' : patch[key]);
+        if (['nome','timeNome','temporada','ranking','escudo','siglaEscudo','foto','camisaA','camisaB'].indexOf(key) >= 0) state.coachProfile[key] = String(patch[key] == null ? '' : patch[key]);
+        if (key === 'cores' && Array.isArray(patch.cores)) state.coachProfile.cores = patch.cores.slice(0, 3);
       });
       save();
     },
@@ -316,11 +317,14 @@ RB.store = (function () {
       state.coachProfile = Object.assign({}, state.coachProfile, {
         nome: fullName || user.username,
         timeNome: teamName,
-        escudo: './' + folder + '/escudo.webp',
+        escudo: './' + folder + '/escudo.png',
         siglaEscudo: initials,
         temporada: '2026/27',
         ranking: '—',
-        foto: './' + folder + '/tecnico.webp'
+        foto: './' + folder + '/tecnico.png',
+        camisaA: './' + folder + '/1A.png',
+        camisaB: './' + folder + '/1B.png',
+        cores: Array.isArray(team.colors) ? team.colors.slice(0, 3) : []
       });
       save();
     },
