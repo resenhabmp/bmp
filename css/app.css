@@ -3108,3 +3108,50 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .bottom-nav .nav-icon-wrap{width:36px!important;height:36px!important}
   .bottom-nav .nav-icon-img{width:34px!important;height:34px!important}
 }
+
+
+/* MENU PRINCIPAL MONOCROMÁTICO: seis opções, ícones lineares e seleção discreta. */
+.bottom-nav{
+  position:absolute;z-index:60;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  transform:translateX(-50%);width:calc(100% - 16px);max-width:620px;height:86px;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:0;
+  padding:7px 5px 5px;border:1px solid #E3E3E3;border-radius:25px;
+  background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.10);
+  backdrop-filter:none;
+}
+.bottom-nav.no-install{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bottom-nav .nav-ball{display:none!important}
+.bottom-nav .nav-item{
+  position:relative;min-width:0;height:70px;margin:0;padding:5px 1px 9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+  color:#202020;font-size:clamp(8px,2.1vw,11px);font-weight:800;letter-spacing:.015em;
+  transition:transform .15s ease;
+}
+.bottom-nav .nav-item.active,
+.bottom-nav .nav-item.active span{
+  color:#111;background:transparent;box-shadow:none;font-weight:900;
+}
+.bottom-nav .nav-item.active::after{
+  content:"";position:absolute;left:18%;right:18%;bottom:0;height:4px;border-radius:4px;background:#111;
+}
+.bottom-nav .nav-icon-wrap{
+  width:100%;height:39px;display:flex;align-items:center;justify-content:center;
+}
+.bottom-nav .nav-icon-wrap svg{
+  display:block;width:37px;height:37px;max-width:100%;fill:none;stroke:currentColor;
+  stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;
+}
+.bottom-nav .nav-label{
+  display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:inherit;font-size:inherit;line-height:1.1;font-weight:inherit;
+}
+.bottom-nav .nav-item:active{transform:scale(.94)}
+.bottom-nav .nav-install[hidden]{display:none!important}
+@media(max-width:399px){
+  .bottom-nav{height:76px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100% - 12px);padding:5px 2px 4px}
+  .bottom-nav .nav-item{height:64px;gap:4px;font-size:8px}
+  .bottom-nav .nav-icon-wrap{height:34px}
+  .bottom-nav .nav-icon-wrap svg{width:31px;height:31px;stroke-width:2.7}
+  .bottom-nav .nav-item.active::after{height:3px}
+}
