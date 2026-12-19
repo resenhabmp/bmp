@@ -16,7 +16,7 @@ RB.store = (function () {
   function defaults() {
     return {
       session: { logged: false, nome: 'Resenha', timeNome: 'Resenha BMP FC' },
-      coachProfile: { nome: 'MARIO CÉSAR', timeNome: 'RESENHA FC', temporada: '2026/27', ranking: '12º', escudo: '', siglaEscudo: 'RF', foto: './img/tecnicos/mario-cesar.webp' },
+      coachProfile: { nome: '', timeNome: '', temporada: '2026/27', ranking: '—', escudo: '', siglaEscudo: '', foto: '' },
       lineup: emptyLineup(),
       lineupSavedAt: null,
       resenhas: RB.DATA.seedResenhas(),
@@ -298,6 +298,28 @@ RB.store = (function () {
     updateProfile: function (nome, timeNome) {
       if (nome) state.session.nome = nome;
       if (timeNome) state.session.timeNome = timeNome;
+      save();
+    },
+    applyAuthenticatedUser: function (user) {
+      if (!user || !user.username) return;
+      var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
+      var team = user.team || {};
+      var teamName = team.name || 'SEU TIME';
+      var folder = String(team.visual_profile || ('img/tecnicos/' + user.username)).trim();
+      folder = folder.replace(/^\.\//, '').replace(/\/$/, '');
+      var initials = teamName.split(/\s+/).filter(Boolean).slice(0, 2).map(function (part) {
+        return part.charAt(0).toUpperCase();
+      }).join('') || 'FC';
+      state.session.logged = true;
+      state.session.nome = fullName || user.username;
+      state.session.timeNome = teamName;
+      state.coachProfile = Object.assign({}, state.coachProfile, {
+        nome: fullName || user.username,
+        timeNome: teamName,
+        escudo: './' + folder + '/escudo.webp',
+        siglaEscudo: initials,
+        foto: './' + folder + '/tecnico.webp'
+      });
       save();
     },
     setConfig: function (key, val) {
