@@ -2713,3 +2713,45 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .coach-stat{padding-right:8px}
   .coach-stat+.coach-stat{padding-left:8px}
 }
+
+
+/* Cabeçalho compacto do Meu Time: identidade e números em um único bloco. */
+.scr-head-team{
+  display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  margin:0 0 1px;padding:9px 11px 10px;
+  min-height:0;background:#fff;border:1px solid #E8E5DF;border-radius:18px;
+  box-shadow:0 5px 15px rgba(31,32,34,.055),0 1px 3px rgba(31,32,34,.025);
+}
+.scr-team-main{display:flex;align-items:center;gap:10px;min-width:0}
+.scr-team-shield{width:32px;height:36px;flex:none;filter:drop-shadow(0 2px 2px rgba(30,31,33,.10))}
+.scr-team-shield svg{width:100%;height:100%}
+.scr-head-team .scr-title{flex:1;min-width:0}
+.scr-head-team .scr-title h1{font-size:16px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scr-head-team .scr-title small{margin-top:2px;font-size:10.5px}
+.scr-team-edit{
+  width:30px;height:30px;flex:none;display:grid;place-items:center;
+  color:#777980;background:#F5F4F1;border-radius:50%;
+}
+.scr-team-edit .ico{width:17px;height:17px}
+.scr-team-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;
+  padding-top:7px;border-top:1px solid #EEECE7;
+}
+.scr-team-stats>div{
+  min-width:0;padding:5px 4px 4px;text-align:center;
+  background:#F8F7F5;border:1px solid #ECEAE5;border-radius:11px;
+}
+.scr-team-stats small{
+  display:block;color:#96999E;font-size:9px;line-height:1.2;
+  font-weight:800;letter-spacing:.025em;
+}
+.scr-team-stats strong{
+  display:block;margin-top:2px;color:#292A2E;
+  font-size:14px;line-height:1.2;font-weight:900;white-space:nowrap;
+}
+.scr-team-stats strong.neg{color:var(--bad)}
+@media(max-width:380px){
+  .scr-head-team{padding:8px 9px}
+  .scr-team-stats{gap:5px}
+  .scr-team-stats strong{font-size:13px}
+}

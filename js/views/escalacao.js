@@ -259,18 +259,6 @@
         : '';
 
       viewEl.innerHTML =
-        '<section class="team-card">' +
-          '<div class="team-card-top">' +
-            '<span class="team-shield">' + SHIELD_BIG + '</span>' +
-            '<span class="team-id"><strong>' + esc(st.session.timeNome) + '</strong><small>' + esc(st.session.nome) + '</small></span>' +
-            '<button class="team-edit" aria-label="Editar perfil">' + ui.icon('chevD') + '</button>' +
-          '</div>' +
-          '<div class="team-card-stats">' +
-            '<div><small>Patrimônio</small><strong class="num">' + ui.fmtMoney(orc) + '</strong></div>' +
-            '<div><small>Saldo</small><strong class="num' + (team.saldo < -0.004 ? ' neg' : '') + '">' + ui.fmtMoney(team.saldo) + '</strong></div>' +
-          '</div>' +
-        '</section>' +
-
         '<div class="lineup-bar">' +
           '<button class="lb-btn lb-scheme" id="lb-scheme" aria-label="Esquema ' + esc(f.label) + '. Trocar esquema">' + esc(f.label) + ui.icon('chevD') + '</button>' +
           '<button class="lb-btn lb-icon" id="lb-tools" aria-label="Ferramentas">' + ui.icon('dotsV') + '</button>' +
@@ -298,8 +286,6 @@
     }
 
     function bind() {
-      viewEl.querySelector('.team-edit').addEventListener('click', function () { RB.go('config'); });
-
       viewEl.querySelectorAll('[data-slot]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var id = btn.getAttribute('data-slot');

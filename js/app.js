@@ -290,9 +290,26 @@
   function addScreenHeading(route, viewEl) {
     if (route === 'parciais') return; // O módulo já possui título e subtítulo próprios.
     var info = ROUTE_INFO[route];
-    var sub = info.sub;
-    if (route === 'inicio') sub = 'Sua rodada em um só lugar';
-    if (route === 'escalacao') sub = RB.store.state.session.timeNome || info.sub;
+    if (route === 'escalacao') {
+      var st = RB.store.state;
+      var team = RB.computeTeam(st.lineup, RB.DATA.playersById);
+      var shield = '<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M22 2.5 40 9v13.5c0 10-6.4 17-18 21.5C10.4 39.5 4 32.5 4 22.5V9z" fill="#B4BAC3"/><path d="M22 2.5 40 9v4L22 6.7 4 13V9z" fill="#A6ADB7"/></svg>';
+      viewEl.insertAdjacentHTML('afterbegin',
+        '<div class="scr-head scr-head-team">' +
+          '<div class="scr-team-main">' +
+            '<span class="scr-team-shield">' + shield + '</span>' +
+            '<span class="scr-title"><h1>' + RB.ui.esc(st.session.timeNome) + '</h1><small>' + RB.ui.esc(st.session.nome) + '</small></span>' +
+            '<button class="scr-team-edit" data-go="config" aria-label="Editar time">' + RB.ui.icon('chevD') + '</button>' +
+          '</div>' +
+          '<div class="scr-team-stats">' +
+            '<div><small>PATRIMÔNIO</small><strong class="num">' + RB.ui.fmtMoney(RB.RULES.orcamento) + '</strong></div>' +
+            '<div><small>SALDO</small><strong class="num' + (team.saldo < -0.004 ? ' neg' : '') + '">' + RB.ui.fmtMoney(team.saldo) + '</strong></div>' +
+          '</div>' +
+        '</div>'
+      );
+      return;
+    }
+    var sub = route === 'inicio' ? 'Sua rodada em um só lugar' : info.sub;
     viewEl.insertAdjacentHTML('afterbegin',
       '<div class="scr-head">' +
         '<span class="scr-ico">' + RB.ui.icon(info.icon) + '</span>' +
