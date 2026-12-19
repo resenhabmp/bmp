@@ -136,7 +136,7 @@ export default {
   }
   if(path==="/admin/users"&&request.method==="GET"){
     const admin=await currentUser(request,env);if(!admin||admin.role!=="ADMIN")return fail("Acesso administrativo negado.",403);
-    const {results}=await env.DB.prepare("SELECT u.id,u.username,u.first_name,u.last_name,u.email,u.phone,u.status,u.created_at,t.name AS team_name,t.colors_json FROM users u LEFT JOIN teams t ON t.user_id=u.id ORDER BY CASE u.status WHEN 'PENDENTE' THEN 0 ELSE 1 END,u.created_at DESC").all();
+    const {results}=await env.DB.prepare("SELECT u.id,u.username,u.first_name,u.last_name,u.email,u.phone,u.status,u.created_at,t.name AS team_name,t.colors_json FROM users u LEFT JOIN teams t ON t.user_id=u.id WHERE u.role='USER' ORDER BY CASE u.status WHEN 'PENDENTE' THEN 0 ELSE 1 END,u.created_at DESC").all();
     return response({users:results.map(u=>({...u,colors:JSON.parse(u.colors_json||"[]")}))},200,origin||ORIGIN);
   }
   const approval=path.match(/^\/admin\/users\/([a-f0-9-]+)\/(approve|reject|block|unblock)$/);
@@ -144,7 +144,7 @@ export default {
     const admin=await currentUser(request,env);if(!admin||admin.role!=="ADMIN")return fail("Acesso administrativo negado.",403);
     const [,userId,action]=approval;
     const status={approve:"APROVADO",reject:"REJEITADO",block:"BLOQUEADO",unblock:"APROVADO"}[action];
-    const result=await env.DB.prepare("UPDATE users SET status=?,approved_at=CASE WHEN ?='APROVADO' THEN datetime('now') ELSE approved_at END,approved_by=? ,updated_at=datetime('now') WHERE id=?")
+    const result=await env.DB.prepare("UPDATE users SET status=?,approved_at=CASE WHEN ?='APROVADO' THEN datetime('now') ELSE approved_at END,approved_by=? ,updated_at=datetime('now') WHERE id=? AND role='USER'")
       .bind(status,status,admin.id,userId).run();
     if(!result.meta.changes)return fail("Usuário não encontrado.",404);
     await env.DB.prepare("INSERT INTO audit_log(id,actor_user_id,target_user_id,action) VALUES(?,?,?,?)")
