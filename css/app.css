@@ -3225,3 +3225,15 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .bottom-nav .nav-item.active::after{height:3px!important;background:#242424!important}
 .bottom-nav .nav-item.active,.bottom-nav .nav-item.active span{background:transparent!important;box-shadow:none!important}
 @media(max-width:399px){.bottom-nav .nav-icon-wrap i,.bottom-nav .nav-icon-wrap svg{width:25px!important;height:25px!important}}
+
+
+/* RESERVA DE ESPAÇO PARA A NAVEGAÇÃO INFERIOR.
+   Mantém o card principal totalmente acima do menu, com pequeno respiro. */
+.stage{
+  margin-bottom:108px!important;
+}
+@media(max-width:399px){
+  .stage{
+    margin-bottom:100px!important;
+  }
+}
