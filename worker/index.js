@@ -1,6 +1,7 @@
 const ORIGIN = "https://resenhabmp.github.io";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
-const PBKDF2_ITERATIONS = 310000;
+// Cloudflare Workers WebCrypto rejeita PBKDF2 acima de 100.000 iterações.
+const PBKDF2_ITERATIONS = 100000;
 const SESSION_DAYS = 14;
 
 function response(data, status=200, origin=ORIGIN) {
