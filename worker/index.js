@@ -91,7 +91,7 @@ export default {
     if(!/^\d{10,11}$/.test(phone))return fail("Informe o telefone com DDD.");
     if(team.length<2||team.length>40)return fail("Nome do time deve ter de 2 a 40 caracteres.");
     if(colors.length<2||colors.length>3)return fail("Escolha exatamente 2 ou 3 cores.");
-    if(password.length<10||password.length>128)return fail("A senha deve ter no mínimo 10 caracteres.");
+    if(password.length<6||password.length>128)return fail("A senha deve ter no mínimo 6 caracteres.");
     const exists=await env.DB.prepare("SELECT id FROM users WHERE username=? OR email=?").bind(username,email).first();
     if(exists)return fail("Usuário ou e-mail já cadastrado.",409);
     const id=crypto.randomUUID(), teamId=crypto.randomUUID(), pw=await makePassword(password);
