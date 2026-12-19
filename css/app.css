@@ -3019,3 +3019,56 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .coach-card-content{width:64%!important;padding:12px 10px 10px 2px!important}
   .coach-photo{width:48%!important;height:124%!important}
 }
+
+
+/* Ajustes finais solicitados após conferência no celular. */
+/* Técnico à direita do card; informações permanecem livres à esquerda. */
+.coach-card-content{
+  width:70%!important;
+  height:100%!important;
+  margin-left:0!important;
+  margin-right:auto!important;
+  padding:13px 0 12px 14px!important;
+}
+.coach-photo{
+  left:auto!important;
+  right:-2%!important;
+  bottom:-3%!important;
+  width:50%!important;
+  height:128%!important;
+  object-position:right bottom!important;
+}
+@media(min-width:430px){
+  .coach-card-content{padding:16px 0 14px 17px!important}
+  .coach-photo{width:50%!important;height:128%!important}
+}
+@media(max-width:430px){
+  .coach-card-content{width:70%!important;padding:12px 0 10px 12px!important}
+  .coach-photo{left:auto!important;right:-2%!important;width:50%!important;height:124%!important}
+}
+
+/* Ícone da aba TÉCNICO sempre acima da bola-indicadora do menu. */
+.bottom-nav .nav-ball{z-index:0!important}
+.bottom-nav .nav-item{z-index:2!important}
+.bottom-nav .nav-icon-wrap{
+  position:relative!important;
+  z-index:5!important;
+}
+
+/* Banco: elevar visualmente a camisa e separar do badge do nome. */
+.bslot .bslot-circle{
+  transform:translateY(-5px)!important;
+}
+.bslot .slot-shirt{
+  transform:translateY(-5px)!important;
+}
+.bslot .bslot-name{
+  position:relative!important;
+  z-index:2!important;
+  margin-top:9px!important;
+}
+@media(max-width:430px){
+  .bslot .bslot-circle{transform:translateY(-4px)!important}
+  .bslot .slot-shirt{transform:translateY(-4px)!important}
+  .bslot .bslot-name{margin-top:8px!important}
+}
