@@ -3068,3 +3068,43 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .bslot .bslot-circle{transform:translateY(-4px)!important}
   .bslot .bslot-name{margin-top:8px!important}
 }
+
+
+/* MENU INFERIOR: pictogramas PNG brancos, bola laranja rolando por trás. */
+.bottom-nav .nav-ball{
+  z-index:1!important;
+  opacity:.72!important;
+}
+.bottom-nav .nav-item{
+  position:relative!important;
+  z-index:2!important;
+  color:#FFFFFF!important;
+}
+.bottom-nav .nav-item.active,
+.bottom-nav .nav-item.active span,
+.bottom-nav .nav-item.active .nav-icon-wrap{
+  color:#FFFFFF!important;
+}
+.bottom-nav .nav-icon-wrap{
+  position:relative!important;
+  z-index:5!important;
+  width:38px!important;
+  height:38px!important;
+  display:grid!important;
+  place-items:center!important;
+}
+.bottom-nav .nav-icon-img{
+  display:block!important;
+  width:36px!important;
+  height:36px!important;
+  object-fit:contain!important;
+  opacity:1!important;
+  filter:none!important;
+}
+.bottom-nav .nav-install{
+  color:#FFFFFF!important;
+}
+@media(max-width:399px){
+  .bottom-nav .nav-icon-wrap{width:36px!important;height:36px!important}
+  .bottom-nav .nav-icon-img{width:34px!important;height:34px!important}
+}

@@ -11,11 +11,11 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   var TABS = [
-    { route: 'inicio', label: 'TÉCNICO', icon: 'home' },
-    { route: 'parciais', label: 'Parciais', icon: 'ball' },
-    { route: 'escalacao', label: 'Meu time', icon: 'shirt' },
-    { route: 'jogos', label: 'Jogos', icon: 'pitch' },
-    { route: 'ligas', label: 'Ligas', icon: 'trophy' }
+    { route: 'inicio', label: 'TÉCNICO', iconFile: 'tecnico.png' },
+    { route: 'parciais', label: 'Parciais', iconFile: 'parciais.png' },
+    { route: 'escalacao', label: 'Meu time', iconFile: 'meu-time.png' },
+    { route: 'jogos', label: 'Jogos', iconFile: 'jogos.png' },
+    { route: 'ligas', label: 'Ligas', iconFile: 'ligas.png' }
   ];
 
   // As duas páginas extras continuam acessíveis pelo cabeçalho.
@@ -43,7 +43,6 @@
   var pointerStart = null;
   var keyboardBound = false;
   var navBallRotation = 0;
-  var navImpactTimer = null;
   var deferredInstallPrompt = null;
   var pwaInstalled = false;
 
@@ -222,8 +221,6 @@
   function createShell(initialRoute) {
     document.body.classList.remove('is-login');
     navBallRotation = 0;
-    if (navImpactTimer) window.clearTimeout(navImpactTimer);
-    navImpactTimer = null;
     screens = {};
     mountedRoutes = {};
     scrollPositions = {};
@@ -240,7 +237,7 @@
             var selected = tab.route === initialRoute;
             return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '" aria-label="' + tab.label + '"' +
               (selected ? ' aria-current="page"' : '') + '>' +
-              '<span class="nav-icon-wrap">' + (tab.route === 'inicio' ? '<span class="nav-custom-icon" aria-hidden="true"></span>' : RB.ui.icon(tab.icon)) + '</span>' +
+              '<span class="nav-icon-wrap"><img class="nav-icon-img" src="./assets/nav/' + tab.iconFile + '" alt="" aria-hidden="true"></span>' +
               '<span class="nav-label">' + tab.label + '</span></button>';
           }).join('') +
           '<button class="nav-install" type="button" data-install hidden aria-label="Instalar aplicativo">' +
@@ -428,18 +425,6 @@
         nav.style.setProperty('--nav-ball-x', targetX + 'px');
         nav.style.setProperty('--nav-ball-rotation', navBallRotation + 'deg');
         nav.classList.add('nav-moving');
-
-        var iconWrap = targetButton.querySelector('.nav-icon-wrap');
-        if (iconWrap) {
-          iconWrap.classList.remove('impact-from-left', 'impact-from-right');
-          void iconWrap.offsetWidth;
-          iconWrap.classList.add(distance >= 0 ? 'impact-from-left' : 'impact-from-right');
-          if (navImpactTimer) window.clearTimeout(navImpactTimer);
-          navImpactTimer = window.setTimeout(function () {
-            iconWrap.classList.remove('impact-from-left', 'impact-from-right');
-            navImpactTimer = null;
-          }, 460);
-        }
 
         window.setTimeout(function () {
           nav.classList.remove('nav-moving');
