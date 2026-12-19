@@ -318,6 +318,8 @@ RB.store = (function () {
         timeNome: teamName,
         escudo: './' + folder + '/escudo.webp',
         siglaEscudo: initials,
+        temporada: '2026/27',
+        ranking: '—',
         foto: './' + folder + '/tecnico.webp'
       });
       save();
