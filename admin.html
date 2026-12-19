@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração | Resenha BMP</title>
+  <meta name="theme-color" content="#252629">
+  <link rel="stylesheet" href="./css/app.css">
+  <style>
+    body{background:#f5f4f1;color:#252629;font-family:Archivo,Arial,sans-serif;margin:0}
+    .admin-wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+    .admin-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+    .admin-brand{font-size:14px;font-weight:900;letter-spacing:.12em}.admin-brand b{color:#ef762f}
+    .admin-kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:#ef762f}
+    .admin-title{font-size:30px;font-weight:900;margin:6px 0}.admin-sub{color:#777;font-size:14px}
+    .admin-card{background:#fff;border:1px solid #e9e7e2;border-radius:20px;padding:20px;box-shadow:0 8px 28px #2221}
+    .admin-stats{display:flex;gap:12px;margin:18px 0}.admin-stat{background:#fff;border:1px solid #ebe9e4;border-radius:14px;padding:14px 18px;min-width:100px}.admin-stat strong{display:block;font-size:24px}.admin-stat small{font-size:10px;letter-spacing:.1em;color:#777;font-weight:800}
+    .admin-user{display:flex;justify-content:space-between;gap:18px;padding:16px 0;border-top:1px solid #eee;align-items:center}.admin-user:first-child{border-top:0}
+    .admin-user strong{display:block;font-size:15px}.admin-meta{font-size:12px;color:#777;line-height:1.7;margin-top:4px}.admin-status{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.08em;padding:5px 8px;border-radius:7px;background:#f1f0ed;color:#666;margin-top:7px}
+    .admin-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.admin-btn{border:0;border-radius:10px;padding:10px 13px;font-weight:900;font-size:11px;cursor:pointer;background:#f0efeb;color:#333}.admin-btn.approve{background:#ed762f;color:#fff}.admin-btn.reject,.admin-btn.block{background:#f9e8e5;color:#a33}.admin-btn:disabled{opacity:.5;cursor:wait}
+    .admin-message{padding:12px 14px;border-radius:10px;background:#fff4e9;color:#865027;font-size:13px;margin:12px 0}.admin-empty{padding:28px 10px;text-align:center;color:#777}
+    @media(max-width:620px){.admin-wrap{padding:18px 12px 32px}.admin-title{font-size:25px}.admin-card{padding:15px}.admin-user{align-items:flex-start;flex-direction:column}.admin-actions{justify-content:flex-start}.admin-head{align-items:flex-start}.admin-stats{gap:8px}.admin-stat{min-width:0;flex:1;padding:12px}}
+  </style>
+</head>
+<body>
+  <main class="admin-wrap">
+    <header class="admin-head">
+      <div><div class="admin-brand">RESENHA <b>BMP</b></div><div class="admin-kicker">ÁREA RESTRITA</div><h1 class="admin-title">Administração</h1><div class="admin-sub">Gerencie os cadastros dos competidores.</div></div>
+      <button class="admin-btn" id="logout">SAIR</button>
+    </header>
+    <div id="message" class="admin-message" hidden></div>
+    <section class="admin-stats">
+      <div class="admin-stat"><strong id="count-pending">0</strong><small>PENDENTES</small></div>
+      <div class="admin-stat"><strong id="count-approved">0</strong><small>APROVADOS</small></div>
+      <div class="admin-stat"><strong id="count-blocked">0</strong><small>BLOQUEADOS</small></div>
+    </section>
+    <section class="admin-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><strong>CADASTROS</strong><button class="admin-btn" id="refresh">ATUALIZAR</button></div>
+      <div id="users"><div class="admin-empty">Carregando cadastros...</div></div>
+    </section>
+  </main>
+  <script src="./js/admin.js"></script>
+</body>
+</html>
