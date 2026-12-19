@@ -1,0 +1,8 @@
+name = "bmp-api"
+main = "index.js"
+compatibility_date = "2026-12-19"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bmp-database"
+database_id = "PREENCHER_COM_DATABASE_ID"
