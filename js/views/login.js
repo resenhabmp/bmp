@@ -3,8 +3,9 @@
   'use strict';
   var API='https://bmp-api.resenhabmp.workers.dev';
   function request(path,data,token){
-    return fetch(API+path,{method:data?'POST':'GET',headers:Object.assign({'content-type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:data?JSON.stringify(data):undefined})
-      .then(function(r){return r.json().then(function(v){if(!r.ok)throw new Error(v.error||'Não foi possível concluir.');return v;});});
+    return fetch(API+path,{method:data?'POST':'GET',headers:Object.assign({'content-type':'text/plain;charset=UTF-8'},token?{Authorization:'Bearer '+token}:{}),body:data?JSON.stringify(data):undefined})
+      .then(function(r){return r.text().then(function(raw){var v={};try{v=raw?JSON.parse(raw):{};}catch(e){throw new Error('A API respondeu em formato inválido (HTTP '+r.status+').');}if(!r.ok)throw new Error(v.error||'Não foi possível concluir (HTTP '+r.status+').');return v;});})
+      .catch(function(e){if(e instanceof TypeError)throw new Error('Falha de comunicação com a API. Atualize a página e tente novamente.');throw e;});
   }
   RB.views.login=function(el){
     var mode='login',step=1,formData={};
