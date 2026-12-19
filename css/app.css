@@ -2188,8 +2188,8 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .nav-icon-wrap .nav-custom-icon{
   width:22px!important;height:24px!important;display:block;
   background-color:currentColor;
-  -webkit-mask-image:url('https://cdn-icons-png.flaticon.com/512/3564/3564388.png');
-  mask-image:url('https://cdn-icons-png.flaticon.com/512/3564/3564388.png');
+  -webkit-mask-image:url('https://cdn-icons-png.flaticon.com/512/119/119549.png');
+  mask-image:url('https://cdn-icons-png.flaticon.com/512/119/119549.png');
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   -webkit-mask-position:center;mask-position:center;
   -webkit-mask-size:contain;mask-size:contain;
@@ -2654,10 +2654,11 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   transform:skewX(-12deg);opacity:.7;
 }
 .coach-card-content{
-  position:relative;z-index:2;
+  position:relative;z-index:5;
   display:flex;flex-direction:column;
-  width:70%;height:100%;
-  padding:13px 0 12px 14px;
+  width:62%;height:100%;
+  margin-left:auto;
+  padding:13px 14px 12px 4px;
 }
 .coach-kicker{
   display:flex;align-items:center;gap:6px;
@@ -2708,10 +2709,10 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .coach-rank strong{font-size:clamp(18px,5.3vw,25px);color:var(--coach-secondary)}
 .coach-photo{
   position:absolute;z-index:4;
-  right:-5%;bottom:-3%;
-  width:56%;height:128%;
-  object-fit:contain;object-position:right bottom;
-  filter:drop-shadow(-8px 3px 9px rgba(0,0,0,.72)) drop-shadow(0 0 8px rgba(var(--coach-primary-rgb),.28));
+  left:-2%;right:auto;bottom:-3%;
+  width:50%;height:128%;
+  object-fit:contain;object-position:left bottom;
+  filter:drop-shadow(8px 3px 9px rgba(0,0,0,.68)) drop-shadow(0 0 8px rgba(var(--coach-primary-rgb),.28));
   pointer-events:none;user-select:none;
 }
 .coach-card-index{
@@ -2721,7 +2722,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 @media(min-width:430px){
   .coach-card-content{padding:16px 0 14px 17px}
   .coach-name{font-size:25px}
-  .coach-photo{width:56%;height:128%}
+  .coach-photo{width:50%;height:128%}
 }
 @media(max-width:360px){
   .coach-card{min-height:180px}
@@ -2916,4 +2917,105 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   }
   .slot .slot-shirt{height:82%!important}
   .slot .slot-name{margin-top:0!important;font-size:7.5px!important}
+}
+
+
+/* Correções de enquadramento: camisa separada do nome e técnico ancorado à esquerda. */
+.slot.is-empty .slot-circle,
+.slot.is-filled .slot-circle{
+  width:30px!important;
+  height:30px!important;
+  flex:none!important;
+}
+.slot .slot-shirt{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+.slot .slot-name{
+  order:2!important;
+  margin:5px 0 0!important;
+  padding:2px 5px!important;
+  line-height:1.15!important;
+  position:relative!important;
+  z-index:3!important;
+}
+.slot .slot-circle{order:1!important}
+@media(max-width:430px){
+  .slot.is-empty .slot-circle,
+  .slot.is-filled .slot-circle{
+    width:27px!important;
+    height:27px!important;
+  }
+  .slot .slot-name{margin-top:5px!important;font-size:7.5px!important}
+}
+
+/* Reservas: camisa no topo e somente o nome abaixo, sem bolinhas de clube/check. */
+.bslot{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:0!important;
+}
+.bslot .bslot-circle{
+  order:1!important;
+  position:relative!important;
+  width:31px!important;
+  height:31px!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+.bslot .slot-shirt{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+}
+.bslot .bslot-name{
+  order:2!important;
+  display:block!important;
+  max-width:78px!important;
+  margin:5px 0 0!important;
+  padding:2px 5px!important;
+  border-radius:4px!important;
+  background:#292A2E!important;
+  color:#fff!important;
+  font-size:8px!important;
+  font-weight:900!important;
+  line-height:1.15!important;
+  text-align:center!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+}
+.bslot .bslot-pos{order:3!important}
+@media(max-width:430px){
+  .bslot .bslot-circle{width:28px!important;height:28px!important}
+  .bslot .bslot-name{margin-top:5px!important;max-width:66px!important;font-size:7.5px!important}
+}
+
+/* O técnico fica à esquerda; texto e dados ocupam a coluna direita do card. */
+.coach-card-content{
+  z-index:5!important;
+  width:62%!important;
+  margin-left:auto!important;
+  padding:13px 14px 12px 4px!important;
+}
+.coach-photo{
+  left:-2%!important;
+  right:auto!important;
+  width:50%!important;
+  height:128%!important;
+  object-position:left bottom!important;
+}
+@media(max-width:430px){
+  .coach-card-content{width:64%!important;padding:12px 10px 10px 2px!important}
+  .coach-photo{width:48%!important;height:124%!important}
 }
