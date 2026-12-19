@@ -2592,8 +2592,10 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .coach-card{
   --coach-primary:#F07832;
   --coach-secondary:#FFFFFF;
+  --coach-tertiary:#F07832;
   --coach-primary-rgb:240,120,50;
   --coach-secondary-rgb:255,255,255;
+  --coach-tertiary-rgb:240,120,50;
   --coach-primary-dark:#733917;
   --coach-secondary-dark:#626262;
   --coach-primary-light:#ff9b5e;
@@ -2614,6 +2616,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   border:1px solid rgba(var(--coach-primary-rgb),.9);
   background:
     radial-gradient(ellipse at 83% 40%,rgba(var(--coach-secondary-rgb),.18),transparent 38%),
+    radial-gradient(ellipse at 68% 100%,rgba(var(--coach-tertiary-rgb),.22),transparent 42%),
     radial-gradient(ellipse at 46% 108%,rgba(var(--coach-primary-rgb),.34),transparent 48%),
     linear-gradient(105deg,rgba(5,7,9,.97) 0%,rgba(var(--coach-primary-rgb),.28) 65%,rgba(var(--coach-secondary-rgb),.14) 100%),
     linear-gradient(115deg,#090b0d 0%,#141719 48%,#21170f 100%);
@@ -2630,7 +2633,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 }
 .coach-card-panel:after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
-  background:linear-gradient(90deg,var(--coach-primary),var(--coach-secondary) 42%,var(--coach-primary) 75%,transparent);
+  background:linear-gradient(90deg,var(--coach-primary),var(--coach-secondary) 36%,var(--coach-tertiary) 68%,var(--coach-primary) 88%,transparent);
   box-shadow:0 0 12px rgba(var(--coach-primary-rgb),.75);
 }
 .coach-card-grid{
@@ -2639,7 +2642,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 }
 .coach-card-glow{
   position:absolute;right:-12%;top:12%;width:50%;height:75%;
-  background:repeating-linear-gradient(135deg,transparent 0 18px,rgba(var(--coach-primary-rgb),.16) 19px 21px,transparent 22px 37px);
+  background:repeating-linear-gradient(135deg,transparent 0 18px,rgba(var(--coach-primary-rgb),.16) 19px 21px,transparent 22px 30px,rgba(var(--coach-tertiary-rgb),.13) 31px 33px,transparent 34px 48px);
   transform:skewX(-12deg);opacity:.7;
 }
 .coach-card-content{
