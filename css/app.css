@@ -2467,3 +2467,46 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   position:relative!important;
   z-index:1!important;
 }
+
+
+/* CAMISAS NO CAMPO: marcadores vazios e jogadores escalados */
+.slot.is-empty .slot-circle,
+.slot.is-filled .slot-circle{
+  width:46px;height:46px;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible;
+}
+.slot .slot-shirt{
+  display:block;
+  width:100%;height:100%;
+  object-fit:contain;
+  user-select:none;
+  pointer-events:none;
+}
+.slot .slot-name{
+  order:2;
+  margin:1px 0 0;
+  max-width:78px;
+  padding:1px 4px;
+  font-size:8.5px;
+  line-height:1.2;
+  text-align:center;
+  background:#292A2E;
+  color:#fff;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:4px;
+}
+.slot .slot-tagpos{order:3}
+.slot .slot-circle{order:1}
+.slot .slot-club{left:-3px;bottom:0}
+.slot .slot-check{right:-3px;bottom:0}
+.slot .slot-faixa{top:-3px;right:-4px}
+.slot .slot-tagpos.price{margin-top:2px}
+@media(max-width:430px){
+  .slot.is-empty .slot-circle,
+  .slot.is-filled .slot-circle{width:38px;height:38px}
+  .slot .slot-name{max-width:66px;font-size:7.5px}
+}
