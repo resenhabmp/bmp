@@ -11,11 +11,11 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   var TABS = [
-    { route: 'inicio', label: 'TÉCNICO', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 39c1-8 6-12 14-12s13 4 14 12M15 15a8 8 0 1 0 16 0 8 8 0 0 0-16 0Z"/><path d="M27 10c4-2 8 0 9 4l-7 2M29 27l8-4 5 4v13H29zM32 32l3 3 5-6"/></svg>' },
-    { route: 'parciais', label: 'PARCIAIS', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 40V26h9v14M20 40V17h9v23M33 40V7h9v33M5 40h39"/></svg>' },
-    { route: 'escalacao', label: 'MEU TIME', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="7" width="36" height="34" rx="2"/><path d="M24 7v34M6 24h36M24 18a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM6 17h5v14H6M37 17h5v14h-5"/></svg>' },
-    { route: 'jogos', label: 'JOGOS', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="32" rx="4"/><path d="M15 5v10M33 5v10M6 19h36"/><circle cx="24" cy="30" r="7"/><path d="m24 23 3 4-2 7-5-2-3-5 7-4Z"/></svg>' },
-    { route: 'ligas', label: 'LIGAS', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 7h20v10c0 9-4 14-10 14s-10-5-10-14V7ZM14 12H6v5c0 7 4 11 11 11M34 12h8v5c0 7-4 11-11 11M24 31v8M15 42h18M19 18l5-4 5 4-2 6h-6z"/></svg>' }
+    { route: 'inicio', label: 'TÉCNICO', icon: 'clipboard-list' },
+    { route: 'parciais', label: 'PARCIAIS', icon: 'chart-no-axes-column-increasing' },
+    { route: 'escalacao', label: 'MEU TIME', icon: 'shirt' },
+    { route: 'jogos', label: 'JOGOS', icon: 'calendar-days' },
+    { route: 'ligas', label: 'LIGAS', icon: 'trophy' }
   ];
 
   // As duas páginas extras continuam acessíveis pelo cabeçalho.
@@ -236,16 +236,19 @@
             var selected = tab.route === initialRoute;
             return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '" aria-label="' + tab.label + '"' +
               (selected ? ' aria-current="page"' : '') + '>' +
-              '<span class="nav-icon-wrap">' + tab.icon + '</span>' +
+              '<span class="nav-icon-wrap"><i data-lucide="' + tab.icon + '"></i></span>' +
               '<span class="nav-label">' + tab.label + '</span></button>';
           }).join('') +
           '<button class="nav-item nav-install" type="button" data-install hidden aria-label="Instalar aplicativo">' +
-            '<span class="nav-icon-wrap"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v26m-10-10 10 10 10-10M7 34v8h34v-8"/></svg></span>' +
+            '<span class="nav-icon-wrap"><i data-lucide="download"></i></span>' +
             '<span class="nav-label">INSTALAR</span>' +
           '</button>' +
         '</nav>' +
       '</div>';
 
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons({ attrs: { 'stroke-width': 1.9 } });
+    }
     shellEl = document.getElementById('app-shell');
     stageEl = document.getElementById('stage');
     ROUTES.forEach(function (route) {
