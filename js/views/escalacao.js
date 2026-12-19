@@ -196,7 +196,6 @@
       }
       var tag = '';
       if (Ln.capitao === p.id) tag = '<span class="slot-faixa c">C</span>';
-      else if (Ln.vice === p.id) tag = '<span class="slot-faixa v">V</span>';
       return '<button class="' + cls + '" data-slot="' + d.id + '" style="' + style + '" aria-label="' + esc(p.apelido) + '">' +
         '<span class="slot-circle">' +
           '<img class="slot-shirt" src="' + esc(teamShirtPath('home')) + '" alt="" draggable="false">' +
@@ -223,12 +222,9 @@
         return '<button class="bslot is-filled' + (over ? ' over' : '') + '" data-bench="' + pos + '" aria-label="' + esc(p.apelido) + '">' +
           '<span class="bslot-circle">' +
             '<img class="slot-shirt" src="' + esc(teamShirtPath('home')) + '" alt="" draggable="false">' +
-            '<span class="slot-club">' + miniShield(p.clubeId) + '</span>' +
-            '<span class="slot-check">' + ui.icon('check') + '</span>' +
             (ouro ? '<span class="slot-faixa ouro">' + ui.icon('star') + '</span>' : '') +
           '</span>' +
           '<span class="bslot-name">' + esc(p.apelido) + '</span>' +
-          '<span class="bslot-pos">' + pos + '</span>' +
         '</button>';
       }).join('');
     }
@@ -367,7 +363,6 @@
       var club = RB.DATA.clubsById[p.clubeId] || { nome: '—', abbr: '?' };
       var isSlot = ctx.kind === 'slot';
       var isCap = Ln.capitao === p.id;
-      var isVice = Ln.vice === p.id;
       var isOuro = Ln.reservaOuro === p.id;
       var posLabel = (RB.POS[p.posicao] && RB.POS[p.posicao].abbr) || p.posicao;
 
@@ -403,11 +398,10 @@
       if (isSlot && p.posicao !== 'TEC') {
         html += '<div class="btn-row">' +
           '<button class="btn ' + (isCap ? 'secondary' : 'primary') + ' sm" data-ps="cap"' + (isCap ? ' disabled' : '') + '>' + (isCap ? 'Capitão atual' : 'Escolher como capitão') + '</button>' +
-          '<button class="btn ' + (isVice ? 'secondary' : 'primary') + ' sm" data-ps="vice"' + (isVice ? ' disabled' : '') + '>' + (isVice ? 'Vice atual' : 'Escolher como vice') + '</button>' +
         '</div>';
       }
       if (isSlot && p.posicao === 'TEC') {
-        html += '<div class="note">' + ui.icon('info') + '<span>Técnico não entra no limite por clube e não pode ser capitão ou vice.</span></div>';
+        html += '<div class="note">' + ui.icon('info') + '<span>Técnico não entra no limite por clube e não pode ser capitão.</span></div>';
       }
       if (!isSlot) {
         var teto = RB.tetoReserva(Ln, p.posicao, playersById);
@@ -439,10 +433,6 @@
                 RB.store.setCapitao(p.id);
                 ui.closeSheet(); draw();
                 ui.toast(p.apelido + ' é o capitão!', 'ok');
-              } else if (act === 'vice') {
-                RB.store.setVice(p.id);
-                ui.closeSheet(); draw();
-                ui.toast(p.apelido + ' é o vice-capitão!', 'ok');
               } else if (act === 'ouro') {
                 RB.store.setReservaOuro(p.id);
                 ui.closeSheet(); draw();
