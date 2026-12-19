@@ -2847,3 +2847,30 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .auth-success{text-align:center;align-items:center;padding:28px 20px}.auth-success strong{font-size:21px}.auth-success p{font-size:13px;color:#777}
 .success-mark{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e9f7ed;color:#23834a;font-size:28px;font-weight:800}
 @media(max-width:390px){.auth-card{padding:16px}.color-options{gap:7px 3px}.auth-grid{gap:7px}}
+
+
+/* Perfil de técnico sem foto cadastrada: substitui o retrato de demonstração. */
+.coach-photo-placeholder{
+  position:absolute;z-index:3;right:2%;bottom:0;
+  width:48%;height:86%;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;border-radius:48% 48% 8px 8px;
+  border:1px solid rgba(255,135,57,.35);
+  background:
+    radial-gradient(ellipse at 50% 28%,rgba(255,139,65,.28),transparent 44%),
+    linear-gradient(145deg,rgba(255,255,255,.07),rgba(0,0,0,.3));
+  color:rgba(255,145,75,.82);
+  pointer-events:none;user-select:none;
+}
+.coach-photo-placeholder:before{
+  content:"";position:absolute;width:34%;height:34%;top:16%;
+  border-radius:50%;background:rgba(255,145,75,.16);
+  box-shadow:0 0 24px rgba(255,106,23,.12);
+}
+.coach-photo-placeholder:after{
+  content:"";position:absolute;width:68%;height:48%;bottom:-8%;
+  border-radius:48% 48% 0 0;background:rgba(255,145,75,.13);
+}
+.coach-photo-placeholder span{
+  position:relative;z-index:1;margin-top:23%;font-size:clamp(27px,8vw,48px);
+  line-height:1;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 14px rgba(0,0,0,.5);
+}
