@@ -240,7 +240,7 @@
             var selected = tab.route === initialRoute;
             return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '" aria-label="' + tab.label + '"' +
               (selected ? ' aria-current="page"' : '') + '>' +
-              '<span class="nav-icon-wrap">' + RB.ui.icon(tab.icon) + '</span>' +
+              '<span class="nav-icon-wrap">' + (tab.route === 'escalacao' ? '<img class="nav-custom-icon" src="./assets/meu-time-icon.png" alt="">' : RB.ui.icon(tab.icon)) + '</span>' +
               '<span class="nav-label">' + tab.label + '</span></button>';
           }).join('') +
           '<button class="nav-install" type="button" data-install hidden aria-label="Instalar aplicativo">' +
