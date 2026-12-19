@@ -2185,7 +2185,15 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .nav-icon-wrap .ico{
   width:21px;height:21px;
 }
-.nav-icon-wrap .nav-custom-icon{width:22px!important;height:24px!important;object-fit:contain;display:block;}
+.nav-icon-wrap .nav-custom-icon{
+  width:22px!important;height:24px!important;display:block;
+  background-color:currentColor;
+  -webkit-mask-image:url('https://cdn-icons-png.flaticon.com/512/3564/3564388.png');
+  mask-image:url('https://cdn-icons-png.flaticon.com/512/3564/3564388.png');
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain;
+}
 .nav-item.active .nav-icon-wrap{color:#28292D}
 .nav-item .nav-label{
   position:relative;z-index:2;
@@ -2700,9 +2708,9 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .coach-rank strong{font-size:clamp(18px,5.3vw,25px);color:var(--coach-secondary)}
 .coach-photo{
   position:absolute;z-index:4;
-  right:-2%;bottom:-3%;
-  width:72%;height:128%;
-  object-fit:contain;object-position:center bottom;
+  right:-5%;bottom:-3%;
+  width:56%;height:128%;
+  object-fit:contain;object-position:right bottom;
   filter:drop-shadow(-8px 3px 9px rgba(0,0,0,.72)) drop-shadow(0 0 8px rgba(var(--coach-primary-rgb),.28));
   pointer-events:none;user-select:none;
 }
@@ -2713,7 +2721,7 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 @media(min-width:430px){
   .coach-card-content{padding:16px 0 14px 17px}
   .coach-name{font-size:25px}
-  .coach-photo{width:72%;height:128%}
+  .coach-photo{width:56%;height:128%}
 }
 @media(max-width:360px){
   .coach-card{min-height:180px}
@@ -2883,4 +2891,29 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .coach-photo-placeholder span{
   position:relative;z-index:1;margin-top:23%;font-size:clamp(27px,8vw,48px);
   line-height:1;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 14px rgba(0,0,0,.5);
+}
+
+
+/* Ajustes solicitados: camisa menor no campo e espaço limpo para identificação. */
+.slot.is-empty .slot-circle,
+.slot.is-filled .slot-circle{
+  width:40px!important;height:40px!important;
+}
+.slot .slot-shirt{
+  width:100%!important;height:82%!important;
+  object-fit:contain!important;
+}
+.slot .slot-name{
+  margin-top:0!important;
+  padding:1px 5px!important;
+  line-height:1.15!important;
+}
+.slot .slot-tagpos.price{display:none!important}
+@media(max-width:430px){
+  .slot.is-empty .slot-circle,
+  .slot.is-filled .slot-circle{
+    width:35px!important;height:35px!important;
+  }
+  .slot .slot-shirt{height:82%!important}
+  .slot .slot-name{margin-top:0!important;font-size:7.5px!important}
 }
