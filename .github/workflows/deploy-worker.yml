@@ -45,3 +45,14 @@ jobs:
             -H "Origin: https://resenhabmp.github.io" \
             -H "Access-Control-Request-Method: POST" \
             -H "Access-Control-Request-Headers: content-type"
+
+      - name: Testar POST de cadastro e resposta CORS
+        run: |
+          set -e
+          RESPONSE=$(curl --silent --show-error --include --request POST https://bmp-api.resenhabmp.workers.dev/auth/register \
+            --header "Origin: https://resenhabmp.github.io" \
+            --header "Content-Type: application/json" \
+            --data '{}')
+          echo "$RESPONSE"
+          echo "$RESPONSE" | grep -qi 'access-control-allow-origin: https://resenhabmp.github.io'
+          echo "$RESPONSE" | grep -q '"error"'
