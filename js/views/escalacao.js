@@ -211,21 +211,20 @@
         var teto = RB.tetoReserva(Ln, pos, playersById);
         if (!p) {
           return '<button class="bslot is-empty" data-bench="' + pos + '" aria-label="Escolher reserva ' + ui.posName(pos) + '">' +
-            '<span class="bslot-name ghost">' + pos + '</span>' +
-            '<span class="bslot-circle"><span class="slot-plus">' + ui.icon('plus') + '</span></span>' +
+            '<span class="bslot-circle"><img class="slot-shirt" src="./img/camisa/1B.png" alt="" draggable="false"></span>' +
             '<span class="bslot-pos">' + pos + '</span>' +
           '</button>';
         }
         var over = teto != null && p.preco > teto + 0.004;
         var ouro = Ln.reservaOuro === p.id;
         return '<button class="bslot is-filled' + (over ? ' over' : '') + '" data-bench="' + pos + '" aria-label="' + esc(p.apelido) + '">' +
-          '<span class="bslot-name">' + esc(ui.playerShort(p)) + '</span>' +
           '<span class="bslot-circle">' +
-            '<span class="slot-face">' + PERSON_SVG + '</span>' +
+            '<img class="slot-shirt" src="./img/camisa/1A.png" alt="" draggable="false">' +
             '<span class="slot-club">' + miniShield(p.clubeId) + '</span>' +
             '<span class="slot-check">' + ui.icon('check') + '</span>' +
             (ouro ? '<span class="slot-faixa ouro">' + ui.icon('star') + '</span>' : '') +
           '</span>' +
+          '<span class="bslot-name">' + esc(p.apelido) + '</span>' +
           '<span class="bslot-pos">' + pos + '</span>' +
         '</button>';
       }).join('');
@@ -273,14 +272,12 @@
         '</section>' +
 
         '<div class="lineup-bar">' +
-          '<button class="lb-btn lb-icon" id="lb-tools" aria-label="Ferramentas">' + ui.icon('dotsV') + '</button>' +
           '<button class="lb-btn lb-scheme" id="lb-scheme" aria-label="Esquema ' + esc(f.label) + '. Trocar esquema">' + esc(f.label) + ui.icon('chevD') + '</button>' +
-          '<button class="lb-btn lb-icon lb-bench" id="lb-bench" aria-label="Ir para os reservas">' + ui.icon('bench') + '</button>' +
-          '<button class="lb-btn lb-res" id="lb-res"><small>reservas</small><strong class="' + (bench.filled === bench.total ? 'ready' : '') + '">' + bench.filled + '/' + bench.total + '</strong></button>' +
-          '<button class="lb-save' + (valido ? ' on' : '') + '" id="lb-save">Salvar</button>' +
+          '<button class="lb-btn lb-icon" id="lb-tools" aria-label="Ferramentas">' + ui.icon('dotsV') + '</button>' +
+          '<button class="lb-save' + (valido ? ' on' : '') + '" id="lb-save" aria-label="Salvar escalação" title="Salvar">' +
+            '<svg class="whistle-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 10.2h10.1a4.1 4.1 0 0 1 0 8.2H8.1a4.9 4.9 0 0 1-4.9-4.9v-3.3Z"/><path d="M13.3 10.2 16 6.8l4.7 1.1-2.3 3.1M6.2 10.2V7.8a2 2 0 0 1 2-2h3.2M8.2 14.3h3.7"/></svg>' +
+          '</button>' +
         '</div>' +
-
-        clubStripHtml() +
 
         adCarouselHtml() +
 
@@ -289,12 +286,12 @@
         '</div>' +
 
         '<section class="bench-section" id="bench-section">' +
-          '<div class="bench-head"><h3>Reservas</h3><small>' + bench.filled + '/' + bench.total + '</small></div>' +
+          '<div class="bench-head"><h3>Reservas</h3></div>' +
           '<div class="bench-row' + (bench.posList.length === 4 ? ' four' : '') + '">' + benchHtml() + '</div>' +
           warnHtml +
         '</section>' +
 
-        '<div class="lineup-hint">' + ui.icon('info') + '<span>Toque em um jogador para definir <b>capitão</b>, <b>vice</b> ou <b>reserva de ouro</b>. O reserva não pode custar mais que o titular mais barato da posição.</span></div>';
+        '';
 
       bind();
       startAdCarousel();
@@ -327,8 +324,6 @@
 
       viewEl.querySelector('#lb-tools').addEventListener('click', openTools);
       viewEl.querySelector('#lb-scheme').addEventListener('click', openSchemePicker);
-      viewEl.querySelector('#lb-bench').addEventListener('click', focusBench);
-      viewEl.querySelector('#lb-res').addEventListener('click', focusBench);
       viewEl.querySelector('#lb-save').addEventListener('click', saveLineup);
     }
 
