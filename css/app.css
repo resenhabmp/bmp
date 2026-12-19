@@ -3214,3 +3214,14 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
     font-size:7.5px!important;
   }
 }
+
+/* Ícones oficiais Lucide e estado ativo sempre monocromático. */
+.bottom-nav .nav-icon-wrap{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:34px!important;color:#242424!important}
+.bottom-nav .nav-icon-wrap i{display:flex!important;align-items:center!important;justify-content:center!important;width:27px!important;height:27px!important;color:#242424!important}
+.bottom-nav .nav-icon-wrap svg{display:block!important;width:27px!important;height:27px!important;fill:none!important;stroke:#242424!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.bottom-nav .nav-item,.bottom-nav .nav-item.active{color:#242424!important}
+.bottom-nav .nav-item > .nav-label,.bottom-nav .nav-item.active > .nav-label{display:block!important;color:#242424!important;font-weight:800!important}
+.bottom-nav .nav-item.active .nav-icon-wrap,.bottom-nav .nav-item.active .nav-icon-wrap svg,.bottom-nav .nav-item.active .nav-label{color:#242424!important;stroke:#242424!important}
+.bottom-nav .nav-item.active::after{height:3px!important;background:#242424!important}
+.bottom-nav .nav-item.active,.bottom-nav .nav-item.active span{background:transparent!important;box-shadow:none!important}
+@media(max-width:399px){.bottom-nav .nav-icon-wrap i,.bottom-nav .nav-icon-wrap svg{width:25px!important;height:25px!important}}
