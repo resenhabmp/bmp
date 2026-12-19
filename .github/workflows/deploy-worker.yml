@@ -51,7 +51,7 @@ jobs:
           set -e
           RESPONSE=$(curl --silent --show-error --include --request POST https://bmp-api.resenhabmp.workers.dev/auth/register \
             --header "Origin: https://resenhabmp.github.io" \
-            --header "Content-Type: application/json" \
+            --header "Content-Type: text/plain;charset=UTF-8" \
             --data '{}')
           echo "$RESPONSE"
           echo "$RESPONSE" | grep -qi 'access-control-allow-origin: https://resenhabmp.github.io'
