@@ -2808,3 +2808,42 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
   .lineup-bar .lb-action .ico{width:18px;height:18px}
   .lineup-bar .save-icon{width:22px;height:22px}
 }
+
+
+/* Cadastro Resenha BMP: fluxo em etapas */
+.auth-card{width:100%;background:#fff;border:1px solid #e8e8e8;border-radius:20px;padding:20px;box-shadow:0 12px 32px rgba(25,25,25,.07);display:flex;flex-direction:column;gap:13px}
+.auth-heading{display:flex;flex-direction:column;gap:5px;margin-bottom:3px}
+.auth-heading>span,.auth-progress>span,.color-title,.auth-field>span,.team-preview small,.auth-success>span{font-size:10px;letter-spacing:.12em;font-weight:800;color:#e66b2d}
+.auth-heading strong{font-size:23px;letter-spacing:-.04em;line-height:1.1}
+.auth-heading small{font-size:12px;color:#777}
+.auth-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.auth-field>span{color:#777;font-size:9px}
+.auth-field input{height:47px;width:100%;border:1px solid #e3e3e3;border-radius:11px;padding:0 13px;background:#fafafa;font:500 14px var(--font);outline:none}
+.auth-field input:focus{border-color:#f07832;background:#fff;box-shadow:0 0 0 3px rgba(240,120,50,.12)}
+.auth-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-progress{display:flex;justify-content:space-between;align-items:center}
+.auth-progress b{font-size:10px;color:#888}
+.auth-progress-track{height:4px;background:#f0efed;border-radius:9px;overflow:hidden;margin-top:-7px}
+.auth-progress-track i{display:block;height:100%;background:#f07832;border-radius:9px;transition:width .2s}
+.auth-buttons{display:flex;gap:9px}.auth-buttons .btn{flex:1}
+.auth-switch{text-align:center;font-size:11px;color:#888;padding-top:3px}
+.auth-switch button{color:#e66b2d;font-weight:800;margin-left:3px}
+.auth-message{font-size:11px;min-height:0;margin:0;color:#26804a}.auth-message.error{color:#c43b2f}
+.auth-submit{height:50px;margin-top:3px}
+.color-panel{border:1px solid #eee;border-radius:15px;padding:13px;background:#fcfbfa}
+.color-title{display:flex;justify-content:space-between;align-items:center;color:#333}
+.color-title small{font-size:9px;color:#e66b2d}
+.color-options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin-top:13px}
+.color-choice{display:flex;align-items:center;flex-direction:column;gap:6px;padding:8px 2px;border:1px solid transparent;border-radius:11px;color:#666;font-size:10px}
+.color-choice i,.preview-dots i{width:27px;height:27px;border-radius:50%;background:var(--swatch);border:1px solid #ddd;box-shadow:inset 0 0 0 2px #fff}
+.color-choice.selected{background:#fff1e9;border-color:#f5b28e;color:#b94c18;font-weight:800}
+.color-choice.selected i{outline:2px solid #f07832;outline-offset:2px}
+.color-count{text-align:right;font-size:10px;color:#888;margin-top:7px}
+.team-preview{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:#252629;color:#fff}
+.preview-shield{width:42px;height:46px;display:grid;place-items:center;background:#f07832;color:#222;font-size:23px;font-weight:900;clip-path:polygon(0 0,100% 0,92% 75%,50% 100%,8% 75%)}
+.team-preview small{display:block;color:#ffad7a;font-size:8px}.team-preview strong{display:block;font-size:13px;margin:2px 0 5px}
+.preview-dots{display:flex;gap:5px}.preview-dots i{width:13px;height:13px;box-shadow:none;border:1px solid #ffffff66}
+.auth-security{padding:11px 12px;border-radius:11px;background:#fff5ee;color:#995027;font-size:11px;line-height:1.4}
+.auth-success{text-align:center;align-items:center;padding:28px 20px}.auth-success strong{font-size:21px}.auth-success p{font-size:13px;color:#777}
+.success-mark{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#e9f7ed;color:#23834a;font-size:28px;font-weight:800}
+@media(max-width:390px){.auth-card{padding:16px}.color-options{gap:7px 3px}.auth-grid{gap:7px}}
