@@ -3255,3 +3255,26 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
     bottom:100px!important;
   }
 }
+
+
+/* CAMPO E BANCO: camisa sempre atrás do identificador do jogador/posição.
+   Remove a camada criada pelo deslocamento da camisa no banco. */
+.pitch .slot .slot-circle,
+.bench-row .bslot .bslot-circle{
+  position:relative!important;
+  z-index:1!important;
+  transform:none!important;
+}
+.pitch .slot .slot-shirt,
+.bench-row .bslot .slot-shirt{
+  position:relative!important;
+  z-index:1!important;
+}
+.pitch .slot .slot-name,
+.pitch .slot .slot-tagpos,
+.bench-row .bslot .bslot-name,
+.bench-row .bslot .bslot-pos{
+  position:relative!important;
+  z-index:10!important;
+  isolation:isolate;
+}
