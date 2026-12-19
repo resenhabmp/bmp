@@ -16,6 +16,7 @@ RB.store = (function () {
   function defaults() {
     return {
       session: { logged: false, nome: 'Resenha', timeNome: 'Resenha BMP FC' },
+      coachProfile: { nome: 'MARIO CÉSAR', timeNome: 'RESENHA FC', temporada: '2026/27', ranking: '12º', escudo: '', siglaEscudo: 'RF', foto: './img/tecnicos/mario-cesar.jfif' },
       lineup: emptyLineup(),
       lineupSavedAt: null,
       resenhas: RB.DATA.seedResenhas(),
@@ -90,6 +91,7 @@ RB.store = (function () {
       if (state[k] == null) state[k] = d[k];
     });
     if (!state.session || typeof state.session !== 'object') state.session = d.session;
+    state.coachProfile = Object.assign({}, d.coachProfile, state.coachProfile || {});
     if (!state.config || typeof state.config !== 'object') state.config = d.config;
     if (!Array.isArray(state.resenhas)) state.resenhas = d.resenhas;
     if (!Array.isArray(state.ligas)) state.ligas = [];
@@ -286,6 +288,13 @@ RB.store = (function () {
     },
 
     /* ---------- Config ---------- */
+    updateCoachProfile: function (patch) {
+      if (!patch || typeof patch !== 'object') return;
+      Object.keys(patch).forEach(function (key) {
+        if (['nome','timeNome','temporada','ranking','escudo','siglaEscudo','foto'].indexOf(key) >= 0) state.coachProfile[key] = String(patch[key] == null ? '' : patch[key]);
+      });
+      save();
+    },
     updateProfile: function (nome, timeNome) {
       if (nome) state.session.nome = nome;
       if (timeNome) state.session.timeNome = timeNome;

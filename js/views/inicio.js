@@ -1,4 +1,4 @@
-/* RESENHA BMP — Início (clean: hero compacto, atalhos ilustrados, carrossel de jogos) */
+/* RESENHA BMP — Início */
 (function () {
   'use strict';
   RB.views.inicio = function (viewEl) {
@@ -11,6 +11,15 @@
     var me = null;
     mainRows.forEach(function (r) { if (r.me) me = r; });
 
+    var coach = st.coachProfile || {};
+    var coachName = esc(coach.nome || 'MARIO CÉSAR');
+    var teamName = esc(coach.timeNome || st.session.timeNome || 'RESENHA FC');
+    var season = esc(coach.temporada || '2026/27');
+    var ranking = esc(coach.ranking || '—');
+    var crest = coach.escudo
+      ? '<img class="coach-crest-img" src="' + esc(coach.escudo) + '" alt="Escudo ' + teamName + '">'
+      : '<span class="coach-crest-fallback"><b>' + esc(coach.siglaEscudo || 'RF') + '</b><i>⚽</i></span>';
+    var coachPhoto = esc(coach.foto || './img/tecnicos/mario-cesar.jfif');
 
     var resenhas = st.resenhas.slice().sort(function (a, b) { return b.ts - a.ts; });
     var resenhaHtml = resenhas.length
@@ -22,32 +31,29 @@
         }).join('')
       : '<div class="empty">' + ui.icon('chat') + '<strong>A resenha está vazia</strong><small>Seja o primeiro a soltar uma zoeira.</small></div>';
 
-    var capHtml = team.capitao
-      ? esc(ui.playerShort(team.capitao)) + (team.capEntrou && team.bonusCapitao ? ' <b class="num">+' + ui.fmtPts(team.bonusCapitao) + '</b>' : '')
-      : '—';
-
     viewEl.innerHTML =
       '<p class="hello">Fala, <b>' + esc(st.session.nome) + '</b></p>' +
-
-      '<section class="card orange hero-card">' +
-        '<div class="hero-main">' +
-          '<div class="hero-kicker">Seu time</div>' +
-          '<div class="hero-team">' + esc(st.session.timeNome) + '</div>' +
-          '<div class="hero-score"><span class="hero-num num">' + ui.fmtPts(team.total) + '</span><span class="hero-unit">pts</span></div>' +
+      '<section class="coach-card" aria-label="Carteira do técnico">' +
+        '<div class="coach-card-panel">' +
+          '<div class="coach-card-grid"></div>' +
+          '<div class="coach-card-glow"></div>' +
         '</div>' +
-        '<div class="hero-side">' +
-          (me ? '<span class="badge pos">#' + me.pos + ' · ' + esc(main.nome) + '</span>' : '') +
-          '<span class="hero-illo">' + ui.illo('bolt') + '</span>' +
+        '<div class="coach-card-content">' +
+          '<div class="coach-kicker"><span class="coach-kicker-mark">◆</span> TÉCNICO <small>FANTASY MANAGER</small></div>' +
+          '<h2 class="coach-name">' + coachName + '</h2>' +
+          '<div class="coach-team-row">' +
+            '<div class="coach-crest">' + crest + '</div>' +
+            '<div class="coach-team-copy"><strong>' + teamName + '</strong><small>SEU CLUBE</small></div>' +
+          '</div>' +
+          '<div class="coach-stats">' +
+            '<div class="coach-stat"><small>TEMPORADA</small><strong>' + season + '</strong></div>' +
+            '<div class="coach-stat coach-rank"><small>RANKING</small><strong>' + ranking + '</strong></div>' +
+          '</div>' +
         '</div>' +
-        '<div class="hero-meta">' +
-          '<span>Base <b class="num">' + ui.fmtPts(team.base) + '</b></span>' +
-          '<span>Cap <b>' + capHtml + '</b></span>' +
-          '<span>Vice <b>' + (team.vice ? esc(ui.playerShort(team.vice)) : '—') + '</b></span>' +
-        '</div>' +
+        '<img class="coach-photo" src="' + coachPhoto + '" alt="Técnico ' + coachName + '">' +
+        '<span class="coach-card-index">RBM / MANAGER</span>' +
       '</section>' +
-
       '<div class="section-head"><h2>Resenha</h2><button class="link" data-go="resenha">Abrir' + ui.icon('chevR') + '</button></div>' +
       resenhaHtml;
-
   };
 })();
