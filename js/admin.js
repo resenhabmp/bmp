@@ -50,6 +50,32 @@
     catch(e){showMessage(e.message);button.disabled=false;button.textContent='TENTAR NOVAMENTE';}
   });
   document.getElementById('refresh').addEventListener('click',load);
+  var passwordForm=document.getElementById('password-form');
+  var passwordMessage=document.getElementById('password-message');
+  passwordForm.addEventListener('submit',async function(event){
+    event.preventDefault();
+    var values=new FormData(passwordForm);
+    var currentPassword=String(values.get('current_password')||'');
+    var newPassword=String(values.get('new_password')||'');
+    var confirmPassword=String(values.get('confirm_password')||'');
+    var button=document.getElementById('change-password-button');
+    passwordMessage.textContent='';
+    passwordMessage.className='';
+    if(newPassword.length<6){passwordMessage.textContent='A nova senha deve ter pelo menos 6 caracteres.';passwordMessage.style.color='#a33';return;}
+    if(newPassword!==confirmPassword){passwordMessage.textContent='A confirmação não confere.';passwordMessage.style.color='#a33';return;}
+    button.disabled=true;button.textContent='SALVANDO...';
+    try{
+      var result=await request('/auth/change-password','POST',{current_password:currentPassword,new_password:newPassword});
+      passwordForm.reset();
+      passwordMessage.textContent=result.message||'Senha alterada com sucesso.';
+      passwordMessage.style.color='#287448';
+    }catch(error){
+      passwordMessage.textContent=error.message;
+      passwordMessage.style.color='#a33';
+    }finally{
+      button.disabled=false;button.textContent='SALVAR NOVA SENHA';
+    }
+  });
   document.getElementById('logout').addEventListener('click',async function(){
     try{if(token)await request('/auth/logout','POST',{});}catch(e){}
     localStorage.removeItem('bmp_auth_token');location.replace('./index.html');
