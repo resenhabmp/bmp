@@ -3237,3 +3237,21 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
     margin-bottom:100px!important;
   }
 }
+
+
+/* AJUSTE FINO: o stage ocupa toda a área; somente o card ativo
+   reserva espaço acima do menu. Evita faixa/camada de fundo atrás do menu. */
+.stage{
+  margin-bottom:0!important;
+}
+.screen{
+  bottom:112px!important;
+}
+@media(max-width:399px){
+  .stage{
+    margin-bottom:0!important;
+  }
+  .screen{
+    bottom:100px!important;
+  }
+}
