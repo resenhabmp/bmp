@@ -144,5 +144,9 @@ export default {
     return response({ok:true,status},200,origin||ORIGIN);
   }
   return fail("Endpoint não encontrado.",404);
+  } catch (error) {
+    console.error("BMP API internal error:", error);
+    return response({error:"Erro interno na API. A equipe já pode identificar o detalhe nos logs."},500,allowedOrigin(request)||ORIGIN);
+  }
  }
 };
