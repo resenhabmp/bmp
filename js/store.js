@@ -16,7 +16,7 @@ RB.store = (function () {
   function defaults() {
     return {
       session: { logged: false, nome: 'Resenha', timeNome: 'Resenha BMP FC' },
-      coachProfile: { nome: '', timeNome: '', temporada: '2026/27', ranking: '—', escudo: '', siglaEscudo: '', foto: '', cores: [], camisaA: '', camisaB: '' },
+      coachProfile: { nome: '', timeNome: '', temporada: '2027', ranking: '—', escudo: '', siglaEscudo: '', foto: '', cores: [], camisaA: '', camisaB: '' },
       lineup: emptyLineup(),
       lineupSavedAt: null,
       resenhas: RB.DATA.seedResenhas(),
