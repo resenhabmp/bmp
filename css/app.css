@@ -3059,9 +3059,6 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 .bslot .bslot-circle{
   transform:translateY(-5px)!important;
 }
-.bslot .slot-shirt{
-  transform:translateY(-5px)!important;
-}
 .bslot .bslot-name{
   position:relative!important;
   z-index:2!important;
@@ -3069,6 +3066,5 @@ html,body,#app,.shell,.stage{overscroll-behavior:auto}
 }
 @media(max-width:430px){
   .bslot .bslot-circle{transform:translateY(-4px)!important}
-  .bslot .slot-shirt{transform:translateY(-4px)!important}
   .bslot .bslot-name{margin-top:8px!important}
 }
