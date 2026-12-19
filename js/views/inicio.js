@@ -12,14 +12,19 @@
     mainRows.forEach(function (r) { if (r.me) me = r; });
 
     var coach = st.coachProfile || {};
-    var coachName = esc(coach.nome || 'MARIO CÉSAR');
+    var coachNameRaw = coach.nome || st.session.nome || 'SEU NOME';
+    var coachName = esc(coachNameRaw);
     var teamName = esc(coach.timeNome || st.session.timeNome || 'RESENHA FC');
     var season = esc(coach.temporada || '2026/27');
     var ranking = esc(coach.ranking || '—');
     var crest = coach.escudo
       ? '<img class="coach-crest-img" src="' + esc(coach.escudo) + '" alt="Escudo ' + teamName + '">'
       : '<span class="coach-crest-fallback"><b>' + esc(coach.siglaEscudo || 'RF') + '</b><i>⚽</i></span>';
-    var coachPhoto = esc(coach.foto || './img/tecnicos/mario-cesar.jfif');
+    var coachPhoto = String(coach.foto || '').trim();
+    var coachInitials = String(coachNameRaw).split(/\\s+/).filter(Boolean).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('') || 'FC';
+    var coachPhotoMarkup = coachPhoto
+      ? '<img class="coach-photo" src="' + esc(coachPhoto) + '" alt="Técnico ' + coachName + '">'
+      : '<div class="coach-photo-placeholder" aria-label="Imagem do técnico ainda não cadastrada"><span>' + esc(coachInitials) + '</span></div>';
 
     var resenhas = st.resenhas.slice().sort(function (a, b) { return b.ts - a.ts; });
     var resenhaHtml = resenhas.length
@@ -50,10 +55,23 @@
             '<div class="coach-stat coach-rank"><small>RANKING</small><strong>' + ranking + '</strong></div>' +
           '</div>' +
         '</div>' +
-        '<img class="coach-photo" src="' + coachPhoto + '" alt="Técnico ' + coachName + '">' +
+        coachPhotoMarkup +
         '<span class="coach-card-index">RBM / MANAGER</span>' +
       '</section>' +
       '<div class="section-head"><h2>Resenha</h2><button class="link" data-go="resenha">Abrir' + ui.icon('chevR') + '</button></div>' +
       resenhaHtml;
+
+    var coachImage = viewEl.querySelector('.coach-photo');
+    if (coachImage) {
+      coachImage.addEventListener('error', function () {
+        var placeholder = document.createElement('div');
+        placeholder.className = 'coach-photo-placeholder';
+        placeholder.setAttribute('aria-label', 'Imagem do técnico ainda não cadastrada');
+        var initials = document.createElement('span');
+        initials.textContent = coachInitials;
+        placeholder.appendChild(initials);
+        coachImage.replaceWith(placeholder);
+      }, { once: true });
+    }
   };
 })();
