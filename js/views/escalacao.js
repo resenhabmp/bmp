@@ -262,10 +262,9 @@
         '<div class="lineup-bar">' +
           '<button class="lb-btn lb-scheme" id="lb-scheme" aria-label="Esquema ' + esc(f.label) + '. Trocar esquema">' + esc(f.label) + ui.icon('chevD') + '</button>' +
           '<button class="lb-btn lb-action" id="lb-auto" aria-label="Escalação automática" title="Escalação automática">' + ui.icon('bolt') + '</button>' +
-          '<button class="lb-btn lb-action" id="lb-bench" aria-label="Preencher reservas" title="Preencher reservas">' + ui.icon('bench') + '</button>' +
           '<button class="lb-btn lb-action" id="lb-clear" aria-label="Limpar escalação" title="Limpar escalação">' + ui.icon('trash') + '</button>' +
           '<button class="lb-save' + (valido ? ' on' : '') + '" id="lb-save" aria-label="Salvar escalação" title="Salvar">' +
-            '<img class="save-icon" src="./img/icones/salvar.webp" alt="">' +
+            '<svg class="save-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5h13.2L21 7.3v13.2H3V3.5h1Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M7 3.8v6h9v-6M7 20v-6.2h10V20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M14.5 4v3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>' +
           '</button>' +
         '</div>' +
 
@@ -283,6 +282,7 @@
 
         '';
 
+      if (RB.addScreenHeading) RB.addScreenHeading('escalacao', viewEl);
       bind();
       startAdCarousel();
     }
@@ -311,7 +311,6 @@
       });
 
       viewEl.querySelector('#lb-auto').addEventListener('click', autoLineup);
-      viewEl.querySelector('#lb-bench').addEventListener('click', fillReserves);
       viewEl.querySelector('#lb-clear').addEventListener('click', confirmClear);
       viewEl.querySelector('#lb-scheme').addEventListener('click', openSchemePicker);
       viewEl.querySelector('#lb-save').addEventListener('click', saveLineup);
@@ -718,48 +717,6 @@
       RB.store.applyLineup(res);
       draw();
       ui.toast('Escalação automática montada', 'ok');
-    }
-
-    function fillReserves() {
-      var f = RB.formacaoAtual(L());
-      var posList = RB.benchPositions(f);
-      var used = usedMap(null);
-      var counts = RB.clubeCounts(L(), playersById);
-      var filled = 0, missing = [];
-
-      posList.forEach(function (pos) {
-        if (playersById[L().bench[pos]]) return;
-        var teto = RB.tetoReserva(L(), pos, playersById);
-        var cands = RB.DATA.players.filter(function (p) { return p.posicao === pos && !used[p.id]; })
-          .sort(function (a, b) { return a.preco - b.preco || b.pontos - a.pontos; });
-        var pick = null;
-        for (var i = 0; i < cands.length; i++) {
-          var p = cands[i];
-          if (teto != null && p.preco > teto + 0.004) continue;
-          if (p.posicao !== 'TEC' && (counts[p.clubeId] || 0) >= RB.RULES.limitePorClube) continue;
-          pick = p; break;
-        }
-        if (pick) {
-          RB.store.setBench(pos, pick.id);
-          used[pick.id] = true;
-          counts[pick.clubeId] = (counts[pick.clubeId] || 0) + 1;
-          filled++;
-        } else {
-          missing.push(pos);
-        }
-      });
-
-      if (!L().reservaOuro) {
-        var first = posList.map(function (pos) { return L().bench[pos]; }).filter(Boolean)[0];
-        if (first) RB.store.setReservaOuro(first);
-      }
-
-      draw();
-      if (filled) {
-        ui.toast(filled + (filled === 1 ? ' reserva preenchido' : ' reservas preenchidas') + (missing.length ? ' · sem opção para ' + missing.join(', ') : ''), 'ok');
-      } else {
-        ui.toast(missing.length ? 'Sem opções dentro do teto para ' + missing.join(', ') : 'Os reservas já estão completos', 'err');
-      }
     }
 
     function confirmClear() {

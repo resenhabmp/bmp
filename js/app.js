@@ -291,6 +291,8 @@
     if (route === 'parciais') return; // O módulo já possui título e subtítulo próprios.
     var info = ROUTE_INFO[route];
     if (route === 'escalacao') {
+      var previousHeader = viewEl.querySelector('.scr-head-team');
+      if (previousHeader) previousHeader.remove();
       var st = RB.store.state;
       var team = RB.computeTeam(st.lineup, RB.DATA.playersById);
       var shield = '<svg viewBox="0 0 44 48" aria-hidden="true"><path d="M22 2.5 40 9v13.5c0 10-6.4 17-18 21.5C10.4 39.5 4 32.5 4 22.5V9z" fill="#B4BAC3"/><path d="M22 2.5 40 9v4L22 6.7 4 13V9z" fill="#A6ADB7"/></svg>';
@@ -317,6 +319,9 @@
       '</div>'
     );
   }
+
+  // Permite que a tela Meu Time atualize os valores do cabeçalho após cada ação.
+  RB.addScreenHeading = addScreenHeading;
 
   function mountRoute(route, force) {
     var screen = screens[route];
