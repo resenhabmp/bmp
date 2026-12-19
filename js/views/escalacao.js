@@ -200,12 +200,9 @@
       return '<button class="' + cls + '" data-slot="' + d.id + '" style="' + style + '" aria-label="' + esc(p.apelido) + '">' +
         '<span class="slot-circle">' +
           '<img class="slot-shirt" src="' + esc(teamShirtPath('home')) + '" alt="" draggable="false">' +
-          '<span class="slot-club">' + miniShield(p.clubeId) + '</span>' +
-          '<span class="slot-check">' + ui.icon('check') + '</span>' +
           tag +
         '</span>' +
         '<span class="slot-name">' + esc(p.apelido) + '</span>' +
-        '<span class="slot-tagpos price">' + ui.fmtMoney(p.preco) + '</span>' +
       '</button>';
     }
 
