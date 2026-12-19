@@ -1,50 +1,40 @@
-/* RESENHA BMP — autenticação via BMP API */
+/* RESENHA BMP — autenticação e cadastro em etapas */
 (function () {
   'use strict';
-  var API = 'https://bmp-api.resenhabmp.workers.dev';
-  function request(path, data, token) {
-    return fetch(API + path, {
-      method: data ? 'POST' : 'GET',
-      headers: Object.assign({'content-type':'application/json'}, token ? {Authorization:'Bearer '+token} : {}),
-      body: data ? JSON.stringify(data) : undefined
-    }).then(function(r){return r.json().then(function(v){if(!r.ok)throw new Error(v.error||'Falha na solicitação.');return v;});});
+  var API='https://bmp-api.resenhabmp.workers.dev';
+  function request(path,data,token){
+    return fetch(API+path,{method:data?'POST':'GET',headers:Object.assign({'content-type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:data?JSON.stringify(data):undefined})
+      .then(function(r){return r.json().then(function(v){if(!r.ok)throw new Error(v.error||'Não foi possível concluir.');return v;});});
   }
-  RB.views.login = function (el) {
-    var ui=RB.ui, mode='login';
-    var feats=[{illo:'pulse',title:'Parciais ao vivo'},{illo:'trophy',title:'Ligas com amigos'},{illo:'chat',title:'Resenha aberta'}].map(function(f){
-      return '<div class="login-feat"><span class="feat-ico">'+ui.illo(f.illo)+'</span><strong>'+f.title+'</strong></div>';
-    }).join('');
+  RB.views.login=function(el){
+    var mode='login',step=1,formData={};
+    var colors=[['Preto','#171717'],['Branco','#fff'],['Laranja','#f07832'],['Vermelho','#e53935'],['Azul','#1976d2'],['Verde','#26804a'],['Amarelo','#f4c542'],['Roxo','#7b4bb7']];
+    var feats=[['pulse','Parciais ao vivo'],['trophy','Ligas com amigos'],['chat','Resenha aberta']].map(function(f){return '<div class="login-feat"><span class="feat-ico">'+RB.ui.illo(f[0])+'</span><strong>'+f[1]+'</strong></div>';}).join('');
     function shell(){
-      el.innerHTML='<div class="login-top"><div class="login-brand"><span class="brand-mark">'+ui.mark(34)+'</span>RESENHA BMP</div><span class="login-badge">'+ui.icon('spark')+'Beta</span></div>'+
-      '<div class="login-hero"><div class="login-mark">'+ui.mark(76)+'</div><h1 class="login-title">O fantasy da <em>resenha</em>.</h1><p class="login-lead">Escale, pontue e zoque a liga toda.</p><div class="login-feats">'+feats+'</div></div>'+
-      '<div class="login-actions" id="auth-panel"></div>';
-      renderForm();
+      el.innerHTML='<div class="login-top"><div class="login-brand"><span class="brand-mark">'+RB.ui.mark(34)+'</span>RESENHA BMP</div><span class="login-badge">'+RB.ui.icon('spark')+'Beta</span></div>'+
+      '<div class="login-hero"><div class="login-mark">'+RB.ui.mark(76)+'</div><h1 class="login-title">O fantasy da <em>resenha</em>.</h1><p class="login-lead">Escale, pontue e zoque a liga toda.</p><div class="login-feats">'+feats+'</div></div><div class="login-actions" id="auth-panel"></div>';
+      render();
     }
-    function message(text,error){
-      var node=el.querySelector('#auth-message');
-      if(node){node.textContent=text;node.style.color=error?'#c43b2f':'#26804a';}
-    }
-    function renderForm(){
+    function msg(t,bad){var n=el.querySelector('#auth-message');if(n){n.textContent=t;n.className='auth-message'+(bad?' error':'');}}
+    function render(){
       var p=el.querySelector('#auth-panel');
       if(mode==='login'){
-        p.innerHTML='<form id="auth-form" style="display:grid;gap:10px"><strong style="font-size:16px">ENTRAR</strong><input name="login" autocomplete="username" placeholder="E-mail ou usuário" required style="padding:14px;border:1px solid #ddd;border-radius:12px"><input name="password" type="password" autocomplete="current-password" placeholder="Senha" required style="padding:14px;border:1px solid #ddd;border-radius:12px"><button class="btn primary block" type="submit">Entrar no Resenha BMP</button><p id="auth-message" role="status" style="font-size:12px;min-height:18px"></p><button type="button" id="show-register" class="btn block">CRIAR CADASTRO</button></form>';
-        p.querySelector('#show-register').onclick=function(){mode='register';renderForm();};
-        p.querySelector('#auth-form').onsubmit=async function(e){
-          e.preventDefault();var f=new FormData(e.currentTarget),btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='ENTRANDO...';
-          try{var result=await request('/auth/login',{login:f.get('login'),password:f.get('password')});localStorage.setItem('bmp_auth_token',result.token);RB.store.login(result.user.first_name);RB.store.updateProfile(result.user.first_name,result.user.team.name);RB.go('escalacao');}
-          catch(err){message(err.message,true);btn.disabled=false;btn.textContent='Entrar no Resenha BMP';}
-        };
-      }else{
-        p.innerHTML='<form id="auth-form" style="display:grid;gap:8px"><strong style="font-size:16px">CRIAR CONTA</strong><input name="first_name" placeholder="Nome (uma palavra)" required maxlength="30"><input name="last_name" placeholder="Sobrenome (uma palavra)" required maxlength="40"><input name="username" placeholder="Usuário" required minlength="3" maxlength="24"><input name="email" type="email" placeholder="E-mail" required><input name="phone" inputmode="tel" placeholder="Telefone com DDD" required><input name="team_name" placeholder="Nome do time" required maxlength="40"><div style="font-size:12px;font-weight:700">ESCOLHA 2 OU 3 CORES DO TIME</div><div id="team-colors" style="display:flex;gap:9px;flex-wrap:wrap">'+[['Preto','#171717'],['Branco','#fff'],['Laranja','#f07832'],['Vermelho','#e53935'],['Azul','#1976d2'],['Verde','#26804a'],['Amarelo','#f4c542'],['Roxo','#7b4bb7']].map(function(c){return '<label style="display:flex;align-items:center;gap:4px;font-size:11px"><input type="checkbox" name="colors" value="'+c[0]+'"><i style="width:18px;height:18px;border-radius:50%;border:1px solid #aaa;background:'+c[1]+'"></i>'+c[0]+'</label>';}).join('')+'</div><input name="password" type="password" minlength="10" placeholder="Senha (mínimo 10 caracteres)" required><button class="btn primary block" type="submit">ENVIAR CADASTRO</button><p id="auth-message" role="status" style="font-size:12px;min-height:18px"></p><button type="button" id="show-login" class="btn block">VOLTAR AO LOGIN</button></form>';
-        p.querySelector('#show-login').onclick=function(){mode='login';renderForm();};
-        p.querySelector('#auth-form').onsubmit=async function(e){
-          e.preventDefault();var form=e.currentTarget, f=new FormData(form),colors=f.getAll('colors');
-          if(colors.length<2||colors.length>3){message('Selecione exatamente 2 ou 3 cores.',true);return;}
-          var btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='ENVIANDO...';
-          try{var result=await request('/auth/register',{first_name:f.get('first_name'),last_name:f.get('last_name'),username:f.get('username'),email:f.get('email'),phone:f.get('phone'),team_name:f.get('team_name'),colors:colors,password:f.get('password')});message(result.message,false);form.reset();btn.textContent='CADASTRO ENVIADO';}
-          catch(err){message(err.message,true);btn.disabled=false;btn.textContent='ENVIAR CADASTRO';}
-        };
+        p.innerHTML='<form id="auth-form" class="auth-card"><div class="auth-heading"><span>BOAS-VINDAS DE VOLTA</span><strong>Entre na resenha.</strong><small>Acesse seu time e acompanhe a rodada.</small></div><label class="auth-field"><span>USUÁRIO OU E-MAIL</span><input name="login" autocomplete="username" placeholder="Digite seu usuário ou e-mail" required></label><label class="auth-field"><span>SENHA</span><input name="password" type="password" autocomplete="current-password" placeholder="Sua senha" required></label><button class="btn primary block auth-submit" type="submit">ENTRAR NO JOGO</button><p id="auth-message" class="auth-message" role="status"></p><div class="auth-switch">Ainda não tem um time? <button type="button" id="show-register">Criar minha conta</button></div></form>';
+        p.querySelector('#show-register').onclick=function(){mode='register';step=1;formData={};render();};
+        p.querySelector('#auth-form').onsubmit=async function(e){e.preventDefault();var f=new FormData(e.currentTarget),b=e.currentTarget.querySelector('[type=submit]');b.disabled=true;b.textContent='ENTRANDO...';try{var r=await request('/auth/login',{login:f.get('login'),password:f.get('password')});localStorage.setItem('bmp_auth_token',r.token);RB.store.login(r.user.first_name);RB.store.updateProfile(r.user.first_name,r.user.team.name);RB.go('escalacao');}catch(x){msg(x.message,true);b.disabled=false;b.textContent='ENTRAR NO JOGO';}};
+        return;
       }
+      var titles=['SEU ACESSO','IDENTIDADE DO TIME','FINALIZAR CADASTRO'],sub=['Vamos começar pelos seus dados.','Agora vamos dar identidade ao seu clube.','Crie uma senha para proteger sua conta.'];
+      var fields=step===1?'<div class="auth-grid"><label class="auth-field"><span>NOME</span><input name="first_name" placeholder="Seu nome" required maxlength="30" value="'+(formData.first_name||'')+'"></label><label class="auth-field"><span>SOBRENOME</span><input name="last_name" placeholder="Seu sobrenome" required maxlength="40" value="'+(formData.last_name||'')+'"></label></div><label class="auth-field"><span>NOME DE USUÁRIO</span><input name="username" placeholder="Como será conhecido no jogo" required minlength="3" maxlength="24" value="'+(formData.username||'')+'"></label><label class="auth-field"><span>E-MAIL</span><input name="email" type="email" placeholder="seu@email.com" required value="'+(formData.email||'')+'"></label><label class="auth-field"><span>TELEFONE COM DDD</span><input name="phone" inputmode="tel" placeholder="62 988887777" required value="'+(formData.phone||'')+'"></label>':
+      step===2?'<label class="auth-field"><span>NOME DO TIME</span><input name="team_name" placeholder="Dê um nome ao seu time" required maxlength="40" value="'+(formData.team_name||'')+'"></label><div class="color-panel"><div class="color-title">CORES DO SEU CLUBE <small>ESCOLHA 2 OU 3</small></div><div class="color-options">'+colors.map(function(c){var on=(formData.colors||[]).indexOf(c[0])>=0;return '<button type="button" class="color-choice '+(on?'selected':'')+'" data-color="'+c[0]+'" aria-pressed="'+on+'"><i style="--swatch:'+c[1]+'"></i><span>'+c[0]+'</span></button>';}).join('')+'</div><div class="color-count" id="color-count">'+(formData.colors||[]).length+' de 3 selecionadas</div></div><div class="team-preview"><div class="preview-shield">R</div><div><small>PRÉVIA DO CLUBE</small><strong>'+(formData.team_name||'SEU TIME')+'</strong><div class="preview-dots">'+(formData.colors||[]).map(function(c){var x=colors.find(function(z){return z[0]===c;});return '<i style="background:'+x[1]+'"></i>';}).join('')+'</div></div></div>':
+      '<label class="auth-field"><span>SENHA</span><input name="password" type="password" minlength="10" placeholder="Mínimo de 10 caracteres" required></label><label class="auth-field"><span>CONFIRMAR SENHA</span><input name="password_confirm" type="password" minlength="10" placeholder="Digite a senha novamente" required></label><div class="auth-security">Sua conta ficará aguardando aprovação da administração.</div>';
+      p.innerHTML='<form id="auth-form" class="auth-card register-card"><div class="auth-progress"><span>CRIAR CONTA</span><b>0'+step+' / 03</b></div><div class="auth-progress-track"><i style="width:'+(step/3*100)+'%"></i></div><div class="auth-heading"><strong>'+titles[step-1]+'</strong><small>'+sub[step-1]+'</small></div>'+fields+'<p id="auth-message" class="auth-message" role="status"></p><div class="auth-buttons">'+(step>1?'<button type="button" id="auth-back" class="btn secondary">VOLTAR</button>':'')+'<button class="btn primary '+(step===1?'block':'')+'" type="submit">'+(step===3?'ENVIAR CADASTRO':'CONTINUAR')+'</button></div><div class="auth-switch">Já tem uma conta? <button type="button" id="show-login">Entrar</button></div></form>';
+      var form=p.querySelector('#auth-form');
+      p.querySelector('#show-login').onclick=function(){mode='login';render();};
+      var back=p.querySelector('#auth-back');if(back)back.onclick=function(){saveStep();step--;render();};
+      p.querySelectorAll('[data-color]').forEach(function(b){b.onclick=function(){var c=b.dataset.color,a=formData.colors||[],i=a.indexOf(c);if(i>=0)a.splice(i,1);else if(a.length<3)a.push(c);formData.colors=a;render();};});
+      function saveStep(){new FormData(form).forEach(function(v,k){formData[k]=v;});}
+      form.onsubmit=async function(e){e.preventDefault();saveStep();if(step===1){if(formData.first_name.trim().includes(' ')||formData.last_name.trim().includes(' ')){msg('Nome e sobrenome devem ter apenas uma palavra.',true);return;}step=2;render();return;}if(step===2){if(!formData.team_name.trim()){msg('Informe o nome do time.',true);return;}if(!formData.colors||formData.colors.length<2){msg('Escolha 2 ou 3 cores para o time.',true);return;}step=3;render();return;}if(formData.password!==formData.password_confirm){msg('As senhas não coincidem.',true);return;}var b=form.querySelector('[type=submit]');b.disabled=true;b.textContent='ENVIANDO...';try{var payload={first_name:formData.first_name,last_name:formData.last_name,username:formData.username,email:formData.email,phone:formData.phone,team_name:formData.team_name,colors:formData.colors,password:formData.password};var r=await request('/auth/register',payload);p.innerHTML='<div class="auth-card auth-success"><div class="success-mark">✓</div><span>CADASTRO RECEBIDO</span><strong>Seu time está quase em campo.</strong><p>'+r.message+'</p><button type="button" class="btn primary block" id="back-login">VOLTAR AO LOGIN</button></div>';p.querySelector('#back-login').onclick=function(){mode='login';render();};}catch(x){msg(x.message,true);b.disabled=false;b.textContent='ENVIAR CADASTRO';}};
     }
     shell();
   };
