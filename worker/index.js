@@ -85,6 +85,7 @@ export default {
     const first=String(data.first_name||"").trim(), last=String(data.last_name||"").trim();
     const username=String(data.username||"").trim().toLowerCase();
     const email=String(data.email||"").trim().toLowerCase();
+    if(email==="resenhabmp@gmail.com")return fail("Este e-mail é reservado à administração.",403);
     const phone=String(data.phone||"").replace(/\D/g,"");
     const team=String(data.team_name||"").trim();
     const colors=Array.isArray(data.colors)?[...new Set(data.colors.map(String))]:[];
