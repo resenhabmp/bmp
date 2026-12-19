@@ -5,4 +5,4 @@ compatibility_date = "2026-12-19"
 [[d1_databases]]
 binding = "DB"
 database_name = "bmp-database"
-database_id = "PREENCHER_COM_DATABASE_ID"
+database_id = "199b57be-ed60-47e3-ad5f-0e04529ce730"
