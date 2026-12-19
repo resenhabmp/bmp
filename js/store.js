@@ -92,6 +92,7 @@ RB.store = (function () {
     });
     if (!state.session || typeof state.session !== 'object') state.session = d.session;
     state.coachProfile = Object.assign({}, d.coachProfile, state.coachProfile || {});
+    if (state.coachProfile.temporada === '2026/27') state.coachProfile.temporada = '2027';
     if (!state.config || typeof state.config !== 'object') state.config = d.config;
     if (!Array.isArray(state.resenhas)) state.resenhas = d.resenhas;
     if (!Array.isArray(state.ligas)) state.ligas = [];
