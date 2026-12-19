@@ -11,6 +11,12 @@
 
   function esc(s) { return RB.ui.esc(s); }
 
+  function teamShirtPath(type) {
+    var profile = RB.store.state.coachProfile || {};
+    var key = type === 'home' ? 'camisaA' : 'camisaB';
+    return profile[key] || (type === 'home' ? './img/camisa/1A.png' : './img/camisa/1B.png');
+  }
+
   function miniShield(clubeId) {
     var c = RB.DATA.clubsById[clubeId] || { abbr: '?' };
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8 21 5v7.2c0 5.2-3.5 8.8-9 10.4-5.5-1.6-9-5.2-9-10.4V5z" fill="#AEB4BD"/><text x="12" y="14.2" text-anchor="middle" font-size="6.4" font-weight="800" fill="#fff" font-family="Arial, sans-serif">' + esc(c.abbr) + '</text></svg>';
@@ -184,7 +190,7 @@
       var cls = 'slot ' + (p ? 'is-filled' : 'is-empty') + (d.pos === 'TEC' ? ' slot-tec' : '') + edge;
       if (!p) {
         return '<button class="' + cls + '" data-slot="' + d.id + '" style="' + style + '" aria-label="Escalar ' + ui.posName(d.pos) + '">' +
-          '<span class="slot-circle"><img class="slot-shirt" src="./img/camisa/1B.png" alt="" draggable="false"></span>' +
+          '<span class="slot-circle"><img class="slot-shirt" src="' + esc(teamShirtPath('away')) + '" alt="" draggable="false"></span>' +
           '<span class="slot-tagpos">' + posLabel + '</span>' +
         '</button>';
       }
@@ -193,7 +199,7 @@
       else if (Ln.vice === p.id) tag = '<span class="slot-faixa v">V</span>';
       return '<button class="' + cls + '" data-slot="' + d.id + '" style="' + style + '" aria-label="' + esc(p.apelido) + '">' +
         '<span class="slot-circle">' +
-          '<img class="slot-shirt" src="./img/camisa/1A.png" alt="" draggable="false">' +
+          '<img class="slot-shirt" src="' + esc(teamShirtPath('home')) + '" alt="" draggable="false">' +
           '<span class="slot-club">' + miniShield(p.clubeId) + '</span>' +
           '<span class="slot-check">' + ui.icon('check') + '</span>' +
           tag +
@@ -211,7 +217,7 @@
         var teto = RB.tetoReserva(Ln, pos, playersById);
         if (!p) {
           return '<button class="bslot is-empty" data-bench="' + pos + '" aria-label="Escolher reserva ' + ui.posName(pos) + '">' +
-            '<span class="bslot-circle"><img class="slot-shirt" src="./img/camisa/1B.png" alt="" draggable="false"></span>' +
+            '<span class="bslot-circle"><img class="slot-shirt" src="' + esc(teamShirtPath('away')) + '" alt="" draggable="false"></span>' +
             '<span class="bslot-pos">' + pos + '</span>' +
           '</button>';
         }
@@ -219,7 +225,7 @@
         var ouro = Ln.reservaOuro === p.id;
         return '<button class="bslot is-filled' + (over ? ' over' : '') + '" data-bench="' + pos + '" aria-label="' + esc(p.apelido) + '">' +
           '<span class="bslot-circle">' +
-            '<img class="slot-shirt" src="./img/camisa/1A.png" alt="" draggable="false">' +
+            '<img class="slot-shirt" src="' + esc(teamShirtPath('home')) + '" alt="" draggable="false">' +
             '<span class="slot-club">' + miniShield(p.clubeId) + '</span>' +
             '<span class="slot-check">' + ui.icon('check') + '</span>' +
             (ouro ? '<span class="slot-faixa ouro">' + ui.icon('star') + '</span>' : '') +
