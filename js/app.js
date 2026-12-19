@@ -11,7 +11,7 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   var TABS = [
-    { route: 'inicio', label: 'Início', icon: 'home' },
+    { route: 'inicio', label: 'TÉCNICO', icon: 'home' },
     { route: 'parciais', label: 'Parciais', icon: 'ball' },
     { route: 'escalacao', label: 'Meu time', icon: 'shirt' },
     { route: 'jogos', label: 'Jogos', icon: 'pitch' },
@@ -21,7 +21,7 @@
   // As duas páginas extras continuam acessíveis pelo cabeçalho.
   var ROUTES = ['inicio', 'parciais', 'escalacao', 'jogos', 'ligas', 'resenha', 'config'];
   var ROUTE_INFO = {
-    inicio: { title: 'Início', sub: 'Resumo da sua rodada', icon: 'home' },
+    inicio: { title: 'TÉCNICO', sub: 'Seu perfil e identidade do time', icon: 'home' },
     parciais: { title: 'Parciais', sub: 'Pontuação ao vivo dos atletas', icon: 'ball' },
     escalacao: { title: 'Meu time', sub: 'Monte sua escalação para a rodada', icon: 'shirt' },
     jogos: { title: 'Jogos', sub: 'Partidas da rodada', icon: 'pitch' },
@@ -240,7 +240,7 @@
             var selected = tab.route === initialRoute;
             return '<button class="nav-item' + (selected ? ' active' : '') + '" data-tab="' + tab.route + '" aria-label="' + tab.label + '"' +
               (selected ? ' aria-current="page"' : '') + '>' +
-              '<span class="nav-icon-wrap">' + (tab.route === 'escalacao' ? '<img class="nav-custom-icon" src="./assets/meu-time-icon.png" alt="">' : RB.ui.icon(tab.icon)) + '</span>' +
+              '<span class="nav-icon-wrap">' + (tab.route === 'inicio' ? '<span class="nav-custom-icon" aria-hidden="true"></span>' : RB.ui.icon(tab.icon)) + '</span>' +
               '<span class="nav-label">' + tab.label + '</span></button>';
           }).join('') +
           '<button class="nav-install" type="button" data-install hidden aria-label="Instalar aplicativo">' +
