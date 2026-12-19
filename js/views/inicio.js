@@ -30,10 +30,13 @@
     var chosenColors = Array.isArray(coach.cores) ? coach.cores : [];
     var primaryColor = teamColorHex[chosenColors[0]] || '#F07832';
     var secondaryColor = teamColorHex[chosenColors[1]] || '#FFFFFF';
+    var tertiaryColor = teamColorHex[chosenColors[2]] || primaryColor;
     var cardThemeStyle = ' style="--coach-primary:' + primaryColor +
       ';--coach-secondary:' + secondaryColor +
+      ';--coach-tertiary:' + tertiaryColor +
       ';--coach-primary-rgb:' + colorRgb(primaryColor) +
       ';--coach-secondary-rgb:' + colorRgb(secondaryColor) +
+      ';--coach-tertiary-rgb:' + colorRgb(tertiaryColor) +
       ';--coach-primary-dark:' + colorShade(primaryColor, .48) +
       ';--coach-secondary-dark:' + colorShade(secondaryColor, .62) +
       ';--coach-primary-light:' + colorShade(primaryColor, 1.32) + ';"';
