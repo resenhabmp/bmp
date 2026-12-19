@@ -19,6 +19,14 @@
     .admin-user strong{display:block;font-size:15px}.admin-meta{font-size:12px;color:#777;line-height:1.7;margin-top:4px}.admin-status{display:inline-block;font-size:10px;font-weight:900;letter-spacing:.08em;padding:5px 8px;border-radius:7px;background:#f1f0ed;color:#666;margin-top:7px}
     .admin-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.admin-btn{border:0;border-radius:10px;padding:10px 13px;font-weight:900;font-size:11px;cursor:pointer;background:#f0efeb;color:#333}.admin-btn.approve{background:#ed762f;color:#fff}.admin-btn.reject,.admin-btn.block{background:#f9e8e5;color:#a33}.admin-btn:disabled{opacity:.5;cursor:wait}
     .admin-message{padding:12px 14px;border-radius:10px;background:#fff4e9;color:#865027;font-size:13px;margin:12px 0}.admin-empty{padding:28px 10px;text-align:center;color:#777}
+    .admin-password-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+    .admin-password-field{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:900;letter-spacing:.08em;color:#777}
+    .admin-password-field input{width:100%;box-sizing:border-box;border:1px solid #e1dfda;border-radius:11px;padding:13px 12px;font:500 14px Archivo,Arial,sans-serif;color:#252629;background:#faf9f7;outline:none}
+    .admin-password-field input:focus{border-color:#ef762f;box-shadow:0 0 0 3px #ef762f22}
+    .admin-password-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .admin-password-success{font-size:13px;color:#287448;font-weight:700}
+    @media(max-width:720px){.admin-password-grid{grid-template-columns:1fr}}
+
     @media(max-width:620px){.admin-wrap{padding:18px 12px 32px}.admin-title{font-size:25px}.admin-card{padding:15px}.admin-user{align-items:flex-start;flex-direction:column}.admin-actions{justify-content:flex-start}.admin-head{align-items:flex-start}.admin-stats{gap:8px}.admin-stat{min-width:0;flex:1;padding:12px}}
   </style>
 </head>
@@ -33,6 +41,20 @@
       <div class="admin-stat"><strong id="count-pending">0</strong><small>PENDENTES</small></div>
       <div class="admin-stat"><strong id="count-approved">0</strong><small>APROVADOS</small></div>
       <div class="admin-stat"><strong id="count-blocked">0</strong><small>BLOQUEADOS</small></div>
+    </section>
+    <section class="admin-card" style="margin-bottom:16px">
+      <strong>ALTERAR MINHA SENHA</strong>
+      <form id="password-form" autocomplete="off">
+        <div class="admin-password-grid">
+          <label class="admin-password-field">SENHA ATUAL<input type="password" name="current_password" autocomplete="current-password" required></label>
+          <label class="admin-password-field">NOVA SENHA<input type="password" name="new_password" autocomplete="new-password" minlength="6" required></label>
+          <label class="admin-password-field">CONFIRMAR NOVA SENHA<input type="password" name="confirm_password" autocomplete="new-password" minlength="6" required></label>
+        </div>
+        <div class="admin-password-actions">
+          <button class="admin-btn approve" type="submit" id="change-password-button">SALVAR NOVA SENHA</button>
+          <span id="password-message" aria-live="polite"></span>
+        </div>
+      </form>
     </section>
     <section class="admin-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px"><strong>CADASTROS</strong><button class="admin-btn" id="refresh">ATUALIZAR</button></div>
