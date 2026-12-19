@@ -60,6 +60,7 @@ async function createSession(userId,env){
 }
 export default {
  async fetch(request,env){
+  let stage="request";
   try {
   const origin=allowedOrigin(request);
   if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{
@@ -77,6 +78,7 @@ export default {
   }
   if(!env.DB)return fail("Banco de dados indisponível.",503);
   if(request.method==="POST"&&path==="/auth/register"){
+    stage="register:parse";
     const data=await body(request);
     if(!data)return fail("Dados inválidos.");
     const first=String(data.first_name||"").trim(), last=String(data.last_name||"").trim();
@@ -93,10 +95,13 @@ export default {
     if(team.length<2||team.length>40)return fail("Nome do time deve ter de 2 a 40 caracteres.");
     if(colors.length<2||colors.length>3)return fail("Escolha exatamente 2 ou 3 cores.");
     if(password.length<6||password.length>128)return fail("A senha deve ter no mínimo 6 caracteres.");
+    stage="register:lookup";
     const exists=await env.DB.prepare("SELECT id FROM users WHERE username=? OR email=?").bind(username,email).first();
     if(exists)return fail("Usuário ou e-mail já cadastrado.",409);
+    stage="register:password-hash";
     const id=crypto.randomUUID(), teamId=crypto.randomUUID(), pw=await makePassword(password);
     try{
+      stage="register:database-write";
       await env.DB.batch([
         env.DB.prepare("INSERT INTO users(id,username,first_name,last_name,email,phone,password_hash,password_salt,status) VALUES(?,?,?,?,?,?,?,?, 'PENDENTE')")
           .bind(id,username,first,last,email,phone,pw.hash,pw.salt),
@@ -146,8 +151,8 @@ export default {
   }
   return fail("Endpoint não encontrado.",404);
   } catch (error) {
-    console.error("BMP API internal error:", error);
-    return response({error:"Erro interno na API. A equipe já pode identificar o detalhe nos logs."},500,allowedOrigin(request)||ORIGIN);
+    console.error("BMP API internal error at "+stage+":", error);
+    return response({error:"Falha interna na etapa "+stage+"."},500,allowedOrigin(request)||ORIGIN);
   }
  }
 };
