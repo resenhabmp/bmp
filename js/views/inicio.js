@@ -43,7 +43,7 @@
     var coachNameRaw = coach.nome || st.session.nome || 'SEU NOME';
     var coachName = esc(coachNameRaw);
     var teamName = esc(coach.timeNome || st.session.timeNome || 'RESENHA FC');
-    var season = esc(coach.temporada || '2026/27');
+    var season = esc(coach.temporada || '2027');
     var ranking = esc(coach.ranking || '—');
     var crest = coach.escudo
       ? '<img class="coach-crest-img" src="' + esc(coach.escudo) + '" alt="Escudo ' + teamName + '">'
@@ -72,11 +72,11 @@
           '<div class="coach-card-glow"></div>' +
         '</div>' +
         '<div class="coach-card-content">' +
-          '<div class="coach-kicker"><span class="coach-kicker-mark">◆</span> TÉCNICO <small>FANTASY MANAGER</small></div>' +
+          '<div class="coach-kicker"><span class="coach-kicker-mark">◆</span> TÉCNICO</div>' +
           '<h2 class="coach-name">' + coachName + '</h2>' +
           '<div class="coach-team-row">' +
             '<div class="coach-crest">' + crest + '</div>' +
-            '<div class="coach-team-copy"><strong>' + teamName + '</strong><small>SEU CLUBE</small></div>' +
+            '<div class="coach-team-copy"><strong>' + teamName + '</strong></div>' +
           '</div>' +
           '<div class="coach-stats">' +
             '<div class="coach-stat"><small>TEMPORADA</small><strong>' + season + '</strong></div>' +
@@ -84,7 +84,6 @@
           '</div>' +
         '</div>' +
         coachPhotoMarkup +
-        '<span class="coach-card-index">RBM / MANAGER</span>' +
       '</section>' +
       '<div class="section-head"><h2>Resenha</h2><button class="link" data-go="resenha">Abrir' + ui.icon('chevR') + '</button></div>' +
       resenhaHtml;
